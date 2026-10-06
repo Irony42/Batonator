@@ -1,7 +1,9 @@
 # e2e
 
 Playwright against the **built** app (`npm run build` + `node e2e/serve.ts`) on a new SQLite file
-per run, desktop and mobile projects.
+per run. Five projects: `chromium-desktop`, `chromium-mobile`, `firefox-desktop`,
+`webkit-desktop` (Safari), `webkit-mobile` (iPhone). Locally `npm run e2e` runs the Chromium ones;
+the CI runs each project in its own job.
 
 - Tests share one database: create data with unique names through the `team` fixture
   (`fixtures.ts`), never rely on a clean board.
@@ -9,4 +11,6 @@ per run, desktop and mobile projects.
 - Each new screen gets an axe check; each new flow gets a spec written from the user's side
   (roles and visible French text).
 - `PLAYWRIGHT_CHANNEL=chrome npm run e2e` reuses an installed Chrome; otherwise run
-  `npx playwright install chromium` once.
+  `npx playwright install chromium` once (`npx playwright install` for `npm run e2e:all`).
+- Write specs that work in every engine: Safari does not focus a clicked button, Firefox has no
+  mobile emulation. Assert what the user sees, not engine quirks.

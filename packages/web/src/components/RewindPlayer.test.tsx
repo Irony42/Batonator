@@ -33,12 +33,22 @@ describe('SlideDeck', () => {
     expect(screen.getByRole('heading', { name: 'Ton mois' })).toBeInTheDocument();
   });
 
-  it('follows the arrow keys', () => {
+  it('follows the arrow keys anywhere on the page (Safari does not focus clicked buttons)', () => {
     render(<SlideDeck slides={slides} />);
-    const deck = screen.getByRole('region', { name: 'Rewind' });
-    fireEvent.keyDown(deck, { key: 'ArrowRight' });
+    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
     expect(screen.getByText('Diapo 2 sur 3')).toBeInTheDocument();
-    fireEvent.keyDown(deck, { key: 'ArrowLeft' });
+    fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+    expect(screen.getByText('Diapo 1 sur 3')).toBeInTheDocument();
+  });
+
+  it('leaves the arrow keys alone while typing in a field', () => {
+    render(
+      <>
+        <input aria-label="champ" />
+        <SlideDeck slides={slides} />
+      </>,
+    );
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'champ' }), { key: 'ArrowRight' });
     expect(screen.getByText('Diapo 1 sur 3')).toBeInTheDocument();
   });
 });

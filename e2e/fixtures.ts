@@ -49,7 +49,11 @@ export async function openAs(page: Page, memberId: string, path = '/') {
 export const test = base.extend<{ team: Team }>({
   team: async ({ request }, use, testInfo) => {
     // Unique per project, test and retry: all runs share one database.
-    const suffix = `${testInfo.project.name.slice(0, 1)}${testInfo.retry}${testInfo.testId.slice(-8)}`;
+    const project = testInfo.project.name
+      .split('-')
+      .map((part) => part[0])
+      .join(''); // chromium-mobile → cm
+    const suffix = `${project}${testInfo.retry}${testInfo.testId.slice(-8)}`;
     await use(new Team(request, suffix));
   },
 });

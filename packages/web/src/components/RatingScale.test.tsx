@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { RatingScale } from './RatingScale';
@@ -30,6 +30,14 @@ describe('RatingScale', () => {
     );
     await userEvent.click(four);
     expect(onRate).toHaveBeenCalledWith(4);
+  });
+
+  it('ignores touch "hover" so a tap does not leave a stale preview', () => {
+    render(<RatingScale value={4} onRate={() => {}} />);
+    fireEvent.pointerEnter(screen.getByRole('button', { name: /^5 sur 5/ }), {
+      pointerType: 'touch',
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Ta note : 4/5 · Infect');
   });
 
   it('marks the current rating and confirms it in words', () => {

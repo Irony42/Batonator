@@ -23,19 +23,20 @@ The one promise of this app: **never lose the count.** Read the invariants befor
 
 ## Commands
 
-| Command                                                 | What it does                                                                                                     |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `npm install`                                           | Install all workspaces (Node ≥ 24, npm workspaces)                                                               |
-| `npm run dev`                                           | API on :8787 (watch) + web on :5173 (Vite, proxies `/api`)                                                       |
-| `npm run seed`                                          | Fill an **empty** dev database with a fictional team (refuses otherwise)                                         |
-| `npm test`                                              | Unit tests: domain + web components                                                                              |
-| `npm run test:coverage`                                 | Domain tests with coverage thresholds (95 % lines)                                                               |
-| `npm run test:int`                                      | API integration tests on a real SQLite file                                                                      |
-| `npm run e2e`                                           | Playwright on the built app (desktop + mobile, axe a11y). `PLAYWRIGHT_CHANNEL=chrome` reuses an installed Chrome |
-| `npm run lint` / `npm run typecheck` / `npm run format` | Static checks                                                                                                    |
-| `npm run verify`                                        | **Everything above. Run it before saying a task is done.**                                                       |
-| `npm run backup` / `npm run restore -- <file>`          | Snapshot the log / rebuild a database from a snapshot                                                            |
-| `docker compose up -d --build`                          | Run the app at http://localhost:8080 with a persistent volume                                                    |
+| Command                                                 | What it does                                                                                                         |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm install`                                           | Install all workspaces (Node ≥ 24, npm workspaces)                                                                   |
+| `npm run dev`                                           | API on :8787 (watch) + web on :5173 (Vite, proxies `/api`)                                                           |
+| `npm run seed`                                          | Fill an **empty** dev database with a fictional team (refuses otherwise)                                             |
+| `npm test`                                              | Unit tests: domain + web components                                                                                  |
+| `npm run test:coverage`                                 | Domain tests with coverage thresholds (95 % lines)                                                                   |
+| `npm run test:int`                                      | API integration tests on a real SQLite file                                                                          |
+| `npm run e2e`                                           | Playwright on the built app (desktop + mobile, axe a11y). `PLAYWRIGHT_CHANNEL=chrome` reuses an installed Chrome     |
+| `npm run lint` / `npm run typecheck` / `npm run format` | Static checks                                                                                                        |
+| `npm run verify`                                        | **Everything above. Run it before saying a task is done.**                                                           |
+| `npm run backup` / `npm run restore -- <file>`          | Snapshot the log / rebuild a database from a snapshot                                                                |
+| `docker compose up -d --build`                          | Run the app at http://localhost:8080 with a persistent volume                                                        |
+| `npm run screenshots`                                   | Regenerate `docs/screenshots/` for the README from fictional demo data (`PLAYWRIGHT_CHANNEL=chrome` to reuse Chrome) |
 
 ## Map
 

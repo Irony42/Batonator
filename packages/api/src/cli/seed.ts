@@ -66,10 +66,11 @@ const ids = TEAM.map((displayName) => {
 let jokes = 0;
 let ratings = 0;
 for (let day = 0; day <= 35; day += 1) {
-  now = start.getTime() - (35 - day) * DAY - 6 * 3_600_000;
+  // Working hours: 07:00–17:00 UTC (9 h–19 h in Paris), never in the future.
+  const morning = Math.floor((start.getTime() - (35 - day) * DAY) / DAY) * DAY + 7 * 3_600_000;
   const todays = Math.floor(random() * 3);
   for (let i = 0; i < todays; i += 1) {
-    now += Math.floor(random() * 3_600_000);
+    now = Math.min(start.getTime(), morning + Math.floor(random() * 10 * 3_600_000));
     const giver = pick(ids);
     const target = random() < 0.08 ? giver : pick(ids.filter((id) => id !== giver));
     const given = service.execute((state, ctx) =>

@@ -1,0 +1,68 @@
+// Events are the only source of truth. Never change the meaning of an existing event type:
+// add a new type, or bump schemaVersion and keep reading the old one.
+
+export type MemberId = string;
+export type BatonId = string;
+
+interface Envelope<TType extends string, TData> {
+  eventId: string;
+  type: TType;
+  schemaVersion: 1;
+  occurredAt: string; // ISO 8601, server clock
+  actorId: MemberId;
+  data: TData;
+}
+
+export type MemberJoined = Envelope<'MemberJoined', { memberId: MemberId; displayName: string }>;
+
+export type BatonGiven = Envelope<
+  'BatonGiven',
+  {
+    batonId: BatonId;
+    targetId: MemberId;
+    giverId: MemberId;
+    quote: string;
+    context: string;
+    jokeDate: string; // YYYY-MM-DD, when the joke was told
+    witnesses: MemberId[];
+  }
+>;
+
+/** Cancels a bâton within the undo window. The bâton stays in the log, it just stops counting. */
+export type BatonUndone = Envelope<'BatonUndone', { batonId: BatonId; givenEventId: string }>;
+
+export type JokeRated = Envelope<
+  'JokeRated',
+  { batonId: BatonId; raterId: MemberId; value: Rating }
+>;
+
+export type RatingChanged = Envelope<
+  'RatingChanged',
+  { batonId: BatonId; raterId: MemberId; value: Rating; previous: Rating }
+>;
+
+export type DomainEvent = MemberJoined | BatonGiven | BatonUndone | JokeRated | RatingChanged;
+export type EventType = DomainEvent['type'];
+
+export const EVENT_TYPES: readonly EventType[] = [
+  'MemberJoined',
+  'BatonGiven',
+  'BatonUndone',
+  'JokeRated',
+  'RatingChanged',
+];
+
+export type Rating = 1 | 2 | 3 | 4 | 5;
+
+/** L'Indice de Pourritude. */
+export const RATING_LABELS: Record<Rating, string> = {
+  1: 'Ça passe… presque drôle',
+  2: 'Mou du genou',
+  3: 'Pourri',
+  4: 'Infect',
+  5: 'Légendaire, à encadrer',
+};
+
+export function isRating(value: unknown): value is Rating {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
+}

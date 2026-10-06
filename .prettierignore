@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+data/
+backups/
+test-results/
+playwright-report/
+e2e/.tmp/
+package-lock.json

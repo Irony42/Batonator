@@ -1,0 +1,248 @@
+import { describe, expect, it } from 'vitest';
+import { giveBaton, joinMember, rateJoke, undoBaton } from './commands.ts';
+import type { BatonGiven, MemberJoined, Rating } from './events.ts';
+import {
+  bayesianScore,
+  board,
+  feed,
+  jokeView,
+  listMembers,
+  memberProfile,
+  top,
+} from './queries.ts';
+import { DAY, RULES } from './rules.ts';
+import { harness } from './testing.ts';
+
+function setup(names = ['Alex', 'Sam', 'Camille', 'Noé', 'Lou', 'Jo', 'Max']) {
+  const h = harness();
+  const ids: Record<string, string> = {};
+  for (const displayName of names) {
+    const [e] = h.run(joinMember(h.state, { displayName }, h.ctx));
+    ids[displayName] = (e as MemberJoined).data.memberId;
+  }
+  const id = (name: string) => ids[name]!;
+  const give = (giver: string, target: string, quote = 'Une blague', jokeDate?: string) => {
+    const [e] = h.run(
+      giveBaton(h.state, id(giver), { targetId: id(target), quote, jokeDate }, h.ctx),
+    );
+    return (e as BatonGiven).data.batonId;
+  };
+  const rate = (rater: string, batonId: string, value: Rating) =>
+    h.run(rateJoke(h.state, id(rater), batonId, value, h.ctx));
+  return { ...h, id, give, rate };
+}
+
+describe('board', () => {
+  it('counts active bâtons received and given, sorted by received then name', () => {
+    const s = setup(['Alex', 'Sam', 'Camille']);
+    s.give('Alex', 'Sam');
+    s.give('Camille', 'Sam');
+    s.give('Sam', 'Sam');
+    s.give('Sam', 'Alex');
+    const undone = s.give('Alex', 'Camille');
+    s.run(undoBaton(s.state, s.id('Alex'), undone, s.ctx));
+
+    const rows = board(s.state).map((r) => [
+      r.member.displayName,
+      r.received,
+      r.given,
+      r.selfReported,
+    ]);
+    expect(rows).toEqual([
+      ['Sam', 3, 1, 1],
+      ['Alex', 1, 1, 0],
+      ['Camille', 0, 1, 0],
+    ]);
+  });
+
+  it('lists members alphabetically, French collation', () => {
+    const s = setup(['Zoé', 'élodie', 'Bruno']);
+    expect(listMembers(s.state).map((m) => m.displayName)).toEqual(['Bruno', 'élodie', 'Zoé']);
+  });
+});
+
+describe('memberProfile', () => {
+  it('lists the active jokes a member told, newest first, with their counters', () => {
+    const s = setup();
+    const old = s.give('Alex', 'Sam', 'la vieille');
+    s.ctx.advance(1000);
+    const recent = s.give('Camille', 'Sam', 'la récente');
+    s.ctx.advance(1000);
+    const self = s.give('Sam', 'Sam', 'je me dénonce');
+    s.ctx.advance(DAY); // Sam reached the 3-a-day cap
+    const undone = s.give('Noé', 'Sam', 'annulée');
+    s.run(undoBaton(s.state, s.id('Noé'), undone, s.ctx));
+    s.give('Sam', 'Alex', 'pas une blague de Sam');
+
+    const profile = memberProfile(s.state, s.id('Sam'), s.id('Lou'));
+    expect(profile).toMatchObject({
+      member: { displayName: 'Sam' },
+      received: 3,
+      given: 1,
+      selfReported: 1,
+    });
+    expect(profile?.jokes.map((j) => j.id)).toEqual([self, recent, old]);
+    expect(profile?.jokes[0]).toMatchObject({
+      giver: { displayName: 'Sam' },
+      quote: 'je me dénonce',
+    });
+  });
+
+  it('shows the viewer’s own rating, and the average only once they voted', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam');
+    s.rate('Camille', id, 4);
+    s.rate('Noé', id, 2);
+
+    const [unvoted] = memberProfile(s.state, s.id('Sam'), s.id('Lou'))!.jokes;
+    expect(unvoted).toMatchObject({ ratingCount: 2, myRating: null, average: null });
+    const [voted] = memberProfile(s.state, s.id('Sam'), s.id('Noé'))!.jokes;
+    expect(voted).toMatchObject({ myRating: 2, average: 3 });
+    const [asAuthor] = memberProfile(s.state, s.id('Sam'), s.id('Sam'))!.jokes;
+    expect(asAuthor).toMatchObject({ myRating: null, average: 3 });
+  });
+
+  it('returns null for an unknown member and an empty list for a quiet one', () => {
+    const s = setup();
+    expect(memberProfile(s.state, 'ghost', null)).toBeNull();
+    expect(memberProfile(s.state, s.id('Jo'), null)).toMatchObject({ received: 0, jokes: [] });
+  });
+});
+
+describe('feed', () => {
+  it('shows active bâtons, newest first, with a limit', () => {
+    const s = setup();
+    const first = s.give('Alex', 'Sam', 'premier');
+    s.ctx.advance(1000);
+    const second = s.give('Camille', 'Sam', 'second');
+    s.ctx.advance(1000);
+    const undone = s.give('Noé', 'Sam', 'annulé');
+    s.run(undoBaton(s.state, s.id('Noé'), undone, s.ctx));
+    expect(feed(s.state).map((f) => f.id)).toEqual([second, first]);
+    expect(feed(s.state, 1).map((f) => f.quote)).toEqual(['second']);
+  });
+});
+
+describe('jokeView', () => {
+  it('hides the ratings until the viewer has voted', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam');
+    s.rate('Camille', id, 4);
+    const before = jokeView(s.state, id, s.id('Noé'), s.ctx.now);
+    expect(before).toMatchObject({ myRating: null, ratings: null, score: null, cannotRate: null });
+    s.rate('Noé', id, 2);
+    const after = jokeView(s.state, id, s.id('Noé'), s.ctx.now);
+    expect(after?.ratings).toEqual({ count: 2, average: 3, histogram: [0, 1, 0, 1, 0] });
+    expect(after?.myRating).toBe(2);
+  });
+
+  it('shows the ratings to the author and the giver, who cannot vote', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam');
+    s.rate('Camille', id, 5);
+    for (const party of ['Alex', 'Sam']) {
+      const view = jokeView(s.state, id, s.id(party), s.ctx.now);
+      expect(view?.ratings?.count).toBe(1);
+      expect(view?.cannotRate).toMatch(/note/);
+    }
+  });
+
+  it('tells an anonymous viewer to pick an identity, and returns null for unknown ids', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam');
+    expect(jokeView(s.state, id, null, s.ctx.now)?.cannotRate).toMatch(/Choisis/);
+    expect(jokeView(s.state, 'nope', null, s.ctx.now)).toBeNull();
+  });
+
+  it('gives the giver the time left to undo', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam');
+    s.ctx.advance(20_000);
+    expect(jokeView(s.state, id, s.id('Alex'), s.ctx.now)?.undoMsLeft).toBe(40_000);
+    expect(jokeView(s.state, id, s.id('Sam'), s.ctx.now)?.undoMsLeft).toBe(0);
+    s.ctx.advance(RULES.undoWindowMs);
+    expect(jokeView(s.state, id, s.id('Alex'), s.ctx.now)?.undoMsLeft).toBe(0);
+  });
+});
+
+describe('bayesianScore', () => {
+  it('pulls a joke with few votes toward the prior', () => {
+    expect(bayesianScore({ count: 0, average: null })).toBe(RULES.bayesC);
+    expect(bayesianScore({ count: 1, average: 5 })).toBeCloseTo(3.5);
+    expect(bayesianScore({ count: 12, average: 3.9 })).toBeCloseTo(3.72);
+    expect(bayesianScore({ count: 1, average: 5 })).toBeLessThan(
+      bayesianScore({ count: 12, average: 3.9 }),
+    );
+  });
+});
+
+describe('top', () => {
+  function rateMany(s: ReturnType<typeof setup>, id: string, values: Rating[]) {
+    const raters = ['Camille', 'Noé', 'Lou', 'Jo', 'Max'];
+    values.forEach((value, i) => s.rate(raters[i]!, id, value));
+  }
+
+  it('ranks by Bayesian score and needs at least 4 votes', () => {
+    const s = setup();
+    const legendary = s.give('Alex', 'Sam', 'légendaire');
+    const meh = s.give('Sam', 'Alex', 'bof');
+    const few = s.give('Alex', 'Sam', 'trop peu de votes');
+    rateMany(s, legendary, [5, 5, 5, 4, 5]);
+    rateMany(s, meh, [2, 1, 2, 2]);
+    rateMany(s, few, [5, 5, 5]);
+
+    const entries = top(s.state, 'all', s.ctx.now);
+    expect(entries.map((e) => e.quote)).toEqual(['légendaire', 'bof']);
+    expect(entries[0]).toMatchObject({ rank: 1, votes: 5, average: 4.8, label: 'Infect' });
+    expect(entries[0]!.score).toBeCloseTo((5 / 8) * 4.8 + (3 / 8) * 3);
+  });
+
+  it('breaks ties on votes, then on the most recent joke', () => {
+    const s = setup();
+    const older = s.give('Alex', 'Sam', 'ancienne', '2026-10-01');
+    const newer = s.give('Sam', 'Alex', 'récente', '2026-10-05');
+    const moreVotes = s.give('Noé', 'Lou', 'plus de votes', '2026-09-30');
+    rateMany(s, older, [3, 3, 3, 3]);
+    rateMany(s, newer, [3, 3, 3, 3]);
+    s.rate('Alex', moreVotes, 3);
+    s.rate('Sam', moreVotes, 3);
+    s.rate('Camille', moreVotes, 3);
+    s.rate('Jo', moreVotes, 3);
+    s.rate('Max', moreVotes, 3);
+    expect(top(s.state, 'all', s.ctx.now).map((e) => e.quote)).toEqual([
+      'plus de votes',
+      'récente',
+      'ancienne',
+    ]);
+  });
+
+  it('filters by period on the joke date and ignores undone bâtons', () => {
+    const s = setup();
+    const lastYear = s.give('Alex', 'Sam', 'l’an dernier');
+    s.state.batons.get(lastYear)!.jokeDate = '2025-12-31';
+    const lastMonth = s.give('Alex', 'Sam', 'le mois dernier', '2026-09-30');
+    const thisWeek = s.give('Sam', 'Alex', 'cette semaine', '2026-10-01');
+    const undone = s.give('Max', 'Alex', 'annulée');
+    for (const id of [lastYear, lastMonth, thisWeek, undone]) rateMany(s, id, [4, 4, 4, 4]);
+    s.run(undoBaton(s.state, s.id('Max'), undone, s.ctx));
+
+    const quotes = (period: 'week' | 'month' | 'year' | 'all') =>
+      top(s.state, period, s.ctx.now)
+        .map((e) => e.quote)
+        .sort();
+    expect(quotes('week')).toEqual(['cette semaine', 'le mois dernier']);
+    expect(quotes('month')).toEqual(['cette semaine']);
+    expect(quotes('year')).toEqual(['cette semaine', 'le mois dernier']);
+    expect(quotes('all')).toHaveLength(3);
+  });
+
+  it('keeps 10 entries at most', () => {
+    const s = setup();
+    for (let day = 0; day < 12; day += 1) {
+      const id = s.give('Alex', 'Sam', `blague ${day}`);
+      rateMany(s, id, [4, 4, 4, 4]);
+      s.ctx.advance(DAY);
+    }
+    expect(top(s.state, 'all', s.ctx.now)).toHaveLength(RULES.topSize);
+  });
+});

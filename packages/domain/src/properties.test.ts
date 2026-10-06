@@ -1,0 +1,157 @@
+// Property-based tests: the guarantees behind "never lose the count".
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { giveBaton, joinMember, rateJoke, undoBaton } from './commands.ts';
+import type { DomainEvent } from './events.ts';
+import { board } from './queries.ts';
+import { replay, type State } from './state.ts';
+import { harness } from './testing.ts';
+
+type Op =
+  | { kind: 'give'; giver: number; target: number; quote: string }
+  | { kind: 'undo'; actor: number; pick: number }
+  | { kind: 'rate'; rater: number; pick: number; value: number }
+  | { kind: 'wait'; ms: number };
+
+const TEAM = 6;
+const member = fc.integer({ min: 0, max: TEAM - 1 });
+const op: fc.Arbitrary<Op> = fc.oneof(
+  {
+    weight: 4,
+    arbitrary: fc.record({
+      kind: fc.constant('give' as const),
+      giver: member,
+      target: member,
+      quote: fc.string({ minLength: 0, maxLength: 12 }),
+    }),
+  },
+  {
+    weight: 1,
+    arbitrary: fc.record({ kind: fc.constant('undo' as const), actor: member, pick: fc.nat() }),
+  },
+  {
+    weight: 4,
+    arbitrary: fc.record({
+      kind: fc.constant('rate' as const),
+      rater: member,
+      pick: fc.nat(),
+      value: fc.integer({ min: 0, max: 6 }),
+    }),
+  },
+  {
+    weight: 2,
+    arbitrary: fc.record({
+      kind: fc.constant('wait' as const),
+      ms: fc.integer({ min: 0, max: 36 * 3_600_000 }),
+    }),
+  },
+);
+
+/** Runs random operations through the commands, the way the API does. Rejections are fine. */
+function simulate(ops: Op[]) {
+  const h = harness();
+  const ids: string[] = [];
+  for (let i = 0; i < TEAM; i += 1) {
+    const result = joinMember(h.state, { displayName: `Membre ${i}` }, h.ctx);
+    h.run(result);
+    ids.push((h.log.at(-1) as Extract<DomainEvent, { type: 'MemberJoined' }>).data.memberId);
+  }
+  const snapshots: { events: number; received: Map<string, number> }[] = [];
+  for (const o of ops) {
+    const batons = [...h.state.batons.keys()];
+    const pick = (n: number) => batons[n % Math.max(1, batons.length)] ?? 'none';
+    const result =
+      o.kind === 'give'
+        ? giveBaton(h.state, ids[o.giver]!, { targetId: ids[o.target]!, quote: o.quote }, h.ctx)
+        : o.kind === 'undo'
+          ? undoBaton(h.state, ids[o.actor]!, pick(o.pick), h.ctx)
+          : o.kind === 'rate'
+            ? rateJoke(h.state, ids[o.rater]!, pick(o.pick), o.value, h.ctx)
+            : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
+    if (result.ok) h.run(result);
+    snapshots.push({ events: h.log.length, received: receivedByMember(h.state) });
+  }
+  return { ...h, snapshots };
+}
+
+function receivedByMember(state: State): Map<string, number> {
+  return new Map(board(state).map((row) => [row.member.id, row.received]));
+}
+
+function comparable(state: State) {
+  return {
+    members: [...state.members.entries()],
+    batons: [...state.batons.entries()].map(([id, b]) => [
+      id,
+      { ...b, ratings: [...b.ratings.entries()] },
+    ]),
+    eventCount: state.eventCount,
+  };
+}
+
+describe('event log properties', () => {
+  it('replaying the log rebuilds exactly the live state', () => {
+    fc.assert(
+      fc.property(fc.array(op, { maxLength: 80 }), (ops) => {
+        const { state, log } = simulate(ops);
+        expect(comparable(replay(log))).toEqual(comparable(state));
+        // Replaying through JSON (what the database stores) gives the same state.
+        const roundTrip = log.map((e) => JSON.parse(JSON.stringify(e)) as DomainEvent);
+        expect(comparable(replay(roundTrip))).toEqual(comparable(state));
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('a count only goes down through a recorded BatonUndone', () => {
+    fc.assert(
+      fc.property(fc.array(op, { maxLength: 80 }), (ops) => {
+        const { log, snapshots } = simulate(ops);
+        for (let i = 1; i < snapshots.length; i += 1) {
+          const before = snapshots[i - 1]!;
+          const after = snapshots[i]!;
+          const newEvents = log.slice(before.events, after.events);
+          for (const [memberId, count] of after.received) {
+            const previous = before.received.get(memberId) ?? 0;
+            if (count < previous) {
+              expect(newEvents.some((e) => e.type === 'BatonUndone')).toBe(true);
+              expect(previous - count).toBe(1);
+            }
+          }
+        }
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('the board total always equals the number of active bâtons', () => {
+    fc.assert(
+      fc.property(fc.array(op, { maxLength: 80 }), (ops) => {
+        const { state, log } = simulate(ops);
+        const given = log.filter((e) => e.type === 'BatonGiven').length;
+        const undone = log.filter((e) => e.type === 'BatonUndone').length;
+        const total = board(state).reduce((sum, row) => sum + row.received, 0);
+        expect(total).toBe(given - undone);
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('every accepted event respects the rules it was checked against', () => {
+    fc.assert(
+      fc.property(fc.array(op, { maxLength: 80 }), (ops) => {
+        const { state, log } = simulate(ops);
+        for (const event of log) {
+          if (event.type === 'JokeRated' || event.type === 'RatingChanged') {
+            const baton = state.batons.get(event.data.batonId)!;
+            expect(event.data.raterId).not.toBe(baton.targetId);
+            expect(event.data.raterId).not.toBe(baton.giverId);
+            expect([1, 2, 3, 4, 5]).toContain(event.data.value);
+          }
+        }
+        expect(new Set(log.map((e) => e.eventId)).size).toBe(log.length);
+      }),
+      { numRuns: 200 },
+    );
+  });
+});

@@ -1,0 +1,54 @@
+import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+
+export { expect };
+
+/** Seeds data through the public API, like another teammate would. */
+export class Team {
+  private readonly request: APIRequestContext;
+  private readonly suffix: string;
+
+  constructor(request: APIRequestContext, suffix: string) {
+    this.request = request;
+    this.suffix = suffix;
+  }
+
+  name(base: string) {
+    return `${base} ${this.suffix}`;
+  }
+
+  async join(base: string): Promise<{ id: string; displayName: string }> {
+    const res = await this.request.post('/api/members', { data: { displayName: this.name(base) } });
+    expect(res.status()).toBe(201);
+    return res.json();
+  }
+
+  async give(giverId: string, targetId: string, quote: string): Promise<{ id: string }> {
+    const res = await this.request.post('/api/batons', {
+      headers: { 'x-member-id': giverId },
+      data: { targetId, quote },
+    });
+    expect(res.status()).toBe(201);
+    return res.json();
+  }
+
+  async rate(raterId: string, batonId: string, value: number) {
+    const res = await this.request.put(`/api/batons/${batonId}/rating`, {
+      headers: { 'x-member-id': raterId },
+      data: { value },
+    });
+    expect(res.status()).toBe(200);
+  }
+}
+
+/** Opens the app already identified as this member (local mode identity). */
+export async function openAs(page: Page, memberId: string, path = '/') {
+  await page.addInitScript((id) => localStorage.setItem('batonator.memberId', id), memberId);
+  await page.goto(path);
+}
+
+export const test = base.extend<{ team: Team }>({
+  team: async ({ request }, use, testInfo) => {
+    const suffix = `${testInfo.project.name.slice(0, 1)}${testInfo.testId.slice(-8)}`;
+    await use(new Team(request, suffix));
+  },
+});

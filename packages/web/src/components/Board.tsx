@@ -1,0 +1,71 @@
+import { useQuery } from '@tanstack/react-query';
+import { api } from '../api';
+import { href } from '../router';
+import { plural, timeAgo } from '../format';
+import { Tally } from './Tally';
+
+export function Board({ memberId }: { memberId: string }) {
+  const board = useQuery({ queryKey: ['board'], queryFn: api.board, refetchInterval: 15_000 });
+  const feed = useQuery({ queryKey: ['feed'], queryFn: () => api.feed(), refetchInterval: 15_000 });
+
+  return (
+    <div className="stack">
+      <section className="whiteboard" aria-labelledby="board-title">
+        <h1 id="board-title" className="hand board-title">
+          Le tableau
+        </h1>
+        {board.isPending && <p className="muted">Chargement du tableau…</p>}
+        {board.isError && <p className="error">Le tableau est injoignable.</p>}
+        {board.data?.length === 0 && (
+          <p className="muted">Personne dans l’équipe pour l’instant.</p>
+        )}
+        <ol className="board">
+          {board.data?.map((row) => (
+            <li
+              key={row.member.id}
+              className={`board-row${row.member.id === memberId ? ' is-me' : ''}`}
+            >
+              <a
+                href={href.member(row.member.id)}
+                className="hand board-name"
+                title={`Voir les blagues de ${row.member.displayName}`}
+              >
+                {row.member.displayName}
+              </a>
+              <span className="board-tally">
+                <Tally count={row.received} />
+              </span>
+              <span className="hand board-count" aria-hidden="true">
+                {row.received}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="panel" aria-labelledby="feed-title">
+        <h2 id="feed-title">Derniers bâtons</h2>
+        {feed.data?.length === 0 && (
+          <p className="muted">
+            Aucun bâton pour l’instant. La prochaine blague pourrie est pour bientôt.
+          </p>
+        )}
+        <ul className="feed">
+          {feed.data?.map((item) => (
+            <li key={item.id}>
+              <a href={href.joke(item.id)} className="feed-item">
+                <span className="feed-who">
+                  <strong>{item.giver.displayName}</strong> →{' '}
+                  <strong>{item.target.displayName}</strong>
+                  <span className="muted"> · {timeAgo(item.givenAt)}</span>
+                </span>
+                <span className="feed-quote">« {item.quote} »</span>
+                <span className="muted small">{plural(item.ratingCount, 'vote', 'votes')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

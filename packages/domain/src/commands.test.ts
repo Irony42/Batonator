@@ -1,0 +1,281 @@
+import { describe, expect, it } from 'vitest';
+import { giveBaton, joinMember, rateJoke, undoBaton } from './commands.ts';
+import type { BatonGiven, DomainEvent } from './events.ts';
+import { DAY, RULES } from './rules.ts';
+import { harness } from './testing.ts';
+
+function team(...names: string[]) {
+  const h = harness();
+  const ids = names.map((displayName) => {
+    const [event] = h.run(joinMember(h.state, { displayName }, h.ctx));
+    return (event as Extract<DomainEvent, { type: 'MemberJoined' }>).data.memberId;
+  });
+  return { ...h, ids };
+}
+
+function give(h: ReturnType<typeof team>, giver: string, target: string, quote = 'Une blague') {
+  const [event] = h.run(giveBaton(h.state, giver, { targetId: target, quote }, h.ctx));
+  return (event as BatonGiven).data.batonId;
+}
+
+describe('joinMember', () => {
+  it('adds a member with a trimmed name', () => {
+    const h = harness();
+    const result = joinMember(h.state, { displayName: '  Sam   Blagueur ' }, h.ctx);
+    expect(result.ok && result.value[0]).toMatchObject({
+      type: 'MemberJoined',
+      data: { displayName: 'Sam Blagueur' },
+    });
+  });
+
+  it('rejects an empty or too long name', () => {
+    const h = harness();
+    expect(joinMember(h.state, { displayName: '   ' }, h.ctx)).toMatchObject({
+      ok: false,
+      error: { code: 'VALIDATION' },
+    });
+    expect(joinMember(h.state, { displayName: 'x'.repeat(41) }, h.ctx)).toMatchObject({
+      ok: false,
+      error: { code: 'VALIDATION' },
+    });
+  });
+
+  it('rejects a duplicate name, case-insensitively', () => {
+    const h = team('Camille');
+    expect(joinMember(h.state, { displayName: 'camille' }, h.ctx)).toMatchObject({
+      ok: false,
+      error: { code: 'CONFLICT' },
+    });
+  });
+});
+
+describe('giveBaton', () => {
+  it('records the joke, the giver and today as the joke date', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const result = giveBaton(
+      h.state,
+      alex,
+      { targetId: sam, quote: '  Je peux vous joindre ?  ', context: 'Revue SQL' },
+      h.ctx,
+    );
+    expect(result.ok && result.value[0]).toMatchObject({
+      type: 'BatonGiven',
+      actorId: alex,
+      data: {
+        giverId: alex,
+        targetId: sam,
+        quote: 'Je peux vous joindre ?',
+        context: 'Revue SQL',
+        jokeDate: '2026-10-06',
+        witnesses: [],
+      },
+    });
+  });
+
+  it('rejects unknown giver, target or witness', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    expect(giveBaton(h.state, 'ghost', { targetId: sam, quote: 'abc' }, h.ctx)).toMatchObject({
+      error: { code: 'UNKNOWN_MEMBER' },
+    });
+    expect(giveBaton(h.state, alex, { targetId: 'ghost', quote: 'abc' }, h.ctx)).toMatchObject({
+      error: { code: 'NOT_FOUND' },
+    });
+    expect(
+      giveBaton(h.state, alex, { targetId: sam, quote: 'abc', witnesses: ['ghost'] }, h.ctx),
+    ).toMatchObject({ error: { code: 'VALIDATION' } });
+  });
+
+  it('validates quote and context length', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    for (const quote of ['ab', 'x'.repeat(RULES.quoteMax + 1)]) {
+      expect(giveBaton(h.state, alex, { targetId: sam, quote }, h.ctx)).toMatchObject({
+        error: { code: 'VALIDATION' },
+      });
+    }
+    expect(
+      giveBaton(
+        h.state,
+        alex,
+        { targetId: sam, quote: 'abc', context: 'x'.repeat(RULES.contextMax + 1) },
+        h.ctx,
+      ),
+    ).toMatchObject({ error: { code: 'VALIDATION' } });
+  });
+
+  it('accepts a joke told up to 7 days ago, not in the future nor older', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const at = (jokeDate: string) =>
+      giveBaton(h.state, alex, { targetId: sam, quote: 'abc', jokeDate }, h.ctx);
+    expect(at('2026-09-29').ok).toBe(true);
+    expect(at('2026-09-28')).toMatchObject({ error: { code: 'EXPIRED' } });
+    expect(at('2026-10-07')).toMatchObject({ error: { code: 'VALIDATION' } });
+    expect(at('2026-02-30')).toMatchObject({ error: { code: 'VALIDATION' } });
+    expect(at('06/10/2026')).toMatchObject({ error: { code: 'VALIDATION' } });
+  });
+
+  it('dedupes witnesses, caps them and refuses the author as witness', () => {
+    const h = team('Alex', 'Sam', 'Camille', 'Noé', 'Lou', 'Jo', 'Max', 'Eli');
+    const [alex, sam, camille, ...others] = h.ids as [string, string, string, ...string[]];
+    const ok = giveBaton(
+      h.state,
+      alex,
+      { targetId: sam, quote: 'abc', witnesses: [camille, camille] },
+      h.ctx,
+    );
+    expect(ok.ok && (ok.value[0] as BatonGiven).data.witnesses).toEqual([camille]);
+    expect(
+      giveBaton(h.state, alex, { targetId: sam, quote: 'abc', witnesses: [sam] }, h.ctx),
+    ).toMatchObject({ error: { code: 'VALIDATION' } });
+    expect(
+      giveBaton(
+        h.state,
+        alex,
+        { targetId: sam, quote: 'abc', witnesses: [camille, ...others] },
+        h.ctx,
+      ),
+    ).toMatchObject({ error: { code: 'VALIDATION' } });
+  });
+
+  it('limits a giver to 5 bâtons a day, all targets together', () => {
+    const h = team('Alex', 'A', 'B', 'C', 'D');
+    const [alex, ...targets] = h.ids as [string, ...string[]];
+    for (const target of targets) give(h, alex, target);
+    give(h, alex, targets[0]!);
+    expect(
+      giveBaton(h.state, alex, { targetId: targets[1]!, quote: 'encore' }, h.ctx),
+    ).toMatchObject({ error: { code: 'QUOTA' } });
+  });
+
+  it('limits a giver to 2 bâtons a day on the same target', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    give(h, alex, sam);
+    give(h, alex, sam);
+    expect(giveBaton(h.state, alex, { targetId: sam, quote: 'encore' }, h.ctx)).toMatchObject({
+      error: { code: 'QUOTA' },
+    });
+  });
+
+  it('caps a target at 3 bâtons a day, all givers together', () => {
+    const h = team('Sam', 'A', 'B', 'C', 'D');
+    const [sam, a, b, c, d] = h.ids as [string, string, string, string, string];
+    give(h, a, sam);
+    give(h, b, sam);
+    give(h, c, sam);
+    expect(giveBaton(h.state, d, { targetId: sam, quote: 'encore' }, h.ctx)).toMatchObject({
+      error: { code: 'QUOTA' },
+    });
+  });
+
+  it('resets the daily limits the next UTC day', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    give(h, alex, sam);
+    give(h, alex, sam);
+    h.ctx.advance(DAY);
+    expect(giveBaton(h.state, alex, { targetId: sam, quote: 'demain' }, h.ctx).ok).toBe(true);
+  });
+
+  it('allows self-reporting twice a day, outside the giver quota', () => {
+    const h = team('Alex', 'A', 'B', 'C', 'D', 'E');
+    const [alex, ...others] = h.ids as [string, ...string[]];
+    give(h, alex, alex);
+    give(h, alex, alex);
+    expect(giveBaton(h.state, alex, { targetId: alex, quote: 'encore' }, h.ctx)).toMatchObject({
+      error: { code: 'QUOTA' },
+    });
+    h.ctx.advance(DAY);
+    give(h, alex, alex);
+    for (const other of others) give(h, alex, other);
+    expect(h.state.batons.size).toBe(8);
+  });
+
+  it('does not count undone bâtons in the quotas', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const first = give(h, alex, sam);
+    h.run(undoBaton(h.state, alex, first, h.ctx));
+    give(h, alex, sam);
+    expect(giveBaton(h.state, alex, { targetId: sam, quote: 'encore' }, h.ctx).ok).toBe(true);
+  });
+});
+
+describe('undoBaton', () => {
+  it('lets the giver undo within 60 seconds and keeps the bâton in the log', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const id = give(h, alex, sam);
+    h.ctx.advance(RULES.undoWindowMs);
+    const [event] = h.run(undoBaton(h.state, alex, id, h.ctx));
+    expect(event).toMatchObject({ type: 'BatonUndone', data: { batonId: id } });
+    expect(h.state.batons.get(id)?.status).toBe('undone');
+    expect(h.log.map((e) => e.type)).toContain('BatonGiven');
+  });
+
+  it('refuses after the window, for someone else, or twice', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const late = give(h, alex, sam);
+    h.ctx.advance(RULES.undoWindowMs + 1);
+    expect(undoBaton(h.state, alex, late, h.ctx)).toMatchObject({ error: { code: 'EXPIRED' } });
+
+    const fresh = give(h, alex, sam);
+    expect(undoBaton(h.state, sam, fresh, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    h.run(undoBaton(h.state, alex, fresh, h.ctx));
+    expect(undoBaton(h.state, alex, fresh, h.ctx)).toMatchObject({ error: { code: 'NOT_FOUND' } });
+    expect(undoBaton(h.state, alex, 'nope', h.ctx)).toMatchObject({ error: { code: 'NOT_FOUND' } });
+  });
+});
+
+describe('rateJoke', () => {
+  it('records a first rating, then a change, and ignores the same value', () => {
+    const h = team('Alex', 'Sam', 'Camille');
+    const [alex, sam, camille] = h.ids as [string, string, string];
+    const id = give(h, alex, sam);
+    expect(h.run(rateJoke(h.state, camille, id, 4, h.ctx))[0]).toMatchObject({
+      type: 'JokeRated',
+      data: { value: 4 },
+    });
+    expect(h.run(rateJoke(h.state, camille, id, 2, h.ctx))[0]).toMatchObject({
+      type: 'RatingChanged',
+      data: { value: 2, previous: 4 },
+    });
+    expect(rateJoke(h.state, camille, id, 2, h.ctx)).toEqual({ ok: true, value: [] });
+    expect(h.state.batons.get(id)?.ratings.get(camille)).toBe(2);
+  });
+
+  it('refuses the author, the giver, bad values and unknown raters', () => {
+    const h = team('Alex', 'Sam', 'Camille');
+    const [alex, sam, camille] = h.ids as [string, string, string];
+    const id = give(h, alex, sam);
+    expect(rateJoke(h.state, sam, id, 5, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    expect(rateJoke(h.state, alex, id, 5, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    for (const value of [0, 6, 2.5, '3', null]) {
+      expect(rateJoke(h.state, camille, id, value, h.ctx)).toMatchObject({
+        error: { code: 'VALIDATION' },
+      });
+    }
+    expect(rateJoke(h.state, 'ghost', id, 3, h.ctx)).toMatchObject({
+      error: { code: 'UNKNOWN_MEMBER' },
+    });
+  });
+
+  it('closes the vote after 30 days and refuses undone bâtons', () => {
+    const h = team('Alex', 'Sam', 'Camille');
+    const [alex, sam, camille] = h.ids as [string, string, string];
+    const old = give(h, alex, sam);
+    const undone = give(h, alex, sam);
+    h.run(undoBaton(h.state, alex, undone, h.ctx));
+    expect(rateJoke(h.state, camille, undone, 3, h.ctx)).toMatchObject({
+      error: { code: 'NOT_FOUND' },
+    });
+    h.ctx.advance(RULES.ratingWindowMs + 1);
+    expect(rateJoke(h.state, camille, old, 3, h.ctx)).toMatchObject({
+      error: { code: 'EXPIRED' },
+    });
+  });
+});

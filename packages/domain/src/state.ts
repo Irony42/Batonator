@@ -1,0 +1,92 @@
+import type { BatonId, DomainEvent, MemberId, Rating } from './events.ts';
+
+export interface Member {
+  id: MemberId;
+  displayName: string;
+  joinedAt: string;
+}
+
+export interface Baton {
+  id: BatonId;
+  givenEventId: string;
+  targetId: MemberId;
+  giverId: MemberId;
+  quote: string;
+  context: string;
+  jokeDate: string;
+  givenAt: string;
+  witnesses: MemberId[];
+  status: 'active' | 'undone';
+  /** One rating per member, last value wins. */
+  ratings: Map<MemberId, Rating>;
+}
+
+/** Projection of the event log. Always rebuildable with replay(). */
+export interface State {
+  members: Map<MemberId, Member>;
+  batons: Map<BatonId, Baton>;
+  eventCount: number;
+}
+
+export function emptyState(): State {
+  return { members: new Map(), batons: new Map(), eventCount: 0 };
+}
+
+/**
+ * Applies one event to the projection, in place. This is the only place where state changes.
+ * It must never reject an event that a command accepted: validation belongs to commands.
+ */
+export function apply(state: State, event: DomainEvent): void {
+  switch (event.type) {
+    case 'MemberJoined':
+      state.members.set(event.data.memberId, {
+        id: event.data.memberId,
+        displayName: event.data.displayName,
+        joinedAt: event.occurredAt,
+      });
+      break;
+    case 'BatonGiven':
+      state.batons.set(event.data.batonId, {
+        id: event.data.batonId,
+        givenEventId: event.eventId,
+        targetId: event.data.targetId,
+        giverId: event.data.giverId,
+        quote: event.data.quote,
+        context: event.data.context,
+        jokeDate: event.data.jokeDate,
+        givenAt: event.occurredAt,
+        witnesses: [...event.data.witnesses],
+        status: 'active',
+        ratings: new Map(),
+      });
+      break;
+    case 'BatonUndone': {
+      const baton = mustGetBaton(state, event.data.batonId, event.type);
+      baton.status = 'undone';
+      break;
+    }
+    case 'JokeRated':
+    case 'RatingChanged': {
+      const baton = mustGetBaton(state, event.data.batonId, event.type);
+      baton.ratings.set(event.data.raterId, event.data.value);
+      break;
+    }
+    default: {
+      const unknown: never = event;
+      throw new Error(`Unknown event type: ${JSON.stringify(unknown)}`);
+    }
+  }
+  state.eventCount += 1;
+}
+
+export function replay(events: Iterable<DomainEvent>): State {
+  const state = emptyState();
+  for (const event of events) apply(state, event);
+  return state;
+}
+
+function mustGetBaton(state: State, batonId: BatonId, type: string): Baton {
+  const baton = state.batons.get(batonId);
+  if (!baton) throw new Error(`${type} references unknown baton ${batonId}`);
+  return baton;
+}

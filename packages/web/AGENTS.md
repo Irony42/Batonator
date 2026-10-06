@@ -1,0 +1,17 @@
+# packages/web
+
+React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#/membre/:id`) in `router.ts`.
+
+- `api.ts` — the only place that calls `fetch`. Writes send `x-member-id` and, for creations,
+  an `Idempotency-Key` generated once per form.
+- `identity.ts` — local mode identity stored in `localStorage` (try/catch: storage can be blocked).
+- `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
+- `styles.css` — whiteboard theme (light) and chalkboard (dark) as CSS variables. Respect
+  `prefers-reduced-motion`.
+- Types come from `@batonator/domain` (read models), never redeclared here.
+
+UI copy is French. Every interactive element is reachable by keyboard and has an accessible name:
+the e2e suite runs axe on each screen and fails on any violation.
+
+Tests: `*.test.tsx` with Testing Library (`npm test -w @batonator/web`). Query by role and name,
+not by class, except for drawing details.

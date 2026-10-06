@@ -1,0 +1,168 @@
+import { Hono, type Context } from 'hono';
+import { z } from 'zod';
+import {
+  board,
+  feed,
+  giveBaton,
+  joinMember,
+  jokeView,
+  listMembers,
+  memberProfile,
+  rateJoke,
+  TOP_PERIODS,
+  top,
+  undoBaton,
+  type DomainError,
+  type DomainEvent,
+  type TopPeriod,
+} from '@batonator/domain';
+import type { BatonatorService } from './service.ts';
+import type { IdentityResolver } from './identity.ts';
+import { serveWeb } from './static.ts';
+
+export interface AppOptions {
+  service: BatonatorService;
+  identity: IdentityResolver;
+  /** Built web app to serve on every non-API route (production / Docker). */
+  webDist?: string;
+}
+
+const STATUS: Record<
+  DomainError['code'] | 'UNAUTHENTICATED',
+  400 | 401 | 403 | 404 | 409 | 422 | 429
+> = {
+  VALIDATION: 422,
+  UNKNOWN_MEMBER: 401,
+  UNAUTHENTICATED: 401,
+  NOT_FOUND: 404,
+  FORBIDDEN: 403,
+  QUOTA: 429,
+  EXPIRED: 409,
+  CONFLICT: 409,
+};
+
+const joinBody = z.object({ displayName: z.string() });
+const giveBody = z.object({
+  targetId: z.string().min(1),
+  quote: z.string(),
+  context: z.string().optional(),
+  jokeDate: z.string().optional(),
+  witnesses: z.array(z.string()).optional(),
+});
+const rateBody = z.object({ value: z.number() });
+
+export function createApp({ service, identity, webDist }: AppOptions) {
+  const app = new Hono();
+  const api = new Hono();
+
+  const fail = (c: Context, code: keyof typeof STATUS, message: string) =>
+    c.json({ error: { code, message } }, STATUS[code]);
+
+  const whoAmI = (c: Context) => identity(c, service.state);
+
+  const idempotencyKey = (c: Context) => c.req.header('idempotency-key') || undefined;
+
+  async function body<T>(c: Context, schema: z.ZodType<T>): Promise<T | null> {
+    const raw = await c.req.json().catch(() => null);
+    const parsed = schema.safeParse(raw);
+    return parsed.success ? parsed.data : null;
+  }
+
+  api.get('/health', (c) =>
+    c.json({ ok: true, events: service.store.count(), members: service.state.members.size }),
+  );
+
+  api.get('/members', (c) => c.json(listMembers(service.state)));
+
+  api.get('/members/:id', (c) => {
+    const profile = memberProfile(service.state, c.req.param('id'), whoAmI(c));
+    return profile ? c.json(profile) : fail(c, 'NOT_FOUND', 'Membre introuvable.');
+  });
+
+  api.post('/members', async (c) => {
+    const input = await body(c, joinBody);
+    if (!input) return fail(c, 'VALIDATION', 'Nom manquant.');
+    const result = service.execute(
+      (state, ctx) => joinMember(state, input, ctx),
+      idempotencyKey(c),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    const event = result.value[0] as Extract<DomainEvent, { type: 'MemberJoined' }>;
+    return c.json({ id: event.data.memberId, displayName: event.data.displayName }, 201);
+  });
+
+  api.get('/board', (c) => c.json(board(service.state)));
+
+  api.get('/batons', (c) => {
+    const limit = Math.min(100, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
+    return c.json(feed(service.state, limit));
+  });
+
+  api.post('/batons', async (c) => {
+    const giverId = whoAmI(c);
+    if (!giverId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es avant de mettre un bâton.');
+    const input = await body(c, giveBody);
+    if (!input) return fail(c, 'VALIDATION', 'Requête invalide.');
+    const result = service.execute(
+      (state, ctx) => giveBaton(state, giverId, input, ctx),
+      idempotencyKey(c),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    const event = result.value[0] as Extract<DomainEvent, { type: 'BatonGiven' }>;
+    return c.json(jokeView(service.state, event.data.batonId, giverId, service.now()), 201);
+  });
+
+  api.get('/batons/:id', (c) => {
+    const view = jokeView(service.state, c.req.param('id'), whoAmI(c), service.now());
+    return view ? c.json(view) : fail(c, 'NOT_FOUND', 'Bâton introuvable.');
+  });
+
+  api.post('/batons/:id/undo', (c) => {
+    const actorId = whoAmI(c);
+    if (!actorId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es.');
+    const batonId = c.req.param('id');
+    const result = service.execute(
+      (state, ctx) => undoBaton(state, actorId, batonId, ctx),
+      idempotencyKey(c),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json(jokeView(service.state, batonId, actorId, service.now()));
+  });
+
+  api.put('/batons/:id/rating', async (c) => {
+    const raterId = whoAmI(c);
+    if (!raterId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour noter.');
+    const input = await body(c, rateBody);
+    if (!input) return fail(c, 'VALIDATION', 'La note va de 1 à 5.');
+    const batonId = c.req.param('id');
+    const result = service.execute((state, ctx) =>
+      rateJoke(state, raterId, batonId, input.value, ctx),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json(jokeView(service.state, batonId, raterId, service.now()));
+  });
+
+  api.get('/top', (c) => {
+    const period = (c.req.query('period') ?? 'all') as TopPeriod;
+    if (!TOP_PERIODS.includes(period)) return fail(c, 'VALIDATION', 'Période inconnue.');
+    return c.json(top(service.state, period, service.now()));
+  });
+
+  /** Full event log as NDJSON: the portable backup format. */
+  api.get('/export', (c) => {
+    const lines = service.store.readAll().map((event) => JSON.stringify(event));
+    c.header('content-type', 'application/x-ndjson; charset=utf-8');
+    c.header('content-disposition', 'attachment; filename="batonator-events.ndjson"');
+    return c.body(lines.length ? `${lines.join('\n')}\n` : '');
+  });
+
+  api.notFound((c) => fail(c, 'NOT_FOUND', 'Route inconnue.'));
+  api.onError((error, c) => {
+    console.error(error);
+    return c.json({ error: { code: 'INTERNAL', message: 'Erreur interne.' } }, 500);
+  });
+
+  app.route('/api', api);
+  if (webDist) app.get('*', serveWeb(webDist));
+  return app;
+}

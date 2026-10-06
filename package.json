@@ -1,0 +1,44 @@
+{
+  "name": "batonator",
+  "private": true,
+  "type": "module",
+  "description": "Le tableau des blagues pourries de l'équipe dev.",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/domain",
+    "packages/api",
+    "packages/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev -w @batonator/api\" \"npm run dev -w @batonator/web\"",
+    "build": "npm run build -w @batonator/web",
+    "start": "npm run start -w @batonator/api",
+    "seed": "npm run seed -w @batonator/api",
+    "backup": "npm run backup -w @batonator/api",
+    "restore": "npm run restore -w @batonator/api --",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test -w @batonator/domain -w @batonator/web",
+    "test:int": "npm run test -w @batonator/api",
+    "test:coverage": "npm run test:coverage -w @batonator/domain",
+    "e2e": "playwright test",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run test -w @batonator/web && npm run test:int && npm run e2e"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^24.0.0",
+    "concurrently": "^10.0.5",
+    "eslint": "^10.12.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.9",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.71.1"
+  }
+}

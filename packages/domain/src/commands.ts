@@ -1,0 +1,269 @@
+import {
+  isRating,
+  type BatonGiven,
+  type BatonId,
+  type BatonUndone,
+  type DomainEvent,
+  type JokeRated,
+  type MemberId,
+  type MemberJoined,
+  type RatingChanged,
+} from './events.ts';
+import { addDays, isValidDay, RULES, utcDay } from './rules.ts';
+import type { Baton, State } from './state.ts';
+
+export type DomainErrorCode =
+  'VALIDATION' | 'UNKNOWN_MEMBER' | 'NOT_FOUND' | 'FORBIDDEN' | 'QUOTA' | 'EXPIRED' | 'CONFLICT';
+
+export interface DomainError {
+  code: DomainErrorCode;
+  message: string;
+}
+
+export type Result<T> = { ok: true; value: T } | { ok: false; error: DomainError };
+
+/** Everything impure a command needs, injected by the caller. */
+export interface CommandContext {
+  now: Date;
+  newId: () => string;
+}
+
+const ok = <T>(value: T): Result<T> => ({ ok: true, value });
+const fail = (code: DomainErrorCode, message: string): Result<never> => ({
+  ok: false,
+  error: { code, message },
+});
+
+function envelope(ctx: CommandContext, actorId: MemberId) {
+  return {
+    eventId: ctx.newId(),
+    schemaVersion: 1 as const,
+    occurredAt: ctx.now.toISOString(),
+    actorId,
+  };
+}
+
+// ---------------------------------------------------------------- members
+
+export interface JoinMemberInput {
+  displayName: string;
+}
+
+export function joinMember(
+  state: State,
+  input: JoinMemberInput,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const displayName = normalizeSpaces(input.displayName);
+  if (displayName.length < 1 || displayName.length > RULES.displayNameMax) {
+    return fail('VALIDATION', `Le nom doit faire entre 1 et ${RULES.displayNameMax} caractères.`);
+  }
+  const taken = [...state.members.values()].some(
+    (m) => m.displayName.toLocaleLowerCase('fr') === displayName.toLocaleLowerCase('fr'),
+  );
+  if (taken) return fail('CONFLICT', `« ${displayName} » fait déjà partie de l’équipe.`);
+
+  const memberId = ctx.newId();
+  const event: MemberJoined = {
+    ...envelope(ctx, memberId),
+    type: 'MemberJoined',
+    data: { memberId, displayName },
+  };
+  return ok([event]);
+}
+
+// ---------------------------------------------------------------- bâtons
+
+export interface GiveBatonInput {
+  targetId: MemberId;
+  quote: string;
+  context?: string;
+  /** YYYY-MM-DD; defaults to today (UTC). */
+  jokeDate?: string;
+  witnesses?: MemberId[];
+}
+
+export function giveBaton(
+  state: State,
+  giverId: MemberId,
+  input: GiveBatonInput,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  if (!state.members.has(giverId)) return fail('UNKNOWN_MEMBER', 'Membre inconnu.');
+  if (!state.members.has(input.targetId)) {
+    return fail('NOT_FOUND', 'La personne visée ne fait pas partie de l’équipe.');
+  }
+
+  const quote = input.quote.trim();
+  if (quote.length < RULES.quoteMin || quote.length > RULES.quoteMax) {
+    return fail(
+      'VALIDATION',
+      `La blague doit faire entre ${RULES.quoteMin} et ${RULES.quoteMax} caractères.`,
+    );
+  }
+  const context = (input.context ?? '').trim();
+  if (context.length > RULES.contextMax) {
+    return fail('VALIDATION', `Le contexte ne doit pas dépasser ${RULES.contextMax} caractères.`);
+  }
+
+  const today = utcDay(ctx.now);
+  const jokeDate = input.jokeDate ?? today;
+  if (!isValidDay(jokeDate)) return fail('VALIDATION', 'Date de blague invalide.');
+  if (jokeDate > today) return fail('VALIDATION', 'Une blague ne peut pas être dans le futur.');
+  if (jokeDate < addDays(today, -RULES.backdateDays)) {
+    return fail(
+      'EXPIRED',
+      `Trop tard : une blague se signale dans les ${RULES.backdateDays} jours.`,
+    );
+  }
+
+  const witnesses = [...new Set(input.witnesses ?? [])];
+  if (witnesses.length > RULES.maxWitnesses) {
+    return fail('VALIDATION', `${RULES.maxWitnesses} témoins au maximum.`);
+  }
+  if (witnesses.some((id) => !state.members.has(id))) {
+    return fail('VALIDATION', 'Un témoin ne fait pas partie de l’équipe.');
+  }
+  if (witnesses.includes(input.targetId)) {
+    return fail('VALIDATION', 'L’auteur de la blague ne peut pas être son propre témoin.');
+  }
+
+  const quota = checkQuotas(state, giverId, input.targetId, today);
+  if (!quota.ok) return quota;
+
+  const event: BatonGiven = {
+    ...envelope(ctx, giverId),
+    type: 'BatonGiven',
+    data: {
+      batonId: ctx.newId(),
+      targetId: input.targetId,
+      giverId,
+      quote,
+      context,
+      jokeDate,
+      witnesses,
+    },
+  };
+  return ok([event]);
+}
+
+function checkQuotas(
+  state: State,
+  giverId: MemberId,
+  targetId: MemberId,
+  today: string,
+): Result<true> {
+  let givenToOthers = 0;
+  let givenToTarget = 0;
+  let receivedByTarget = 0;
+  for (const baton of state.batons.values()) {
+    if (baton.status !== 'active' || utcDay(baton.givenAt) !== today) continue;
+    const isSelf = baton.giverId === baton.targetId;
+    if (baton.giverId === giverId && !isSelf) givenToOthers += 1;
+    if (baton.giverId === giverId && baton.targetId === targetId) givenToTarget += 1;
+    if (baton.targetId === targetId) receivedByTarget += 1;
+  }
+
+  if (giverId === targetId) {
+    if (givenToTarget >= RULES.maxSelfPerDay) {
+      return fail('QUOTA', `Auto-dénonciation limitée à ${RULES.maxSelfPerDay} par jour.`);
+    }
+  } else {
+    if (givenToOthers >= RULES.maxGivenPerDay) {
+      return fail('QUOTA', `Tu as déjà mis ${RULES.maxGivenPerDay} bâtons aujourd’hui.`);
+    }
+    if (givenToTarget >= RULES.maxPerGiverAndTargetPerDay) {
+      return fail(
+        'QUOTA',
+        `Tu as déjà mis ${RULES.maxPerGiverAndTargetPerDay} bâtons à cette personne aujourd’hui.`,
+      );
+    }
+  }
+  if (receivedByTarget >= RULES.maxReceivedPerDay) {
+    return fail(
+      'QUOTA',
+      `Cette personne a déjà reçu ${RULES.maxReceivedPerDay} bâtons aujourd’hui. Laissez-la respirer.`,
+    );
+  }
+  return ok(true);
+}
+
+export function undoBaton(
+  state: State,
+  actorId: MemberId,
+  batonId: BatonId,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const found = findActiveBaton(state, batonId);
+  if (!found.ok) return found;
+  const baton = found.value;
+  if (baton.giverId !== actorId) {
+    return fail('FORBIDDEN', 'Seule la personne qui a mis le bâton peut l’annuler.');
+  }
+  if (ctx.now.getTime() - Date.parse(baton.givenAt) > RULES.undoWindowMs) {
+    return fail('EXPIRED', 'Trop tard pour annuler : le bâton est planté.');
+  }
+  const event: BatonUndone = {
+    ...envelope(ctx, actorId),
+    type: 'BatonUndone',
+    data: { batonId, givenEventId: baton.givenEventId },
+  };
+  return ok([event]);
+}
+
+// ---------------------------------------------------------------- ratings
+
+export function rateJoke(
+  state: State,
+  raterId: MemberId,
+  batonId: BatonId,
+  value: unknown,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  if (!state.members.has(raterId)) return fail('UNKNOWN_MEMBER', 'Membre inconnu.');
+  if (!isRating(value)) return fail('VALIDATION', 'La note va de 1 à 5.');
+  const found = findActiveBaton(state, batonId);
+  if (!found.ok) return found;
+  const baton = found.value;
+
+  const reason = cannotRateReason(baton, raterId, ctx.now);
+  if (reason) return fail(reason.code, reason.message);
+
+  const previous = baton.ratings.get(raterId);
+  if (previous === value) return ok([]);
+
+  const event: JokeRated | RatingChanged =
+    previous === undefined
+      ? { ...envelope(ctx, raterId), type: 'JokeRated', data: { batonId, raterId, value } }
+      : {
+          ...envelope(ctx, raterId),
+          type: 'RatingChanged',
+          data: { batonId, raterId, value, previous },
+        };
+  return ok([event]);
+}
+
+/** Why a member may not rate a joke, or null if they may. Shared with the read side. */
+export function cannotRateReason(baton: Baton, raterId: MemberId, now: Date): DomainError | null {
+  if (baton.status !== 'active') return { code: 'NOT_FOUND', message: 'Bâton annulé.' };
+  if (raterId === baton.targetId) {
+    return { code: 'FORBIDDEN', message: 'On ne note pas sa propre blague. Plaide plutôt.' };
+  }
+  if (raterId === baton.giverId) {
+    return { code: 'FORBIDDEN', message: 'Celui qui met le bâton ne note pas la blague.' };
+  }
+  if (now.getTime() - Date.parse(baton.givenAt) > RULES.ratingWindowMs) {
+    return { code: 'EXPIRED', message: 'Le vote est clos pour cette blague (30 jours).' };
+  }
+  return null;
+}
+
+function findActiveBaton(state: State, batonId: BatonId): Result<Baton> {
+  const baton = state.batons.get(batonId);
+  if (!baton || baton.status !== 'active') return fail('NOT_FOUND', 'Bâton introuvable.');
+  return ok(baton);
+}
+
+function normalizeSpaces(value: string): string {
+  return value.replace(/\s+/g, ' ').trim();
+}

@@ -1,0 +1,308 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as pathJoin } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  board,
+  replay,
+  RULES,
+  type BoardRow,
+  type DomainEvent,
+  type JokeView,
+  type MemberProfile,
+  type TopEntry,
+} from '@batonator/domain';
+import { createApp } from './app.ts';
+import { SqliteEventStore } from './eventStore.ts';
+import { devIdentity, MEMBER_HEADER } from './identity.ts';
+import { BatonatorService } from './service.ts';
+
+let dir: string;
+let dbPath: string;
+let now: number;
+let stores: SqliteEventStore[];
+
+function boot() {
+  const store = new SqliteEventStore(dbPath);
+  stores.push(store);
+  const service = new BatonatorService(store, { now: () => new Date(now) }, randomUUID);
+  const app = createApp({ service, identity: devIdentity });
+  const call = async (
+    method: string,
+    path: string,
+    opts: { as?: string; body?: unknown; key?: string } = {},
+  ) => {
+    const headers: Record<string, string> = { 'content-type': 'application/json' };
+    if (opts.as) headers[MEMBER_HEADER] = opts.as;
+    if (opts.key) headers['idempotency-key'] = opts.key;
+    const res = await app.request(`/api${path}`, {
+      method,
+      headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    });
+    const text = await res.text();
+    return {
+      status: res.status,
+      json:
+        text && res.headers.get('content-type')?.startsWith('application/json')
+          ? JSON.parse(text)
+          : text,
+    };
+  };
+  const join = async (displayName: string) =>
+    (await call('POST', '/members', { body: { displayName } })).json.id as string;
+  return { store, service, call, join };
+}
+
+beforeEach(() => {
+  dir = mkdtempSync(pathJoin(tmpdir(), 'batonator-'));
+  dbPath = pathJoin(dir, 'test.sqlite');
+  now = Date.parse('2026-10-06T09:00:00.000Z');
+  stores = [];
+});
+
+afterEach(() => {
+  for (const store of stores) store.close();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+describe('API', () => {
+  it('runs the main flow: join, give, rate, board, top', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const voters = await Promise.all(['Camille', 'Noé', 'Lou', 'Jo'].map(join));
+
+    const given = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'Je peux vous joindre ?', context: 'Revue SQL' },
+    });
+    expect(given.status).toBe(201);
+    const baton = given.json as JokeView;
+    expect(baton).toMatchObject({
+      quote: 'Je peux vous joindre ?',
+      giver: { displayName: 'Alex' },
+    });
+    expect(baton.undoMsLeft).toBe(RULES.undoWindowMs);
+
+    for (const [i, voter] of voters.entries()) {
+      const rated = await call('PUT', `/batons/${baton.id}/rating`, {
+        as: voter,
+        body: { value: 2 + i },
+      });
+      expect(rated.status).toBe(200);
+      expect((rated.json as JokeView).myRating).toBe(2 + i);
+    }
+
+    const rows = (await call('GET', '/board')).json as BoardRow[];
+    expect(rows[0]).toMatchObject({ member: { displayName: 'Sam' }, received: 1 });
+
+    const topAll = (await call('GET', '/top?period=all')).json as TopEntry[];
+    expect(topAll).toHaveLength(1);
+    expect(topAll[0]).toMatchObject({ votes: 4, average: 3.5 });
+    expect((await call('GET', '/top?period=decade')).status).toBe(422);
+  });
+
+  it('keeps every bâton across a restart (persistence)', async () => {
+    const first = boot();
+    const alex = await first.join('Alex');
+    const sam = await first.join('Sam');
+    await first.call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'avant redémarrage' },
+    });
+    first.store.close();
+
+    const second = boot();
+    const rows = (await second.call('GET', '/board')).json as BoardRow[];
+    expect(rows.find((r) => r.member.id === sam)?.received).toBe(1);
+    expect((await second.call('GET', '/health')).json).toMatchObject({
+      ok: true,
+      events: 3,
+      members: 2,
+    });
+  });
+
+  it('refuses writes without an identity, and unknown identities', async () => {
+    const { call, join } = boot();
+    const sam = await join('Sam');
+    expect(
+      (await call('POST', '/batons', { body: { targetId: sam, quote: 'anonyme' } })).status,
+    ).toBe(401);
+    expect(
+      (await call('POST', '/batons', { as: 'ghost', body: { targetId: sam, quote: 'fantôme' } }))
+        .status,
+    ).toBe(401);
+    expect((await call('PUT', '/batons/x/rating', { body: { value: 3 } })).status).toBe(401);
+    expect((await call('POST', '/batons/x/undo', {})).status).toBe(401);
+  });
+
+  it('maps domain errors to HTTP statuses', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    expect((await call('POST', '/members', { body: { displayName: 'alex' } })).status).toBe(409);
+    expect((await call('POST', '/members', { body: {} })).status).toBe(422);
+    expect(
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'x' } })).status,
+    ).toBe(422);
+    expect((await call('POST', '/batons', { as: alex, body: 'pas du json' })).status).toBe(422);
+    const id = (
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'abc' } }))
+        .json as JokeView
+    ).id;
+    expect(
+      (await call('PUT', `/batons/${id}/rating`, { as: sam, body: { value: 5 } })).status,
+    ).toBe(403);
+    await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'deux' } });
+    const third = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'trois' },
+    });
+    expect(third.status).toBe(429);
+    expect(third.json).toMatchObject({ error: { code: 'QUOTA' } });
+    expect((await call('GET', '/batons/nope')).status).toBe(404);
+    expect((await call('GET', '/nope')).status).toBe(404);
+  });
+
+  it('undoes within 60 seconds only', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const quick = (
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'oups' } }))
+        .json as JokeView
+    ).id;
+    now += 30_000;
+    const undone = await call('POST', `/batons/${quick}/undo`, { as: alex });
+    expect(undone.status).toBe(200);
+    expect((undone.json as JokeView).status).toBe('undone');
+
+    const late = (
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'trop tard' } }))
+        .json as JokeView
+    ).id;
+    now += RULES.undoWindowMs + 1;
+    expect((await call('POST', `/batons/${late}/undo`, { as: alex })).status).toBe(409);
+    const rows = (await call('GET', '/board')).json as BoardRow[];
+    expect(rows.find((r) => r.member.id === sam)?.received).toBe(1);
+  });
+
+  it('creates one bâton per idempotency key, even on retry', async () => {
+    const { call, join, store } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const key = randomUUID();
+    const first = await call('POST', '/batons', {
+      as: alex,
+      key,
+      body: { targetId: sam, quote: 'double clic' },
+    });
+    const retry = await call('POST', '/batons', {
+      as: alex,
+      key,
+      body: { targetId: sam, quote: 'double clic' },
+    });
+    expect(retry.status).toBe(201);
+    expect((retry.json as JokeView).id).toBe((first.json as JokeView).id);
+    expect(store.readAll().filter((e) => e.type === 'BatonGiven')).toHaveLength(1);
+  });
+
+  it('exports the log as NDJSON that replays to the same board', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'exportée' } });
+    const exported = await call('GET', '/export');
+    expect(exported.status).toBe(200);
+    expect(exported.json).toMatch(/\n$/);
+    const events = (exported.json as string)
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l) as DomainEvent);
+    expect(events.map((e) => e.type)).toEqual(['MemberJoined', 'MemberJoined', 'BatonGiven']);
+    expect(board(replay(events))).toEqual((await call('GET', '/board')).json);
+  });
+
+  it('hides ratings from a viewer who has not voted', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const camille = await join('Camille');
+    const noe = await join('Noé');
+    const id = (
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'secret' } }))
+        .json as JokeView
+    ).id;
+    await call('PUT', `/batons/${id}/rating`, { as: camille, body: { value: 5 } });
+    expect(((await call('GET', `/batons/${id}`, { as: noe })).json as JokeView).ratings).toBeNull();
+    expect(
+      ((await call('GET', `/batons/${id}`, { as: camille })).json as JokeView).ratings?.count,
+    ).toBe(1);
+  });
+
+  it('returns the jokes a member told, with the viewer’s own rating', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const camille = await join('Camille');
+    const joke = (
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'la sienne' } }))
+        .json as JokeView
+    ).id;
+    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 3 } });
+
+    const profile = await call('GET', `/members/${sam}`, { as: camille });
+    expect(profile.status).toBe(200);
+    expect(profile.json as MemberProfile).toMatchObject({
+      member: { id: sam, displayName: 'Sam' },
+      received: 1,
+      jokes: [{ id: joke, quote: 'la sienne', myRating: 3, average: 3, ratingCount: 1 }],
+    });
+    expect((await call('GET', '/members/ghost')).status).toBe(404);
+  });
+});
+
+describe('SqliteEventStore', () => {
+  it('refuses to update or delete an event (append-only triggers)', async () => {
+    const { join, store } = boot();
+    await join('Alex');
+    store.close();
+    const { DatabaseSync } = await import('node:sqlite');
+    const raw = new DatabaseSync(dbPath);
+    try {
+      expect(() => raw.exec("UPDATE events SET data = '{}'")).toThrow(/append-only/);
+      expect(() => raw.exec('DELETE FROM events')).toThrow(/append-only/);
+      expect((raw.prepare('SELECT COUNT(*) AS n FROM events').get() as { n: number }).n).toBe(1);
+    } finally {
+      raw.close();
+    }
+  });
+
+  it('rolls back a batch when one event fails', () => {
+    const { store, service } = boot();
+    const event = {
+      eventId: 'dup',
+      type: 'MemberJoined' as const,
+      schemaVersion: 1 as const,
+      occurredAt: '2026-10-06T09:00:00.000Z',
+      actorId: 'm1',
+      data: { memberId: 'm1', displayName: 'A' },
+    };
+    expect(() => store.append([event, { ...event }])).toThrow();
+    expect(store.count()).toBe(0);
+    expect(service.state.members.size).toBe(0);
+  });
+
+  it('makes a backup copy that reads back the same events', async () => {
+    const { join, store } = boot();
+    await join('Alex');
+    await join('Sam');
+    const copyPath = pathJoin(dir, 'backup', 'copy.sqlite');
+    store.backupTo(copyPath);
+    const copy = new SqliteEventStore(copyPath);
+    stores.push(copy);
+    expect(copy.readAll()).toEqual(store.readAll());
+  });
+});

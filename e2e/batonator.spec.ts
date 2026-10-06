@@ -1,0 +1,141 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, openAs, test } from './fixtures.ts';
+
+test('joins the team from the identity picker', async ({ page, team }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Qui es-tu ?' })).toBeVisible();
+  await page.getByLabel('Pas dans la liste ? Ajoute-toi').fill(team.name('Alex'));
+  await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
+  await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
+  await expect(page.getByRole('button', { name: team.name('Alex') })).toBeVisible();
+});
+
+test('plants a bâton, sees it on the board, then undoes it', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await openAs(page, alex.id);
+
+  await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
+  await dialog.getByLabel('La blague, mot pour mot').fill('Je peux vous joindre ?');
+  await dialog.getByRole('button', { name: 'Planter le bâton' }).click();
+
+  const samRow = page.locator('.board-row', { hasText: sam.displayName });
+  await expect(page.getByRole('status')).toContainText(`Bâton planté sur ${sam.displayName}`);
+  await expect(samRow.getByRole('img', { name: '1 bâton' })).toBeVisible();
+  await expect(page.getByText('« Je peux vous joindre ? »').first()).toBeVisible();
+
+  await page.getByRole('button', { name: /Annuler \(\d+ s\)/ }).click();
+  await expect(samRow.getByRole('img', { name: '0 bâtons' })).toBeVisible();
+});
+
+test('shows the server message when a rule is broken', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'première');
+  await team.give(alex.id, sam.id, 'deuxième');
+  await openAs(page, alex.id);
+
+  await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
+  await dialog.getByLabel('La blague, mot pour mot').fill('troisième de trop');
+  await dialog.getByRole('button', { name: 'Planter le bâton' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('déjà mis 2 bâtons à cette personne');
+});
+
+test('rates a joke, then sees the average and the Top 10', async ({ page, team }) => {
+  const [alex, sam, a, b, c, rater] = await Promise.all(
+    ['Alex', 'Sam', 'Camille', 'Noé', 'Lou', 'Jo'].map((n) => team.join(n)),
+  );
+  const quote = `Une blague notée ${team.name('')}`.trim();
+  const baton = await team.give(alex!.id, sam!.id, quote);
+  for (const voter of [a!, b!, c!]) await team.rate(voter.id, baton.id, 5);
+
+  await openAs(page, rater!.id, `/#/blague/${baton.id}`);
+  await expect(page.getByText('La moyenne s’affiche après ton vote')).toBeVisible();
+  await page.getByRole('button', { name: /^4 sur 5/ }).click();
+  await expect(page.getByRole('button', { name: /^4 sur 5/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('status')).toContainText('Ta note : 4/5 · Infect');
+  await expect(page.getByText('4 votes')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Top 10' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Top 10 des blagues les plus pourries' }),
+  ).toBeVisible();
+  await expect(page.getByText(`« ${quote} »`)).toBeVisible();
+});
+
+test('explains each rating value before voting', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const lou = await team.join('Lou');
+  const baton = await team.give(alex.id, sam.id, 'blague à expliquer');
+  await openAs(page, lou.id, `/#/blague/${baton.id}`);
+
+  const scale = page.getByRole('group', { name: 'À quel point c’est pourri ?' });
+  for (const label of [
+    'Ça passe… presque drôle',
+    'Mou du genou',
+    'Pourri',
+    'Infect',
+    'Légendaire, à encadrer',
+  ]) {
+    await expect(scale.getByText(label, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole('status')).toContainText('plus c’est haut, plus c’est pourri');
+  await scale.getByRole('button', { name: /^5 sur 5/ }).focus();
+  await expect(page.getByRole('status')).toContainText('5/5 · Légendaire, à encadrer');
+});
+
+test('lists the jokes a member told, from the board', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const lou = await team.join('Lou');
+  const rated = await team.give(alex.id, sam.id, 'première de Sam');
+  await team.give(lou.id, sam.id, 'deuxième de Sam');
+  await team.give(sam.id, alex.id, 'celle d’Alex');
+  await team.rate(lou.id, rated.id, 2);
+
+  await openAs(page, lou.id);
+  await page.getByRole('link', { name: sam.displayName, exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: `Les blagues de ${sam.displayName}` }),
+  ).toBeVisible();
+  const jokes = page.getByRole('listitem').filter({ hasText: 'Racontée le' });
+  await expect(jokes).toHaveCount(2);
+  await expect(jokes.first()).toContainText('deuxième de Sam');
+  await expect(page.getByText('celle d’Alex')).toHaveCount(0);
+  await expect(jokes.filter({ hasText: 'première de Sam' })).toContainText(
+    'Ta note 2/5 · Mou du genou',
+  );
+
+  await jokes.filter({ hasText: 'première de Sam' }).getByRole('link').click();
+  await expect(page.getByText('« première de Sam »')).toBeVisible();
+});
+
+test('refuses to let the author rate their own joke', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const baton = await team.give(alex.id, sam.id, 'auto-promotion');
+  await openAs(page, sam.id, `/#/blague/${baton.id}`);
+  await expect(page.getByText('On ne note pas sa propre blague. Plaide plutôt.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /sur 5/ })).toHaveCount(0);
+});
+
+test('has no detectable accessibility violations on the main screens', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const baton = await team.give(alex.id, sam.id, 'blague accessible');
+  await openAs(page, alex.id);
+  for (const path of ['/#/', '/#/top', `/#/blague/${baton.id}`, `/#/membre/${sam.id}`]) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  }
+});

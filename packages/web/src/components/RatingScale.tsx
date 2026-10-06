@@ -42,8 +42,9 @@ export function RatingScale({ value, disabled = false, onRate }: Props) {
             aria-label={`${v} sur 5 : ${RATING_LABELS[v]}`}
             disabled={disabled}
             onClick={() => onRate(v)}
-            onMouseEnter={() => setPreview(v)}
-            onMouseLeave={() => setPreview(null)}
+            // Hover preview for mice only: on touch screens a tap leaves a sticky "hover".
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setPreview(v)}
+            onPointerLeave={(e) => e.pointerType === 'mouse' && setPreview(null)}
             onFocus={() => setPreview(v)}
             onBlur={() => setPreview(null)}
           >

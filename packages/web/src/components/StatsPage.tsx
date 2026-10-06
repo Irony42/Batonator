@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { WEEKDAYS_FR } from '@batonator/domain';
+import { api } from '../api';
+import { plural } from '../format';
+import { BarChart } from './BarChart';
+
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+
+/** When do bad jokes happen: by weekday and by hour, for the team or one member. */
+export function StatsPage() {
+  const [member, setMember] = useState('');
+  const members = useQuery({ queryKey: ['members'], queryFn: api.members });
+  const stats = useQuery({
+    queryKey: ['stats', member],
+    queryFn: () => api.stats(member || null),
+  });
+
+  return (
+    <section className="panel" aria-labelledby="stats-title">
+      <h1 id="stats-title" className="hand">
+        Quand tombent les blagues pourries ?
+      </h1>
+      <label htmlFor="stats-member">Pour</label>
+      <select id="stats-member" value={member} onChange={(e) => setMember(e.target.value)}>
+        <option value="">Toute l’équipe</option>
+        {members.data?.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.displayName}
+          </option>
+        ))}
+      </select>
+
+      {stats.isPending && <p className="muted">Chargement…</p>}
+      {stats.isError && <p className="error">{stats.error.message}</p>}
+      {stats.data && (
+        <>
+          <p className="stats-summary">
+            {stats.data.total === 0 ? (
+              'Aucun bâton pour l’instant.'
+            ) : (
+              <>
+                {plural(stats.data.total, 'bâton', 'bâtons')} · jour le plus pourri :{' '}
+                <strong>{WEEKDAYS_FR[stats.data.busiestWeekday ?? 0]}</strong> · heure la plus
+                pourrie : <strong>{stats.data.busiestHour} h</strong>
+              </>
+            )}
+          </p>
+          <div className="charts">
+            <BarChart
+              title="Par jour de la semaine (jour où la blague a été racontée)"
+              bars={WEEKDAYS_FR.map((day, i) => ({
+                label: day,
+                short: day.slice(0, 3),
+                value: stats.data.byWeekday[i] ?? 0,
+              }))}
+            />
+            <BarChart
+              title="Par heure (heure de Paris où le bâton a été planté)"
+              bars={HOURS.map((h) => ({
+                label: `${h} h`,
+                short: h % 3 === 0 ? `${h}h` : '',
+                value: stats.data.byHour[h] ?? 0,
+              }))}
+            />
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

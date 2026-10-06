@@ -9,6 +9,7 @@ import { GiveBaton } from './components/GiveBaton';
 import { IdentityPicker } from './components/IdentityPicker';
 import { JokeDetail } from './components/JokeDetail';
 import { MemberPage } from './components/MemberPage';
+import { StatsPage } from './components/StatsPage';
 import { Top10 } from './components/Top10';
 import { UndoToast } from './components/UndoToast';
 
@@ -38,6 +39,9 @@ export function App() {
             <a href={href.top} aria-current={route.name === 'top' ? 'page' : undefined}>
               Top 10
             </a>
+            <a href={href.stats} aria-current={route.name === 'stats' ? 'page' : undefined}>
+              Stats
+            </a>
           </nav>
         )}
         {identified && (
@@ -66,6 +70,8 @@ export function App() {
           <Top10 />
         ) : route.name === 'joke' ? (
           <JokeDetail id={route.id} memberId={memberId} />
+        ) : route.name === 'stats' ? (
+          <StatsPage />
         ) : route.name === 'member' ? (
           <MemberPage id={route.id} memberId={memberId} />
         ) : (

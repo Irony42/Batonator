@@ -5,6 +5,7 @@ import type {
   JokeView,
   MemberProfile,
   MemberView,
+  TimeStats,
   TopEntry,
   TopPeriod,
 } from '@batonator/domain';
@@ -69,6 +70,8 @@ export const api = {
       memberId,
     }),
   top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
+  stats: (member: string | null) =>
+    request<TimeStats>('GET', member ? `/stats?member=${encodeURIComponent(member)}` : '/stats'),
   member: (id: string, memberId: string | null) =>
     request<MemberProfile>('GET', `/members/${encodeURIComponent(id)}`, { memberId }),
   /** Downloads the CSV export as a file (the identity header rules out a plain link). */

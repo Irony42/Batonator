@@ -133,7 +133,13 @@ test('has no detectable accessibility violations on the main screens', async ({ 
   const sam = await team.join('Sam');
   const baton = await team.give(alex.id, sam.id, 'blague accessible');
   await openAs(page, alex.id);
-  for (const path of ['/#/', '/#/top', `/#/blague/${baton.id}`, `/#/membre/${sam.id}`]) {
+  for (const path of [
+    '/#/',
+    '/#/top',
+    '/#/stats',
+    `/#/blague/${baton.id}`,
+    `/#/membre/${sam.id}`,
+  ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     const results = await new AxeBuilder({ page }).analyze();
@@ -154,4 +160,22 @@ test('downloads every bâton as a CSV file', async ({ page, team }) => {
   const content = (await readFile(await file.path())).toString('utf8');
   expect(content.split('\r\n')[0]).toContain('Date de la blague;Bâton planté le;Auteur');
   expect(content).toContain(`${sam.displayName};${alex.displayName};blague exportée`);
+});
+
+test('shows when a member’s bad jokes happen', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'blague du jour');
+  await openAs(page, alex.id);
+
+  await page.getByRole('link', { name: 'Stats' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Quand tombent les blagues pourries ?' }),
+  ).toBeVisible();
+  await page.getByLabel('Pour', { exact: true }).selectOption({ label: sam.displayName });
+  await expect(page.getByText('1 bâton · jour le plus pourri')).toBeVisible();
+  const weekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'UTC' }).format(
+    new Date(),
+  );
+  await expect(page.getByRole('listitem', { name: `${weekday} : 1 bâton` })).toBeVisible();
 });

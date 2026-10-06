@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 export type Route =
   | { name: 'board' }
   | { name: 'top' }
+  | { name: 'stats' }
   | { name: 'joke'; id: string }
   | { name: 'member'; id: string };
 
@@ -13,12 +14,14 @@ export function parseHash(hash: string): Route {
   const member = /^\/membre\/([^/]+)$/.exec(path);
   if (member?.[1]) return { name: 'member', id: decodeURIComponent(member[1]) };
   if (path === '/top') return { name: 'top' };
+  if (path === '/stats') return { name: 'stats' };
   return { name: 'board' };
 }
 
 export const href = {
   board: '#/',
   top: '#/top',
+  stats: '#/stats',
   joke: (id: string) => `#/blague/${encodeURIComponent(id)}`,
   member: (id: string) => `#/membre/${encodeURIComponent(id)}`,
 };

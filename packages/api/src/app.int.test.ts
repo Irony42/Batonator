@@ -11,6 +11,7 @@ import {
   type DomainEvent,
   type JokeView,
   type MemberProfile,
+  type TimeStats,
   type TopEntry,
 } from '@batonator/domain';
 import { createApp } from './app.ts';
@@ -261,6 +262,19 @@ describe('API', () => {
       jokes: [{ id: joke, quote: 'la sienne', myRating: 3, average: 3, ratingCount: 1 }],
     });
     expect((await call('GET', '/members/ghost')).status).toBe(404);
+  });
+
+  it('returns when bad jokes happen, for the team or one member', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'mardi 11 h' } });
+
+    const team = (await call('GET', '/stats')).json as TimeStats;
+    expect(team).toMatchObject({ member: null, total: 1, busiestWeekday: 1, busiestHour: 11 });
+    const mine = (await call('GET', `/stats?member=${alex}`)).json as TimeStats;
+    expect(mine).toMatchObject({ member: { id: alex }, total: 0, busiestHour: null });
+    expect((await call('GET', '/stats?member=ghost')).status).toBe(404);
   });
 
   it('exports every bâton as a CSV file for French spreadsheets', async () => {

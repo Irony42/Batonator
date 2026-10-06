@@ -27,7 +27,23 @@ const JOKES = [
   'Pourquoi le dev ne sort jamais ? Il a trop de dépendances.',
   'J’ai voulu faire une blague sur les promesses, mais elle est toujours pending.',
   'Docker ? C’est mon conteneur préféré, après la boîte à goûter.',
-  'Le stagiaire a poussé en prod un vendredi. On l’appelle désormais le Vendredi Fou.',
+  'Pourquoi les développeurs n’aiment pas la nature ? Il y a trop de bugs.',
+  'Mon code est comme un oignon : chaque couche me fait pleurer.',
+  'Je ne suis pas paresseux, je suis en mode économie d’énergie.',
+  'Le meilleur endroit pour cacher un bug ? La doc : personne ne la lit.',
+  'Ma blague sur les threads, je la raconte… en même temps que toi.',
+  'Il y a deux choses difficiles en informatique : nommer les choses, invalider le cache et les erreurs de un.',
+  'J’ai demandé à mon ordinateur de me faire rire. Il a lancé Internet Explorer.',
+  'Pourquoi le développeur est toujours fauché ? Il a tout dépensé en cache.',
+  'Le serveur est tombé ? Il a dû glisser sur une flaque de RAM.',
+  'Un CSV entre dans un bar. Il commande un demi ; point-virgule ; et repart.',
+  'Je ne bois pas de café, je fais du Java en intraveineuse.',
+  'Mon mot de passe, c’est « incorrect ». Quand je l’oublie, l’ordi me le rappelle.',
+  'Pourquoi Git est un bon conseiller ? Il sait toujours revenir en arrière.',
+  'Que crie un développeur qui se noie ? F1 ! F1 !',
+  'La boisson préférée des développeurs front ? Le flex-presso.',
+  'J’ai fait une blague sur les API REST. Elle était sans état d’âme.',
+  'Pourquoi le développeur a quitté son job ? Il n’avait pas eu d’array-gnement de salaire.',
   'Git blame, c’est comme un miroir : ça finit toujours par te montrer.',
   'Je fais du TDD : Toujours Demain, Désolé.',
   'Il pleut des cordes ? Non, des strings.',
@@ -41,6 +57,19 @@ const random = () => {
   return seed / 2_147_483_648;
 };
 const pick = <T>(items: readonly T[]): T => items[Math.floor(random() * items.length)]!;
+
+// Jokes come from a shuffled deck: no repeat until every joke has been told once.
+let deck: string[] = [];
+const nextJoke = (): string => {
+  if (deck.length === 0) {
+    deck = [...JOKES];
+    for (let i = deck.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+    }
+  }
+  return deck.pop()!;
+};
 
 const config = loadConfig();
 const store = new SqliteEventStore(config.databasePath);
@@ -74,7 +103,7 @@ for (let day = 0; day <= 35; day += 1) {
     const giver = pick(ids);
     const target = random() < 0.08 ? giver : pick(ids.filter((id) => id !== giver));
     const given = service.execute((state, ctx) =>
-      giveBaton(state, giver, { targetId: target, quote: pick(JOKES) }, ctx),
+      giveBaton(state, giver, { targetId: target, quote: nextJoke() }, ctx),
     );
     if (!given.ok) continue;
     jokes += 1;

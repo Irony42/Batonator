@@ -179,3 +179,21 @@ test('shows when a member’s bad jokes happen', async ({ page, team }) => {
   );
   await expect(page.getByRole('listitem', { name: `${weekday} : 1 bâton` })).toBeVisible();
 });
+
+test('shows a member’s joke calendar for the past year', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'au calendrier');
+  await openAs(page, alex.id, `/#/membre/${sam.id}`);
+
+  await expect(
+    page.getByRole('img', { name: /^1 bâton sur 1 jour en un an, plus longue série : 1 jour/ }),
+  ).toBeVisible();
+  const today = new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date());
+  await expect(page.locator(`[title="1 bâton le ${today}"]`)).toHaveClass(/level-4/);
+});

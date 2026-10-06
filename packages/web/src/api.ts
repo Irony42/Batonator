@@ -1,6 +1,7 @@
 import type {
   BoardRow,
   FeedItem,
+  JokeCalendar,
   GiveBatonInput,
   JokeView,
   MemberProfile,
@@ -70,6 +71,11 @@ export const api = {
       memberId,
     }),
   top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
+  calendar: (member: string | null) =>
+    request<JokeCalendar>(
+      'GET',
+      member ? `/calendar?member=${encodeURIComponent(member)}` : '/calendar',
+    ),
   stats: (member: string | null) =>
     request<TimeStats>('GET', member ? `/stats?member=${encodeURIComponent(member)}` : '/stats'),
   member: (id: string, memberId: string | null) =>

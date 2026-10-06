@@ -4,6 +4,7 @@ import { WEEKDAYS_FR } from '@batonator/domain';
 import { api } from '../api';
 import { plural } from '../format';
 import { BarChart } from './BarChart';
+import { JokeCalendar } from './JokeCalendar';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
@@ -11,6 +12,10 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 export function StatsPage() {
   const [member, setMember] = useState('');
   const members = useQuery({ queryKey: ['members'], queryFn: api.members });
+  const calendar = useQuery({
+    queryKey: ['calendar', member],
+    queryFn: () => api.calendar(member || null),
+  });
   const stats = useQuery({
     queryKey: ['stats', member],
     queryFn: () => api.stats(member || null),
@@ -46,6 +51,9 @@ export function StatsPage() {
               </>
             )}
           </p>
+          <h2>Calendrier des blagues</h2>
+          {calendar.data && <JokeCalendar calendar={calendar.data} />}
+          <h2>Jours et heures</h2>
           <div className="charts">
             <BarChart
               title="Par jour de la semaine (jour où la blague a été racontée)"

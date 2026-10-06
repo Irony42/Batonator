@@ -5,6 +5,8 @@ import {
   feed,
   giveBaton,
   joinMember,
+  jokeCalendar,
+  localTime,
   jokeView,
   listMembers,
   memberProfile,
@@ -23,6 +25,9 @@ import type { BatonatorService } from './service.ts';
 import type { IdentityResolver } from './identity.ts';
 import { toCsv } from './csv.ts';
 import { serveWeb } from './static.ts';
+
+/** One year of bâtons, like a GitHub contribution graph. */
+const CALENDAR_WEEKS = 53;
 
 const CSV_HEADERS = [
   'Date de la blague',
@@ -157,6 +162,13 @@ export function createApp({ service, identity, webDist }: AppOptions) {
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
     return c.json(jokeView(service.state, batonId, raterId, service.now()));
+  });
+
+  api.get('/calendar', (c) => {
+    const member = c.req.query('member') || null;
+    const today = localTime(service.now().toISOString()).day;
+    const calendar = jokeCalendar(service.state, member, today, CALENDAR_WEEKS);
+    return calendar ? c.json(calendar) : fail(c, 'NOT_FOUND', 'Membre introuvable.');
   });
 
   api.get('/stats', (c) => {

@@ -9,6 +9,7 @@ import {
   RULES,
   type BoardRow,
   type DomainEvent,
+  type JokeCalendar,
   type JokeView,
   type MemberProfile,
   type TimeStats,
@@ -275,6 +276,19 @@ describe('API', () => {
     const mine = (await call('GET', `/stats?member=${alex}`)).json as TimeStats;
     expect(mine).toMatchObject({ member: { id: alex }, total: 0, busiestHour: null });
     expect((await call('GET', '/stats?member=ghost')).status).toBe(404);
+  });
+
+  it('returns a year-long calendar ending today (Paris)', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'au calendrier' } });
+
+    const calendar = (await call('GET', `/calendar?member=${sam}`)).json as JokeCalendar;
+    expect(calendar).toMatchObject({ to: '2026-10-06', total: 1, activeDays: 1, max: 1 });
+    expect(calendar.weeks).toHaveLength(53);
+    expect(calendar.weeks.at(-1)?.[1]).toEqual({ day: '2026-10-06', count: 1 });
+    expect((await call('GET', '/calendar?member=ghost')).status).toBe(404);
   });
 
   it('exports every bâton as a CSV file for French spreadsheets', async () => {

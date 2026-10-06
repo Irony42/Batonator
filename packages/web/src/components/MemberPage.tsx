@@ -3,6 +3,7 @@ import { RATING_LABELS } from '@batonator/domain';
 import { api } from '../api';
 import { formatDay, formatScore, plural } from '../format';
 import { href } from '../router';
+import { JokeCalendar } from './JokeCalendar';
 import { Tally } from './Tally';
 
 /** Everything a member told: their bâtons, newest first. */
@@ -10,6 +11,11 @@ export function MemberPage({ id, memberId }: { id: string; memberId: string }) {
   const profile = useQuery({
     queryKey: ['member', id, memberId],
     queryFn: () => api.member(id, memberId),
+  });
+
+  const calendar = useQuery({
+    queryKey: ['calendar', id],
+    queryFn: () => api.calendar(id),
   });
 
   if (profile.isPending) return <p className="muted">Chargement…</p>;
@@ -48,6 +54,8 @@ export function MemberPage({ id, memberId }: { id: string; memberId: string }) {
           {selfReported > 1 ? 'auto-dénonciations' : 'auto-dénonciation'}
         </li>
       </ul>
+
+      {calendar.data && <JokeCalendar calendar={calendar.data} />}
 
       {jokes.length === 0 ? (
         <p className="muted">Aucune blague pourrie au compteur. Pour l’instant.</p>

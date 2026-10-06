@@ -9,6 +9,7 @@ import {
   listMembers,
   memberProfile,
   rateJoke,
+  timeStats,
   TOP_PERIODS,
   top,
   undoBaton,
@@ -156,6 +157,12 @@ export function createApp({ service, identity, webDist }: AppOptions) {
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
     return c.json(jokeView(service.state, batonId, raterId, service.now()));
+  });
+
+  api.get('/stats', (c) => {
+    const member = c.req.query('member') || null;
+    const stats = timeStats(service.state, member);
+    return stats ? c.json(stats) : fail(c, 'NOT_FOUND', 'Membre introuvable.');
   });
 
   api.get('/top', (c) => {

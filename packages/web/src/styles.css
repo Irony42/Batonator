@@ -655,6 +655,68 @@ label {
   font-size: 1.3rem;
 }
 
+/* Stats */
+.stats-summary {
+  margin: 16px 0 8px;
+}
+
+.charts {
+  display: grid;
+  gap: 24px;
+}
+
+.chart {
+  margin: 0;
+  min-width: 0;
+}
+
+.chart-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  align-items: end;
+}
+
+.bar {
+  display: grid;
+  grid-template-rows: 120px auto;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bar-track {
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  background: var(--marker-blue);
+  border-radius: 4px 4px 0 0;
+}
+
+.bar.is-max .bar-fill {
+  background: var(--marker-red);
+}
+
+.bar-label {
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  min-height: 1em;
+}
+
 /* Member page */
 .member-tally {
   overflow-x: auto;

@@ -25,6 +25,7 @@ describe('router', () => {
   it('parses hash routes', () => {
     expect(parseHash('')).toEqual({ name: 'board' });
     expect(parseHash('#/top')).toEqual({ name: 'top' });
+    expect(parseHash('#/stats')).toEqual({ name: 'stats' });
     expect(parseHash('#/blague/abc%20d')).toEqual({ name: 'joke', id: 'abc d' });
     expect(parseHash('#/membre/m-1')).toEqual({ name: 'member', id: 'm-1' });
     expect(parseHash('#/inconnu')).toEqual({ name: 'board' });

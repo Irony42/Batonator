@@ -9,6 +9,8 @@
   --line: #d9dde2;
   --marker-blue: #2357c6;
   --marker-red: #d23b3b;
+  /* Text on a red marker fill: white on the whiteboard, near-black on the chalkboard. */
+  --on-red: #ffffff;
   --postit: #fff1a6;
   --postit-ink: #2b2b2b;
   --focus: #2357c6;
@@ -28,6 +30,7 @@
     --line: #34423a;
     --marker-blue: #f3f6f2;
     --marker-red: #ff8a7a;
+    --on-red: #1c1310;
     --postit: #e9d77c;
     --postit-ink: #2b2b2b;
     --focus: #ffd866;
@@ -146,7 +149,7 @@ a {
 
 .btn-red {
   background: var(--marker-red);
-  color: #fff;
+  color: var(--on-red);
 }
 
 .btn-ghost {
@@ -710,11 +713,13 @@ label {
 }
 
 .bar-label {
+  /* Fixed height: empty labels (dense charts) must not shift their bar. */
+  height: 1rem;
   font-size: 0.75rem;
+  line-height: 1rem;
   text-align: center;
   color: var(--ink-soft);
   white-space: nowrap;
-  min-height: 1em;
 }
 
 /* Joke calendar */
@@ -815,7 +820,7 @@ label {
   padding: 14px 20px;
   border-radius: 12px;
   background: var(--marker-red);
-  color: #fff;
+  color: var(--on-red);
   text-decoration: none;
   font-size: 1.6rem;
 }

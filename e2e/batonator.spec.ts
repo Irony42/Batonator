@@ -149,6 +149,20 @@ test('has no detectable accessibility violations on the main screens', async ({ 
   }
 });
 
+test('keeps enough contrast in dark mode (chalkboard)', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const baton = await team.give(alex.id, sam.id, 'blague dans le noir');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openAs(page, alex.id);
+  for (const path of ['/#/', '/#/top', '/#/stats', `/#/blague/${baton.id}`]) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+    expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  }
+});
+
 test('downloads every bâton as a CSV file', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

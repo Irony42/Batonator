@@ -1,6 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import {
+  availableRewinds,
   board,
   feed,
   giveBaton,
@@ -10,7 +11,9 @@ import {
   jokeView,
   listMembers,
   memberProfile,
+  parseRewindKey,
   rateJoke,
+  rewind,
   timeStats,
   TOP_PERIODS,
   top,
@@ -169,6 +172,16 @@ export function createApp({ service, identity, webDist }: AppOptions) {
     const today = localTime(service.now().toISOString()).day;
     const calendar = jokeCalendar(service.state, member, today, CALENDAR_WEEKS);
     return calendar ? c.json(calendar) : fail(c, 'NOT_FOUND', 'Membre introuvable.');
+  });
+
+  api.get('/rewinds', (c) => c.json(availableRewinds(service.state, service.now())));
+
+  api.get('/rewinds/:key', (c) => {
+    const memberId = whoAmI(c);
+    if (!memberId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour voir ton Rewind.');
+    const period = parseRewindKey(c.req.param('key'));
+    if (!period) return fail(c, 'VALIDATION', 'Période inconnue.');
+    return c.json(rewind(service.state, memberId, period, service.now()));
   });
 
   api.get('/stats', (c) => {

@@ -792,6 +792,149 @@ label {
   margin: 6px 0 0;
 }
 
+/* Rewind */
+.rewind-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.rewind-list a {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.rewind-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: var(--marker-red);
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.6rem;
+}
+
+.deck {
+  --tone: var(--marker-blue);
+  display: grid;
+  gap: 16px;
+  min-height: min(70vh, 560px);
+  grid-template-rows: auto 1fr auto;
+  padding: 20px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--tone) 14%, var(--surface));
+  border: 2px solid var(--tone);
+}
+
+.deck.tone-1 {
+  --tone: var(--marker-red);
+}
+
+.deck.tone-2 {
+  --tone: #2f9e6b;
+}
+
+.deck.tone-3 {
+  --tone: #b7791f;
+}
+
+.deck.tone-4 {
+  --tone: #8a5cc2;
+}
+
+.deck-progress {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+}
+
+.deck-progress li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.deck-progress li.done {
+  background: var(--tone);
+}
+
+.slide {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.slide-kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.slide-title {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.slide-big {
+  margin: 0;
+  font-size: clamp(5rem, 18vw, 9rem);
+  line-height: 1;
+  color: var(--tone);
+}
+
+.slide-quote {
+  margin: 8px auto;
+  max-width: 34rem;
+}
+
+.slide-quote blockquote {
+  margin: 0;
+  padding: 16px 20px;
+  background: var(--postit);
+  color: var(--postit-ink);
+  font-size: 1.8rem;
+  line-height: 1.2;
+  transform: rotate(-1deg);
+  overflow-wrap: anywhere;
+}
+
+.slide-quote figcaption {
+  margin-top: 10px;
+  color: var(--ink-soft);
+}
+
+.slide-line {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.deck-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deck-count {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
 /* Member page */
 .member-tally {
   overflow-x: auto;

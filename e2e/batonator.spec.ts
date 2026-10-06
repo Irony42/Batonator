@@ -137,6 +137,8 @@ test('has no detectable accessibility violations on the main screens', async ({ 
     '/#/',
     '/#/top',
     '/#/stats',
+    '/#/rewind',
+    `/#/rewind/${new Date().toISOString().slice(0, 7)}`,
     `/#/blague/${baton.id}`,
     `/#/membre/${sam.id}`,
   ]) {
@@ -196,4 +198,34 @@ test('shows a member’s joke calendar for the past year', async ({ page, team }
     timeZone: 'UTC',
   }).format(new Date());
   await expect(page.locator(`[title="1 bâton le ${today}"]`)).toHaveClass(/level-4/);
+});
+
+test('plays the current month’s Rewind, slide by slide', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'blague du Rewind');
+  await openAs(page, sam.id);
+
+  const month = new Intl.DateTimeFormat('fr-FR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date());
+  await page.getByRole('link', { name: 'Rewind', exact: true }).click();
+  await page.getByRole('link', { name: new RegExp(`^${month}`) }).click();
+
+  await expect(
+    page.getByRole('heading', { name: `Ton mois de ${month} en blagues pourries` }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  await expect(page.getByRole('heading', { name: 'Tu as fait fort' })).toBeVisible();
+  await expect(page.getByText(`bâton pour toi en ${month}`)).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('Ton archétype')).toBeVisible();
+  while (await page.getByRole('button', { name: 'Suivant' }).isVisible()) {
+    await page.getByRole('button', { name: 'Suivant' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Rendez-vous le mois prochain' })).toBeVisible();
+  await page.getByRole('button', { name: 'Rejouer' }).click();
+  await expect(page.getByText('Diapo 1 sur')).toBeVisible();
 });

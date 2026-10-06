@@ -11,6 +11,8 @@ import {
   type DomainEvent,
   type JokeCalendar,
   type JokeView,
+  type Rewind,
+  type RewindPeriodInfo,
   type MemberProfile,
   type TimeStats,
   type TopEntry,
@@ -289,6 +291,29 @@ describe('API', () => {
     expect(calendar.weeks).toHaveLength(53);
     expect(calendar.weeks.at(-1)?.[1]).toEqual({ day: '2026-10-06', count: 1 });
     expect((await call('GET', '/calendar?member=ghost')).status).toBe(404);
+  });
+
+  it('lists the available Rewinds and serves one per member', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'pour le rewind' } });
+
+    const list = (await call('GET', '/rewinds')).json as {
+      months: RewindPeriodInfo[];
+      years: RewindPeriodInfo[];
+    };
+    expect(list.months.map((m) => m.key)).toEqual(['2026-10']);
+    expect(list.years.map((y) => y.key)).toEqual(['2026']);
+
+    const mine = (await call('GET', '/rewinds/2026-10', { as: sam })).json as Rewind;
+    expect(mine).toMatchObject({
+      member: { id: sam },
+      me: { received: 1, rank: 1 },
+      period: { label: 'octobre 2026', complete: false },
+    });
+    expect((await call('GET', '/rewinds/2026-10')).status).toBe(401);
+    expect((await call('GET', '/rewinds/octobre', { as: sam })).status).toBe(422);
   });
 
   it('exports every bâton as a CSV file for French spreadsheets', async () => {

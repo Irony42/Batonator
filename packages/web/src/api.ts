@@ -6,6 +6,8 @@ import type {
   JokeView,
   MemberProfile,
   MemberView,
+  Rewind,
+  RewindPeriodInfo,
   TimeStats,
   TopEntry,
   TopPeriod,
@@ -71,6 +73,10 @@ export const api = {
       memberId,
     }),
   top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
+  rewinds: () =>
+    request<{ months: RewindPeriodInfo[]; years: RewindPeriodInfo[] }>('GET', '/rewinds'),
+  rewind: (key: string, memberId: string) =>
+    request<Rewind>('GET', `/rewinds/${encodeURIComponent(key)}`, { memberId }),
   calendar: (member: string | null) =>
     request<JokeCalendar>(
       'GET',

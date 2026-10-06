@@ -9,6 +9,8 @@ import { GiveBaton } from './components/GiveBaton';
 import { IdentityPicker } from './components/IdentityPicker';
 import { JokeDetail } from './components/JokeDetail';
 import { MemberPage } from './components/MemberPage';
+import { RewindList } from './components/RewindList';
+import { RewindPlayer } from './components/RewindPlayer';
 import { StatsPage } from './components/StatsPage';
 import { Top10 } from './components/Top10';
 import { UndoToast } from './components/UndoToast';
@@ -42,6 +44,14 @@ export function App() {
             <a href={href.stats} aria-current={route.name === 'stats' ? 'page' : undefined}>
               Stats
             </a>
+            <a
+              href={href.rewinds}
+              aria-current={
+                route.name === 'rewinds' || route.name === 'rewind' ? 'page' : undefined
+              }
+            >
+              Rewind
+            </a>
           </nav>
         )}
         {identified && (
@@ -70,6 +80,10 @@ export function App() {
           <Top10 />
         ) : route.name === 'joke' ? (
           <JokeDetail id={route.id} memberId={memberId} />
+        ) : route.name === 'rewinds' ? (
+          <RewindList />
+        ) : route.name === 'rewind' ? (
+          <RewindPlayer periodKey={route.key} memberId={memberId} />
         ) : route.name === 'stats' ? (
           <StatsPage />
         ) : route.name === 'member' ? (

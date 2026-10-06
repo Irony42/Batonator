@@ -170,7 +170,7 @@ export function memberProfile(
 }
 
 /** Ratings stay hidden until you voted, so nobody follows the crowd; the two parties always see them. */
-function canSeeRatingsOf(baton: Baton, viewerId: MemberId | null): boolean {
+export function canSeeRatingsOf(baton: Baton, viewerId: MemberId | null): boolean {
   if (!viewerId) return false;
   return baton.ratings.has(viewerId) || viewerId === baton.targetId || viewerId === baton.giverId;
 }

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { href } from '../router';
 import { plural, timeAgo } from '../format';
@@ -6,6 +6,7 @@ import { Tally } from './Tally';
 
 export function Board({ memberId }: { memberId: string }) {
   const board = useQuery({ queryKey: ['board'], queryFn: api.board, refetchInterval: 15_000 });
+  const exportCsv = useMutation({ mutationFn: () => api.downloadCsv(memberId) });
   const feed = useQuery({ queryKey: ['feed'], queryFn: () => api.feed(), refetchInterval: 15_000 });
 
   return (
@@ -44,7 +45,18 @@ export function Board({ memberId }: { memberId: string }) {
       </section>
 
       <section className="panel" aria-labelledby="feed-title">
-        <h2 id="feed-title">Derniers bâtons</h2>
+        <div className="panel-head">
+          <h2 id="feed-title">Derniers bâtons</h2>
+          <button
+            type="button"
+            className="btn btn-ghost btn-small"
+            disabled={exportCsv.isPending}
+            onClick={() => exportCsv.mutate()}
+          >
+            Exporter en CSV
+          </button>
+        </div>
+        {exportCsv.isError && <p className="error">{exportCsv.error.message}</p>}
         {feed.data?.length === 0 && (
           <p className="muted">
             Aucun bâton pour l’instant. La prochaine blague pourrie est pour bientôt.

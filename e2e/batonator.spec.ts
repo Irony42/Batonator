@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, openAs, test } from './fixtures.ts';
 
@@ -138,4 +139,19 @@ test('has no detectable accessibility violations on the main screens', async ({ 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   }
+});
+
+test('downloads every bâton as a CSV file', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'blague exportée');
+  await openAs(page, alex.id);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exporter en CSV' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^batonator-\d{4}-\d{2}-\d{2}\.csv$/);
+  const content = (await readFile(await file.path())).toString('utf8');
+  expect(content.split('\r\n')[0]).toContain('Date de la blague;Bâton planté le;Auteur');
+  expect(content).toContain(`${sam.displayName};${alex.displayName};blague exportée`);
 });

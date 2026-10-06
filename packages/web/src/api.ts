@@ -71,4 +71,20 @@ export const api = {
   top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
   member: (id: string, memberId: string | null) =>
     request<MemberProfile>('GET', `/members/${encodeURIComponent(id)}`, { memberId }),
+  /** Downloads the CSV export as a file (the identity header rules out a plain link). */
+  downloadCsv: async (memberId: string | null) => {
+    const response = await fetch('/api/export.csv', {
+      headers: memberId ? { 'x-member-id': memberId } : {},
+    });
+    if (!response.ok) throw new ApiError(response.status, 'HTTP', 'Export impossible.');
+    const name =
+      /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ??
+      'batonator.csv';
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    URL.revokeObjectURL(url);
+  },
 };

@@ -262,6 +262,43 @@ describe('API', () => {
     });
     expect((await call('GET', '/members/ghost')).status).toBe(404);
   });
+
+  it('exports every bâton as a CSV file for French spreadsheets', async () => {
+    const { call, join, store, service } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const camille = await join('Camille');
+    const joke = (
+      (
+        await call('POST', '/batons', {
+          as: alex,
+          body: { targetId: sam, quote: 'Je peux vous "joindre" ?', context: 'revue; SQL' },
+        })
+      ).json as JokeView
+    ).id;
+    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 4 } });
+
+    const app = createApp({ service, identity: devIdentity });
+    const res = await app.request('/api/export.csv', { headers: { [MEMBER_HEADER]: camille } });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');
+    expect(res.headers.get('content-disposition')).toBe(
+      'attachment; filename="batonator-2026-10-06.csv"',
+    );
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // BOM: Excel reads it as UTF-8
+    const lines = new TextDecoder().decode(bytes).split('\r\n');
+    expect(lines[0]).toBe(
+      'Date de la blague;Bâton planté le;Auteur;Bâton de;Blague;Contexte;Témoins;Votes;Moyenne;Statut',
+    );
+    expect(lines[1]).toBe(
+      '2026-10-06;2026-10-06 11:00;Sam;Alex;"Je peux vous ""joindre"" ?";"revue; SQL";;1;4;actif',
+    );
+
+    const anonymous = await (await app.request('/api/export.csv')).text();
+    expect(anonymous.split('\r\n')[1]?.endsWith(';1;;actif')).toBe(true);
+    expect(store.count()).toBe(5);
+  });
 });
 
 describe('SqliteEventStore', () => {

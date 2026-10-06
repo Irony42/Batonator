@@ -12,13 +12,29 @@ import {
   TOP_PERIODS,
   top,
   undoBaton,
+  exportRows,
+  utcDay,
   type DomainError,
   type DomainEvent,
   type TopPeriod,
 } from '@batonator/domain';
 import type { BatonatorService } from './service.ts';
 import type { IdentityResolver } from './identity.ts';
+import { toCsv } from './csv.ts';
 import { serveWeb } from './static.ts';
+
+const CSV_HEADERS = [
+  'Date de la blague',
+  'Bâton planté le',
+  'Auteur',
+  'Bâton de',
+  'Blague',
+  'Contexte',
+  'Témoins',
+  'Votes',
+  'Moyenne',
+  'Statut',
+];
 
 export interface AppOptions {
   service: BatonatorService;
@@ -146,6 +162,27 @@ export function createApp({ service, identity, webDist }: AppOptions) {
     const period = (c.req.query('period') ?? 'all') as TopPeriod;
     if (!TOP_PERIODS.includes(period)) return fail(c, 'VALIDATION', 'Période inconnue.');
     return c.json(top(service.state, period, service.now()));
+  });
+
+  /** Spreadsheet of every bâton. Averages follow the viewer's visibility rule. */
+  api.get('/export.csv', (c) => {
+    const rows = exportRows(service.state, whoAmI(c)).map((r) => [
+      r.jokeDate,
+      r.givenAt,
+      r.author,
+      r.giver,
+      r.quote,
+      r.context,
+      r.witnesses,
+      r.votes,
+      r.average === null ? null : Math.round(r.average * 100) / 100,
+      r.status === 'active' ? 'actif' : 'annulé',
+    ]);
+    const csv = toCsv(CSV_HEADERS, rows);
+    const day = utcDay(service.now());
+    c.header('content-type', 'text/csv; charset=utf-8');
+    c.header('content-disposition', `attachment; filename="batonator-${day}.csv"`);
+    return c.body(csv);
   });
 
   /** Full event log as NDJSON: the portable backup format. */

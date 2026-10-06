@@ -2,15 +2,25 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { href } from '../router';
 import { plural, timeAgo } from '../format';
+import { featuredRewind } from '../rewindSlides';
+import { todayUtc } from '../format';
 import { Tally } from './Tally';
 
 export function Board({ memberId }: { memberId: string }) {
   const board = useQuery({ queryKey: ['board'], queryFn: api.board, refetchInterval: 15_000 });
+  const rewinds = useQuery({ queryKey: ['rewinds'], queryFn: api.rewinds });
+  const featured = rewinds.data ? featuredRewind(rewinds.data.months, todayUtc()) : null;
   const exportCsv = useMutation({ mutationFn: () => api.downloadCsv(memberId) });
   const feed = useQuery({ queryKey: ['feed'], queryFn: () => api.feed(), refetchInterval: 15_000 });
 
   return (
     <div className="stack">
+      {featured && (
+        <a href={href.rewind(featured.key)} className="rewind-banner">
+          <span className="hand">Ton Rewind de {featured.label} est prêt</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )}
       <section className="whiteboard" aria-labelledby="board-title">
         <h1 id="board-title" className="hand board-title">
           Le tableau

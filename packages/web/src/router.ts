@@ -4,6 +4,8 @@ export type Route =
   | { name: 'board' }
   | { name: 'top' }
   | { name: 'stats' }
+  | { name: 'rewinds' }
+  | { name: 'rewind'; key: string }
   | { name: 'joke'; id: string }
   | { name: 'member'; id: string };
 
@@ -15,6 +17,9 @@ export function parseHash(hash: string): Route {
   if (member?.[1]) return { name: 'member', id: decodeURIComponent(member[1]) };
   if (path === '/top') return { name: 'top' };
   if (path === '/stats') return { name: 'stats' };
+  if (path === '/rewind') return { name: 'rewinds' };
+  const rewind = /^\/rewind\/([^/]+)$/.exec(path);
+  if (rewind?.[1]) return { name: 'rewind', key: decodeURIComponent(rewind[1]) };
   return { name: 'board' };
 }
 
@@ -22,6 +27,8 @@ export const href = {
   board: '#/',
   top: '#/top',
   stats: '#/stats',
+  rewinds: '#/rewind',
+  rewind: (key: string) => `#/rewind/${encodeURIComponent(key)}`,
   joke: (id: string) => `#/blague/${encodeURIComponent(id)}`,
   member: (id: string) => `#/membre/${encodeURIComponent(id)}`,
 };

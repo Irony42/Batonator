@@ -9,6 +9,8 @@ Pure TypeScript: the game rules. No I/O, no clock, no randomness (ESLint enforce
   `apply` must accept every event a command produced, forever.
 - `queries.ts` — read models (board, feed, joke view, member profile, top 10) and the Bayesian score.
   Ratings stay hidden until the viewer voted (`canSeeRatingsOf`): keep that rule in every new read model.
+  Only exception: the Rewind (`rewind.ts`), a deliberate reveal (docs/adr/0004).
+- `stats.ts`, `calendar.ts`, `rewind.ts`, `exports.ts` — derived views; `time.ts` converts to Paris time.
 - `rules.ts` — every limit and window as a named constant. Change product rules here.
 
 Tests: `*.test.ts` next to the code, `testing.ts` gives a fake clock and ids.

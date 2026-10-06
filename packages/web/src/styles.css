@@ -203,6 +203,18 @@ a {
   margin: 24px 0 8px;
 }
 
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-head h2 {
+  margin: 0;
+}
+
 /* The board */
 .whiteboard {
   background: var(--board);

@@ -22,6 +22,8 @@ export const RULES = {
   bayesC: 3,
   minVotesForRanking: 4,
   topSize: 10,
+  /** Time zone for hours and local dates shown to people. */
+  timeZone: 'Europe/Paris',
 } as const;
 
 export const DAY = DAY_MS;

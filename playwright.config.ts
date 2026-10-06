@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+// PLAYWRIGHT_CHANNEL=chrome or msedge runs the Chromium projects on an installed browser.
+const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -8,25 +10,20 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }], ['list']] : [['list']],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
     locale: 'fr-FR',
   },
+  // `npm run e2e` runs the two Chromium projects; `npm run e2e:all` and the CI run them all.
   projects: [
-    {
-      name: 'desktop',
-      // PLAYWRIGHT_CHANNEL=chrome or msedge reuses an installed browser instead of downloading one.
-      use: { ...devices['Desktop Chrome'], channel: process.env.PLAYWRIGHT_CHANNEL || undefined },
-    },
-    {
-      name: 'mobile',
-      use: {
-        ...devices['Pixel 7'],
-        channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
-      },
-    },
+    { name: 'chromium-desktop', use: { ...devices['Desktop Chrome'], channel } },
+    { name: 'chromium-mobile', use: { ...devices['Pixel 7'], channel } },
+    { name: 'firefox-desktop', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit-desktop', use: { ...devices['Desktop Safari'] } },
+    { name: 'webkit-mobile', use: { ...devices['iPhone 14'] } },
   ],
   webServer: {
     command: `npm run build && node e2e/serve.ts`,

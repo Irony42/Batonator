@@ -106,13 +106,22 @@ C’est la seule promesse de Batonator, et l’architecture est construite autou
 ## Qualité
 
 ```bash
-npm run verify
+npm run verify     # tout, en local (e2e sur Chromium)
+npm run e2e:all    # e2e sur tous les navigateurs
 ```
 
-Lance tout : formatage, lint, typage, tests unitaires et de propriétés (couverture du domaine
-≥ 95 %), tests d’intégration de l’API sur une vraie base SQLite, et tests end-to-end Playwright
-sur ordinateur et mobile, avec contrôle d’accessibilité (axe) en thème clair et sombre.
-La CI GitHub Actions fait de même à chaque PR, plus la construction et le test de l’image Docker.
+La CI GitHub Actions tourne à chaque PR, à chaque push sur `main` et chaque nuit, en jobs
+parallèles :
+
+| Job                   | Contenu                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Format, lint, types   | Prettier, ESLint, TypeScript                                                                                                                |
+| Unit tests            | Domaine (couverture ≥ 95 %, tests de propriétés) et composants web                                                                          |
+| API integration tests | Routes, persistance, triggers, sur une vraie base SQLite                                                                                    |
+| E2E × 5               | Chromium, Firefox et WebKit (Safari), sur ordinateur et mobile (Pixel 7, iPhone 14), avec contrôle d’accessibilité en thème clair et sombre |
+| Docker image          | Construction de l’image et test du conteneur, redémarrage compris                                                                           |
+
+En cas d’échec, le rapport Playwright (traces, captures) est joint à l’exécution.
 
 ## Sous le capot
 

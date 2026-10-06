@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { href } from '../router';
@@ -35,19 +35,21 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
   const last = index === slides.length - 1;
   const go = (next: number) => setIndex(Math.min(slides.length - 1, Math.max(0, next)));
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight') go(index + 1);
-    if (event.key === 'ArrowLeft') go(index - 1);
-  };
+  // Arrow keys work anywhere on the page: Safari does not focus a clicked button, so a
+  // listener on the deck itself would miss them after "Suivant".
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.key === 'ArrowRight') setIndex((i) => Math.min(slides.length - 1, i + 1));
+      if (event.key === 'ArrowLeft') setIndex((i) => Math.max(0, i - 1));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [slides.length]);
 
   return (
-    <section
-      className={`deck tone-${index % 5}`}
-      role="region"
-      aria-label="Rewind"
-      tabIndex={0}
-      onKeyDown={onKeyDown}
-    >
+    <section className={`deck tone-${index % 5}`} role="region" aria-label="Rewind">
       <ol className="deck-progress" aria-hidden="true">
         {slides.map((s, i) => (
           <li key={s.id} className={i <= index ? 'done' : ''} />

@@ -9,7 +9,8 @@
   "workspaces": [
     "packages/domain",
     "packages/api",
-    "packages/web"
+    "packages/web",
+    "packages/worker"
   ],
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev -w @batonator/api\" \"npm run dev -w @batonator/web\"",
@@ -22,13 +23,13 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run test -w @batonator/domain -w @batonator/web",
+    "test": "npm run test -w @batonator/domain -w @batonator/web -w @batonator/worker",
     "test:int": "npm run test -w @batonator/api",
     "test:coverage": "npm run test:coverage -w @batonator/domain",
     "e2e": "playwright test --project=chromium-desktop --project=chromium-mobile",
     "e2e:all": "playwright test",
     "screenshots": "node scripts/screenshots.ts",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run test -w @batonator/web && npm run test:int && npm run e2e"
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run test -w @batonator/web -w @batonator/worker && npm run test:int && npm run e2e"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

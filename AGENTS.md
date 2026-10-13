@@ -37,6 +37,7 @@ The one promise of this app: **never lose the count.** Read the invariants befor
 | `npm run verify`                                        | **Everything above. Run it before saying a task is done.**                                                               |
 | `npm run backup` / `npm run restore -- <file>`          | Snapshot the log / rebuild a database from a snapshot                                                                    |
 | `docker compose up -d --build`                          | Run the app at http://localhost:8080 with a persistent volume                                                            |
+| `npm run smoke -w @batonator/worker`                    | After `npm run build`: the app on the real Cloudflare Workers runtime (wrangler dev, local, no account)                  |
 | `npm run screenshots`                                   | Regenerate `docs/screenshots/` for the README from fictional demo data (`PLAYWRIGHT_CHANNEL=chrome` to reuse Chrome)     |
 
 ## Map
@@ -44,9 +45,10 @@ The one promise of this app: **never lose the count.** Read the invariants befor
 ```
 packages/domain   pure TS: events.ts (event types), commands.ts (rules → events),
                   state.ts (projection, apply/replay), queries.ts (read models, scoring), rules.ts
-packages/api      Hono server: eventStore.ts (SQLite, append-only), service.ts (decide→persist→apply),
+packages/api      Hono server: sqlEventStore.ts (portable, append-only), service.ts (decide→persist→apply),
                   app.ts (routes), identity.ts (local identity), cli/ (seed, backup, restore)
 packages/web      React 19 + Vite + TanStack Query: components/, api.ts, router.ts (hash routes)
+packages/worker   Cloudflare: Worker + Durable Object (SQLite) running the same api, behind Access
 e2e/              Playwright specs, run against the built app on a fresh database
 docs/adr/         Decisions and why. Do not reopen a decided ADR without being asked.
 docs/glossary.md  Game vocabulary (bâton, Pourritude, Tonnage, Tribunal…)

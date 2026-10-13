@@ -2,13 +2,16 @@
 
 Hono on Node 24, run directly from TypeScript (no build). Storage: `node:sqlite`.
 
-- `eventStore.ts` — `EventStore` contract + SQLite implementation. The schema is plain SQLite so it
-  also runs on Cloudflare D1. Triggers forbid UPDATE/DELETE on `events`: never remove them.
-  WAL + `synchronous = FULL` so a committed bâton survives a crash.
+- `sqlEventStore.ts` — `EventStore` contract + `SqlEventStore`, portable (no Node API): plain
+  SQLite through a tiny `SqlDatabase` adapter. Triggers forbid UPDATE/DELETE on `events`: never
+  remove them. One statement per schema entry (Durable Objects run one per call).
+- `eventStore.ts` — `SqliteEventStore`: node:sqlite adapter, WAL + `synchronous = FULL` so a
+  committed bâton survives a crash, `backupTo()` for the CLI.
+- `durableSqlite.ts` — adapter for a Cloudflare Durable Object's storage (`transactionSync`).
 - `service.ts` — `execute()`: idempotency check → decide → append → apply. Synchronous on purpose:
   commands never interleave. A failed append never reaches the in-memory state.
-- `app.ts` — routes under `/api`, domain error codes mapped to HTTP statuses. Serves the built web
-  app when `WEB_DIST` is set.
+- `app.ts` — routes under `/api`, domain error codes mapped to HTTP statuses. No Node API: it
+  also runs in the Cloudflare Worker. `server.ts` adds the static web app when `WEB_DIST` is set.
 - `identity.ts` — two modes. Local: `x-member-id` header, no authentication (`devIdentity`).
   Signed-in: an `AccountReader` gives `{ accountId, email }` (behind Cloudflare Access the Worker
   sets `x-batonator-account`); `MemberLinked` events map accounts to members (ADR 0005).

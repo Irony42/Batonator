@@ -10,3 +10,5 @@ test-results/
 playwright-report/
 e2e/.tmp/
 .env
+.wrangler/
+.dev.vars*

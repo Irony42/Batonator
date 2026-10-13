@@ -113,6 +113,27 @@ jobs:
             test-results
           retention-days: 7
 
+  worker:
+    name: Cloudflare Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit tests (identity forwarding)
+        run: npm test -w @batonator/worker
+      - run: npm run build
+      - name: Bundle check (no upload)
+        run: npm run check -w @batonator/worker
+      - name: Smoke test on the Workers runtime (wrangler dev)
+        run: npm run smoke -w @batonator/worker
+
   docker:
     name: Docker image
     runs-on: ubuntu-latest

@@ -6,7 +6,7 @@ import {
   type Result,
   type State,
 } from '@batonator/domain';
-import type { EventStore } from './eventStore.ts';
+import type { EventStore } from './sqlEventStore.ts';
 
 export interface Clock {
   now(): Date;

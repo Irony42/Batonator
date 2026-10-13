@@ -33,7 +33,6 @@ import {
 import type { BatonatorService } from './service.ts';
 import { accountIdentity, devIdentity, type AccountReader } from './identity.ts';
 import { toCsv } from './csv.ts';
-import { serveWeb } from './static.ts';
 
 /** One year of bâtons, like a GitHub contribution graph. */
 const CALENDAR_WEEKS = 53;
@@ -58,8 +57,6 @@ export interface AppOptions {
    * Without it, the app runs in local mode: no authentication, picker identity.
    */
   account?: AccountReader;
-  /** Built web app to serve on every non-API route (production / Docker). */
-  webDist?: string;
 }
 
 const STATUS: Record<
@@ -87,7 +84,7 @@ const giveBody = z.object({
 const rateBody = z.object({ value: z.number() });
 const linkBody = z.object({ memberId: z.string().min(1) });
 
-export function createApp({ service, account, webDist }: AppOptions) {
+export function createApp({ service, account }: AppOptions) {
   const app = new Hono();
   const api = new Hono();
 
@@ -295,6 +292,5 @@ export function createApp({ service, account, webDist }: AppOptions) {
   });
 
   app.route('/api', api);
-  if (webDist) app.get('*', serveWeb(webDist));
   return app;
 }

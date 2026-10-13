@@ -1,0 +1,20 @@
+// Batonator on Cloudflare: Worker + Durable Object (SQLite) + static web app.
+// No secret here: the account id and API token come from the environment (CI secrets).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "batonator",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "../web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "BOARD", "class_name": "Board" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }],
+  // Preview URLs would be extra doors to keep closed: none.
+  "preview_urls": false,
+  "observability": { "enabled": true },
+}

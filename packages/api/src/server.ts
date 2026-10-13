@@ -5,12 +5,15 @@ import { loadConfig } from './config.ts';
 import { SqliteEventStore } from './eventStore.ts';
 import { trustedHeaderAccount } from './identity.ts';
 import { BatonatorService } from './service.ts';
+import { serveWeb } from './static.ts';
 
 const config = loadConfig();
 const store = new SqliteEventStore(config.databasePath);
 const service = new BatonatorService(store, { now: () => new Date() }, randomUUID);
 const account = config.identityMode === 'trusted-header' ? trustedHeaderAccount : undefined;
-const app = createApp({ service, account, webDist: config.webDist });
+const app = createApp({ service, account });
+// The built web app on every non-API route (production / Docker).
+if (config.webDist) app.get('*', serveWeb(config.webDist));
 
 const server = serve({ fetch: app.fetch, port: config.port, hostname: config.host }, (info) => {
   console.log(

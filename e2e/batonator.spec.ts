@@ -5,6 +5,9 @@ import { expect, openAs, test } from './fixtures.ts';
 test('joins the team from the identity picker', async ({ page, team }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Qui es-tu ?' })).toBeVisible();
+  await expect(
+    page.getByText('Version locale · aucune donnée ne quitte cette machine'),
+  ).toBeVisible();
   await page.getByLabel('Pas dans la liste ? Ajoute-toi').fill(team.name('Alex'));
   await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
   await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();

@@ -129,9 +129,10 @@ export function App() {
       )}
 
       <footer className="footer muted small">
-        {signedIn
-          ? 'Accès réservé à l’équipe'
-          : 'Version locale · aucune donnée ne quitte cette machine'}
+        {/* Say "local" only when the server says so: online, a failed session is not local. */}
+        {session.data?.mode === 'dev'
+          ? 'Version locale · aucune donnée ne quitte cette machine'
+          : 'Accès réservé à l’équipe'}
       </footer>
     </div>
   );

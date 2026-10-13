@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+const SIGNED_IN_PORT = 4174;
 // PLAYWRIGHT_CHANNEL=chrome or msedge runs the Chromium projects on an installed browser.
 const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;
 
@@ -25,11 +26,22 @@ export default defineConfig({
     { name: 'webkit-desktop', use: { ...devices['Desktop Safari'] } },
     { name: 'webkit-mobile', use: { ...devices['iPhone 14'] } },
   ],
-  webServer: {
-    command: `npm run build && node e2e/serve.ts`,
-    url: `http://127.0.0.1:${PORT}/api/health`,
-    env: { PORT: String(PORT) },
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `npm run build && node e2e/serve.ts`,
+      url: `http://127.0.0.1:${PORT}/api/health`,
+      env: { PORT: String(PORT) },
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      // Signed-in mode as behind Cloudflare Access: tests send the account header the Worker
+      // would set. Loopback only (the server refuses this mode elsewhere).
+      command: `node e2e/serve.ts`,
+      url: `http://127.0.0.1:${SIGNED_IN_PORT}/api/health`,
+      env: { PORT: String(SIGNED_IN_PORT), IDENTITY_MODE: 'trusted-header' },
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

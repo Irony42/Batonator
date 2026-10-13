@@ -14,17 +14,21 @@ import { RewindPlayer } from './components/RewindPlayer';
 import { StatsPage } from './components/StatsPage';
 import { Top10 } from './components/Top10';
 import { UndoToast } from './components/UndoToast';
+import { WelcomeScreen } from './components/WelcomeScreen';
 
 export function App() {
-  const { memberId, choose } = useIdentity();
+  const { memberId: pickedId, choose } = useIdentity();
   const route = useRoute();
-  const members = useQuery({ queryKey: ['members'], queryFn: api.members });
+  // Who am I: the member picked in local mode, or the signed-in account (Cloudflare Access).
+  const session = useQuery({ queryKey: ['me', pickedId], queryFn: () => api.me(pickedId) });
   const [giving, setGiving] = useState(false);
   const [planted, setPlanted] = useState<JokeView | null>(null);
   const clearPlanted = useCallback(() => setPlanted(null), []);
 
-  const me = members.data?.find((m) => m.id === memberId);
+  const signedIn = session.data?.mode === 'account';
   // A stored id that no longer exists (fresh database) sends you back to the picker.
+  const me = session.data?.member ?? null;
+  const memberId = me?.id ?? null;
   const identified = Boolean(me);
 
   return (
@@ -59,23 +63,40 @@ export function App() {
             <button type="button" className="btn btn-red" onClick={() => setGiving(true)}>
               + Mettre un bâton
             </button>
-            <button
-              type="button"
-              className="chip"
-              onClick={() => choose(null)}
-              title="Changer d’identité"
-            >
-              {me?.displayName}
-            </button>
+            {signedIn ? (
+              <>
+                <span className="chip">{me?.displayName}</span>
+                <a href="/cdn-cgi/access/logout" className="small">
+                  Se déconnecter
+                </a>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="chip"
+                onClick={() => choose(null)}
+                title="Changer d’identité"
+              >
+                {me?.displayName}
+              </button>
+            )}
           </div>
         )}
       </header>
 
       <main className="content">
-        {members.isPending ? (
+        {session.isPending ? (
           <p className="muted">Chargement…</p>
+        ) : session.isError ? (
+          <section className="panel">
+            <p className="error">{session.error.message}</p>
+          </section>
         ) : !identified || !memberId ? (
-          <IdentityPicker onChoose={choose} />
+          session.data.mode === 'account' ? (
+            <WelcomeScreen me={session.data} />
+          ) : (
+            <IdentityPicker onChoose={choose} />
+          )
         ) : route.name === 'top' ? (
           <Top10 />
         ) : route.name === 'joke' ? (
@@ -108,7 +129,9 @@ export function App() {
       )}
 
       <footer className="footer muted small">
-        Version locale · aucune donnée ne quitte cette machine
+        {signedIn
+          ? 'Accès réservé à l’équipe'
+          : 'Version locale · aucune donnée ne quitte cette machine'}
       </footer>
     </div>
   );

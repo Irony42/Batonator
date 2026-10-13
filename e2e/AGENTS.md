@@ -8,6 +8,8 @@ the CI runs each project in its own job.
 - Tests share one database: create data with unique names through the `team` fixture
   (`fixtures.ts`), never rely on a clean board.
 - `openAs(page, memberId, path)` opens the app already identified (local mode).
+- `signed-in.spec.ts` runs against a second server on :4174 started with
+  `IDENTITY_MODE=trusted-header`: tests set `x-batonator-account` like the Cloudflare Worker would.
 - Each new screen gets an axe check; each new flow gets a spec written from the user's side
   (roles and visible French text).
 - `PLAYWRIGHT_CHANNEL=chrome npm run e2e` reuses an installed Chrome; otherwise run

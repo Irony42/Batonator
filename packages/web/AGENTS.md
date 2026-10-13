@@ -4,7 +4,10 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
 
 - `api.ts` — the only place that calls `fetch`. Writes send `x-member-id` and, for creations,
   an `Idempotency-Key` generated once per form.
-- `identity.ts` — local mode identity stored in `localStorage` (try/catch: storage can be blocked).
+- Session: `App.tsx` asks `GET /api/me`. Local mode: the member picked in `IdentityPicker`
+  (stored by `identity.ts` in `localStorage`, try/catch: storage can be blocked). Signed-in mode
+  (Cloudflare Access): the linked member, or `WelcomeScreen` on first sign-in ("C'est moi" or
+  join). No identity switch and a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
 - `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
 - `styles.css` — whiteboard theme (light) and chalkboard (dark) as CSS variables. Respect
   `prefers-reduced-motion`.

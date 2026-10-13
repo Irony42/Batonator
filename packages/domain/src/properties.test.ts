@@ -1,7 +1,7 @@
 // Property-based tests: the guarantees behind "never lose the count".
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { giveBaton, joinMember, rateJoke, undoBaton } from './commands.ts';
+import { giveBaton, joinMember, linkAccount, rateJoke, undoBaton } from './commands.ts';
 import type { DomainEvent } from './events.ts';
 import { board } from './queries.ts';
 import { replay, type State } from './state.ts';
@@ -11,6 +11,7 @@ type Op =
   | { kind: 'give'; giver: number; target: number; quote: string }
   | { kind: 'undo'; actor: number; pick: number }
   | { kind: 'rate'; rater: number; pick: number; value: number }
+  | { kind: 'link'; member: number; account: number }
   | { kind: 'wait'; ms: number };
 
 const TEAM = 6;
@@ -36,6 +37,14 @@ const op: fc.Arbitrary<Op> = fc.oneof(
       rater: member,
       pick: fc.nat(),
       value: fc.integer({ min: 0, max: 6 }),
+    }),
+  },
+  {
+    weight: 1,
+    arbitrary: fc.record({
+      kind: fc.constant('link' as const),
+      member,
+      account: fc.integer({ min: 0, max: TEAM }),
     }),
   },
   {
@@ -67,7 +76,14 @@ function simulate(ops: Op[]) {
           ? undoBaton(h.state, ids[o.actor]!, pick(o.pick), h.ctx)
           : o.kind === 'rate'
             ? rateJoke(h.state, ids[o.rater]!, pick(o.pick), o.value, h.ctx)
-            : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
+            : o.kind === 'link'
+              ? linkAccount(
+                  h.state,
+                  { accountId: `acc-${o.account}`, email: `m${o.account}@shortways.com` },
+                  ids[o.member]!,
+                  h.ctx,
+                )
+              : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
     if (result.ok) h.run(result);
     snapshots.push({ events: h.log.length, received: receivedByMember(h.state) });
   }
@@ -85,6 +101,7 @@ function comparable(state: State) {
       id,
       { ...b, ratings: [...b.ratings.entries()] },
     ]),
+    accounts: [...state.accounts.entries()],
     eventCount: state.eventCount,
   };
 }

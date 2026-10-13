@@ -19,7 +19,7 @@ import {
 } from '@batonator/domain';
 import { createApp } from './app.ts';
 import { SqliteEventStore } from './eventStore.ts';
-import { devIdentity, MEMBER_HEADER } from './identity.ts';
+import { MEMBER_HEADER } from './identity.ts';
 import { BatonatorService } from './service.ts';
 
 let dir: string;
@@ -31,7 +31,7 @@ function boot() {
   const store = new SqliteEventStore(dbPath);
   stores.push(store);
   const service = new BatonatorService(store, { now: () => new Date(now) }, randomUUID);
-  const app = createApp({ service, identity: devIdentity });
+  const app = createApp({ service });
   const call = async (
     method: string,
     path: string,
@@ -331,7 +331,7 @@ describe('API', () => {
     ).id;
     await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 4 } });
 
-    const app = createApp({ service, identity: devIdentity });
+    const app = createApp({ service });
     const res = await app.request('/api/export.csv', { headers: { [MEMBER_HEADER]: camille } });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');

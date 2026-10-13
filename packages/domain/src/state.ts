@@ -4,6 +4,9 @@ export interface Member {
   id: MemberId;
   displayName: string;
   joinedAt: string;
+  /** Set once the member signed in with an account (MemberLinked). */
+  accountId?: string;
+  email?: string;
 }
 
 export interface Baton {
@@ -25,11 +28,13 @@ export interface Baton {
 export interface State {
   members: Map<MemberId, Member>;
   batons: Map<BatonId, Baton>;
+  /** Sign-in account id → member. */
+  accounts: Map<string, MemberId>;
   eventCount: number;
 }
 
 export function emptyState(): State {
-  return { members: new Map(), batons: new Map(), eventCount: 0 };
+  return { members: new Map(), batons: new Map(), accounts: new Map(), eventCount: 0 };
 }
 
 /**
@@ -45,6 +50,14 @@ export function apply(state: State, event: DomainEvent): void {
         joinedAt: event.occurredAt,
       });
       break;
+    case 'MemberLinked': {
+      const member = state.members.get(event.data.memberId);
+      if (!member) throw new Error(`MemberLinked references unknown member ${event.data.memberId}`);
+      member.accountId = event.data.accountId;
+      member.email = event.data.email;
+      state.accounts.set(event.data.accountId, event.data.memberId);
+      break;
+    }
     case 'BatonGiven':
       state.batons.set(event.data.batonId, {
         id: event.data.batonId,

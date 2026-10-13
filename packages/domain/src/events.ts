@@ -41,7 +41,17 @@ export type RatingChanged = Envelope<
   { batonId: BatonId; raterId: MemberId; value: Rating; previous: Rating }
 >;
 
-export type DomainEvent = MemberJoined | BatonGiven | BatonUndone | JokeRated | RatingChanged;
+/**
+ * Ties a member to a sign-in account (Cloudflare Access, Entra ID…), for good.
+ * `accountId` is the provider's stable id: emails can change, it does not.
+ */
+export type MemberLinked = Envelope<
+  'MemberLinked',
+  { memberId: MemberId; accountId: string; email: string }
+>;
+
+export type DomainEvent =
+  MemberJoined | MemberLinked | BatonGiven | BatonUndone | JokeRated | RatingChanged;
 export type EventType = DomainEvent['type'];
 
 export const EVENT_TYPES: readonly EventType[] = [
@@ -50,6 +60,7 @@ export const EVENT_TYPES: readonly EventType[] = [
   'BatonUndone',
   'JokeRated',
   'RatingChanged',
+  'MemberLinked',
 ];
 
 export type Rating = 1 | 2 | 3 | 4 | 5;

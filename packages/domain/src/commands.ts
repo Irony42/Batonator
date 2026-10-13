@@ -7,6 +7,7 @@ import {
   type JokeRated,
   type MemberId,
   type MemberJoined,
+  type MemberLinked,
   type RatingChanged,
 } from './events.ts';
 import { addDays, isValidDay, RULES, utcDay } from './rules.ts';
@@ -70,6 +71,66 @@ export function joinMember(
     data: { memberId, displayName },
   };
   return ok([event]);
+}
+
+// ---------------------------------------------------------------- sign-in accounts
+
+/** Who signed in, as told by the identity provider. */
+export interface Account {
+  accountId: string;
+  email: string;
+}
+
+/** "C'est moi": ties a sign-in account to an existing member. */
+export function linkAccount(
+  state: State,
+  account: Account,
+  memberId: MemberId,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const invalid = checkAccount(state, account);
+  if (invalid) return invalid;
+  const member = state.members.get(memberId);
+  if (!member) return fail('NOT_FOUND', 'Membre introuvable.');
+  if (member.accountId) {
+    return fail('CONFLICT', `« ${member.displayName} » est déjà relié à un autre compte.`);
+  }
+  const event: MemberLinked = {
+    ...envelope(ctx, memberId),
+    type: 'MemberLinked',
+    data: { memberId, accountId: account.accountId, email: account.email.trim() },
+  };
+  return ok([event]);
+}
+
+/** A newcomer joins the team and links their account in one go. */
+export function joinWithAccount(
+  state: State,
+  account: Account,
+  input: JoinMemberInput,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const invalid = checkAccount(state, account);
+  if (invalid) return invalid;
+  const joined = joinMember(state, input, ctx);
+  if (!joined.ok) return joined;
+  const memberId = (joined.value[0] as MemberJoined).data.memberId;
+  const linked: MemberLinked = {
+    ...envelope(ctx, memberId),
+    type: 'MemberLinked',
+    data: { memberId, accountId: account.accountId, email: account.email.trim() },
+  };
+  return ok([...joined.value, linked]);
+}
+
+function checkAccount(state: State, account: Account): Result<never> | null {
+  if (!account.accountId.trim() || !account.email.trim()) {
+    return fail('VALIDATION', 'Compte de connexion incomplet.');
+  }
+  if (state.accounts.has(account.accountId)) {
+    return fail('CONFLICT', 'Ce compte est déjà relié à un membre.');
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- bâtons

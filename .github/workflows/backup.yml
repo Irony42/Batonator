@@ -1,0 +1,79 @@
+# Nightly off-Cloudflare backup of the event log, encrypted, kept as release assets of this
+# private repository. Does nothing until BATONATOR_URL is set (see docs/deploy-cloudflare.md).
+name: Backup
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup
+
+jobs:
+  backup:
+    if: ${{ vars.BATONATOR_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: backups
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Export the log (Access service token)
+        env:
+          ACCESS_CLIENT_ID: ${{ secrets.ACCESS_CLIENT_ID }}
+          ACCESS_CLIENT_SECRET: ${{ secrets.ACCESS_CLIENT_SECRET }}
+          URL: ${{ vars.BATONATOR_URL }}
+        run: |
+          curl -fsS "$URL/api/export" \
+            -H "CF-Access-Client-Id: $ACCESS_CLIENT_ID" \
+            -H "CF-Access-Client-Secret: $ACCESS_CLIENT_SECRET" \
+            -o events.ndjson
+
+      - name: Previous event count
+        id: previous
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sauvegardes" \
+            --notes "Exports quotidiens chiffrés (age) du journal. Ne pas supprimer." --prerelease
+          count=$(gh release view "$TAG" --json body --jq '.body' | sed -n 's/^last-count: //p')
+          echo "count=${count:-1}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the backup (replays, no sudden drop)
+        run: node scripts/verify-backup.ts events.ndjson --min-events ${{ steps.previous.outputs.count }}
+
+      - name: Encrypt, upload, remember the count
+        env:
+          RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: |
+          test -n "$RECIPIENT" || { echo "BACKUP_AGE_RECIPIENT is not set"; exit 1; }
+          count=$(grep -c . events.ndjson)
+          name="batonator-$(date -u +%Y-%m-%d).ndjson.age"
+          age -r "$RECIPIENT" -o "$name" events.ndjson
+          rm events.ndjson
+          gh release upload "$TAG" "$name" --clobber
+          gh release edit "$TAG" --notes "Exports quotidiens chiffrés (age) du journal. Ne pas supprimer.
+          last-count: $count"
+          echo "Uploaded $name ($count events)"
+
+      - name: Keep 35 daily backups and every 1st of the month
+        run: |
+          cutoff=$(date -u -d '35 days ago' +%Y-%m-%d)
+          gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r asset; do
+            day=$(echo "$asset" | sed -n 's/^batonator-\([0-9-]*\)\.ndjson\.age$/\1/p')
+            [ -z "$day" ] && continue
+            if [[ "$day" < "$cutoff" && "${day:8:2}" != "01" ]]; then
+              gh release delete-asset "$TAG" "$asset" --yes
+            fi
+          done

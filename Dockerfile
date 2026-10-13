@@ -8,6 +8,7 @@ COPY package.json package-lock.json ./
 COPY packages/domain/package.json packages/domain/
 COPY packages/api/package.json packages/api/
 COPY packages/web/package.json packages/web/
+COPY packages/worker/package.json packages/worker/
 RUN npm ci --no-audit --no-fund
 COPY tsconfig.base.json ./
 COPY packages ./packages
@@ -26,6 +27,7 @@ COPY package.json package-lock.json ./
 COPY packages/domain/package.json packages/domain/
 COPY packages/api/package.json packages/api/
 COPY packages/web/package.json packages/web/
+COPY packages/worker/package.json packages/worker/
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY packages/domain/src packages/domain/src
 COPY packages/api/src packages/api/src

@@ -2,15 +2,20 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import {
   availableRewinds,
+  claimableMembers,
   board,
   feed,
   giveBaton,
   joinMember,
+  joinWithAccount,
   jokeCalendar,
   localTime,
   jokeView,
+  linkAccount,
   listMembers,
+  memberIdForAccount,
   memberProfile,
+  memberView,
   parseRewindKey,
   rateJoke,
   rewind,
@@ -20,14 +25,15 @@ import {
   undoBaton,
   exportRows,
   utcDay,
+  EVENT_TYPES,
+  type Account,
   type DomainError,
   type DomainEvent,
   type TopPeriod,
 } from '@batonator/domain';
 import type { BatonatorService } from './service.ts';
-import type { IdentityResolver } from './identity.ts';
+import { accountIdentity, devIdentity, type AccountReader } from './identity.ts';
 import { toCsv } from './csv.ts';
-import { serveWeb } from './static.ts';
 
 /** One year of bâtons, like a GitHub contribution graph. */
 const CALENDAR_WEEKS = 53;
@@ -47,9 +53,11 @@ const CSV_HEADERS = [
 
 export interface AppOptions {
   service: BatonatorService;
-  identity: IdentityResolver;
-  /** Built web app to serve on every non-API route (production / Docker). */
-  webDist?: string;
+  /**
+   * Signed-in mode: who the user is comes from this reader (behind Cloudflare Access).
+   * Without it, the app runs in local mode: no authentication, picker identity.
+   */
+  account?: AccountReader;
 }
 
 const STATUS: Record<
@@ -75,14 +83,16 @@ const giveBody = z.object({
   witnesses: z.array(z.string()).optional(),
 });
 const rateBody = z.object({ value: z.number() });
+const linkBody = z.object({ memberId: z.string().min(1) });
 
-export function createApp({ service, identity, webDist }: AppOptions) {
+export function createApp({ service, account }: AppOptions) {
   const app = new Hono();
   const api = new Hono();
 
   const fail = (c: Context, code: keyof typeof STATUS, message: string) =>
     c.json({ error: { code, message } }, STATUS[code]);
 
+  const identity = account ? accountIdentity(account) : devIdentity;
   const whoAmI = (c: Context) => identity(c, service.state);
 
   const idempotencyKey = (c: Context) => c.req.header('idempotency-key') || undefined;
@@ -104,7 +114,58 @@ export function createApp({ service, identity, webDist }: AppOptions) {
     return profile ? c.json(profile) : fail(c, 'NOT_FOUND', 'Membre introuvable.');
   });
 
+  /** Who am I? Local mode: the picked member. Signed-in mode: the account and its member. */
+  api.get('/me', (c) => {
+    if (!account) {
+      const memberId = whoAmI(c);
+      return c.json({ mode: 'dev', member: memberId ? memberView(service.state, memberId) : null });
+    }
+    const me = account(c);
+    if (!me) return fail(c, 'UNAUTHENTICATED', 'Connexion requise.');
+    return c.json(signedIn(me));
+  });
+
+  /** "C'est moi": a signed-in newcomer claims an existing member. */
+  api.post('/me/link', async (c) => {
+    const me = account?.(c);
+    if (!account) return fail(c, 'NOT_FOUND', 'Réservé au mode connecté.');
+    if (!me) return fail(c, 'UNAUTHENTICATED', 'Connexion requise.');
+    const input = await body(c, linkBody);
+    if (!input) return fail(c, 'VALIDATION', 'Membre manquant.');
+    const result = service.execute((state, ctx) => linkAccount(state, me, input.memberId, ctx));
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json(signedIn(me));
+  });
+
+  /** A signed-in newcomer joins the team under a new name. */
+  api.post('/me/join', async (c) => {
+    const me = account?.(c);
+    if (!account) return fail(c, 'NOT_FOUND', 'Réservé au mode connecté.');
+    if (!me) return fail(c, 'UNAUTHENTICATED', 'Connexion requise.');
+    const input = await body(c, joinBody);
+    if (!input) return fail(c, 'VALIDATION', 'Nom manquant.');
+    const result = service.execute(
+      (state, ctx) => joinWithAccount(state, me, input, ctx),
+      idempotencyKey(c),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json(signedIn(me), 201);
+  });
+
+  function signedIn(me: Account) {
+    const memberId = memberIdForAccount(service.state, me.accountId);
+    return {
+      mode: 'account',
+      email: me.email,
+      member: memberId ? memberView(service.state, memberId) : null,
+      claimable: memberId ? [] : claimableMembers(service.state),
+    };
+  }
+
   api.post('/members', async (c) => {
+    if (account) {
+      return fail(c, 'FORBIDDEN', 'Pour rejoindre l’équipe, connecte-toi et choisis ton nom.');
+    }
     const input = await body(c, joinBody);
     if (!input) return fail(c, 'VALIDATION', 'Nom manquant.');
     const result = service.execute(
@@ -225,6 +286,18 @@ export function createApp({ service, identity, webDist }: AppOptions) {
     return c.body(lines.length ? `${lines.join('\n')}\n` : '');
   });
 
+  /**
+   * One-time migration of a full log (NDJSON from /api/export or `npm run backup`) into an
+   * empty board. Refused as soon as the board has any event, so it can never overwrite history.
+   */
+  api.post('/admin/import', async (c) => {
+    const events = parseEventLines(await c.req.text());
+    if (!events) return fail(c, 'VALIDATION', 'Format NDJSON invalide.');
+    const result = service.importLog(events);
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json({ imported: result.value });
+  });
+
   api.notFound((c) => fail(c, 'NOT_FOUND', 'Route inconnue.'));
   api.onError((error, c) => {
     console.error(error);
@@ -232,6 +305,31 @@ export function createApp({ service, identity, webDist }: AppOptions) {
   });
 
   app.route('/api', api);
-  if (webDist) app.get('*', serveWeb(webDist));
   return app;
+}
+
+/** NDJSON lines → events, with a light check of the envelope; replay checks the rest. */
+function parseEventLines(text: string): DomainEvent[] | null {
+  const events: DomainEvent[] = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    let value: unknown;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      return null;
+    }
+    const event = value as Partial<DomainEvent>;
+    if (
+      typeof event?.eventId !== 'string' ||
+      typeof event.occurredAt !== 'string' ||
+      typeof event.actorId !== 'string' ||
+      typeof event.data !== 'object' ||
+      !(EVENT_TYPES as readonly string[]).includes(String(event.type))
+    ) {
+      return null;
+    }
+    events.push(event as DomainEvent);
+  }
+  return events;
 }

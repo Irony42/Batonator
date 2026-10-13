@@ -55,7 +55,17 @@ async function request<T>(method: string, path: string, options: RequestOptions 
   return payload as T;
 }
 
+/** Who is using the app: local mode (picker) or signed in through Cloudflare Access. */
+export type Me =
+  | { mode: 'dev'; member: MemberView | null }
+  | { mode: 'account'; email: string; member: MemberView | null; claimable: MemberView[] };
+
 export const api = {
+  me: (memberId: string | null) => request<Me>('GET', '/me', { memberId }),
+  /** "C'est moi": ties the signed-in account to an existing member, for good. */
+  claim: (memberId: string) => request<Me>('POST', '/me/link', { body: { memberId } }),
+  joinAsMe: (displayName: string, idempotencyKey: string) =>
+    request<Me>('POST', '/me/join', { body: { displayName }, idempotencyKey }),
   members: () => request<MemberView[]>('GET', '/members'),
   addMember: (displayName: string, idempotencyKey: string) =>
     request<MemberView>('POST', '/members', { body: { displayName }, idempotencyKey }),

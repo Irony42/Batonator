@@ -129,6 +129,8 @@ test('refuses to let the author rate their own joke', async ({ page, team }) => 
 });
 
 test('has no detectable accessibility violations on the main screens', async ({ page, team }) => {
+  // axe analyses every screen, the calendar alone has 371 cells: 30 s is tight on a busy runner.
+  test.setTimeout(60_000);
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');
   const baton = await team.give(alex.id, sam.id, 'blague accessible');
@@ -150,6 +152,8 @@ test('has no detectable accessibility violations on the main screens', async ({ 
 });
 
 test('keeps enough contrast in dark mode (chalkboard)', async ({ page, team }) => {
+  // axe analyses every screen, the calendar alone has 371 cells: 30 s is tight on a busy runner.
+  test.setTimeout(60_000);
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');
   const baton = await team.give(alex.id, sam.id, 'blague dans le noir');

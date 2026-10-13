@@ -1,6 +1,6 @@
 ---
 name: backup-restore
-description: Snapshot Batonator's event log and rehearse a restore, locally or in Docker, without ever overwriting the live database. Use when asked to back up, restore, migrate data, recover a lost count, or run a restore drill.
+description: Snapshot Batonator's event log and rehearse a restore, locally, in Docker or on Cloudflare, without ever overwriting the live database. Use when asked to back up, restore, migrate data, recover a lost count, or run a restore drill.
 ---
 
 # Backup and restore
@@ -29,3 +29,12 @@ description: Snapshot Batonator's event log and rehearse a restore, locally or i
    only through a reviewed script that replays cleanly.
 
 The restore script replays the whole log before writing: an inconsistent backup fails loudly.
+
+## On Cloudflare
+
+- Nightly encrypted backups: release `backups` of the repository (`.github/workflows/backup.yml`).
+- Decrypt with the age key, then `node scripts/verify-backup.ts events.ndjson`.
+- Restore without erasing anything: new `BOARD_NAME` in `packages/worker/wrangler.jsonc` (new,
+  empty board; the old one stays), then `POST /api/admin/import` with the NDJSON. The import
+  checks the whole log (`verifyLog`) and refuses any board that already has an event.
+- Full procedure: `docs/deploy-cloudflare.md`, section 6.

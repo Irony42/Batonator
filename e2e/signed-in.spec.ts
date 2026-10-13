@@ -1,0 +1,43 @@
+// The app as deployed behind Cloudflare Access: the Worker sets x-batonator-account; here the
+// test sets it, against a server started with IDENTITY_MODE=trusted-header (loopback only).
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+
+const BASE = 'http://127.0.0.1:4174';
+
+async function signIn(page: Page, testInfo: TestInfo, who: string) {
+  const unique = `${testInfo.project.name}-${testInfo.retry}-${testInfo.testId.slice(-8)}`;
+  const account = { accountId: `acc-${who}-${unique}`, email: `${who}-${unique}@shortways.com` };
+  await page.setExtraHTTPHeaders({ 'x-batonator-account': JSON.stringify(account) });
+  return { ...account, name: `${who} ${testInfo.testId.slice(-6)}` };
+}
+
+test('a newcomer signs in, picks a name once, then lands on the board', async ({
+  page,
+}, testInfo) => {
+  const me = await signIn(page, testInfo, 'lou');
+  await page.goto(`${BASE}/`);
+
+  await expect(page.getByRole('heading', { name: 'Bienvenue !' })).toBeVisible();
+  await expect(page.getByText(me.email)).toBeVisible();
+  await page.getByLabel('Nouveau dans l’équipe ? Ton prénom').fill(me.name);
+  await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Se déconnecter' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Changer d’identité' })).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
+  await expect(page.getByText('Accès réservé à l’équipe')).toBeVisible();
+});
+
+test('the welcome screen has no detectable accessibility violations', async ({
+  page,
+}, testInfo) => {
+  await signIn(page, testInfo, 'axe');
+  await page.goto(`${BASE}/`);
+  await expect(page.getByRole('heading', { name: 'Bienvenue !' })).toBeVisible();
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});

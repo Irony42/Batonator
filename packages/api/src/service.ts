@@ -1,12 +1,13 @@
 import {
   apply,
   replay,
+  verifyLog,
   type CommandContext,
   type DomainEvent,
   type Result,
   type State,
 } from '@batonator/domain';
-import type { EventStore } from './eventStore.ts';
+import type { EventStore } from './sqlEventStore.ts';
 
 export interface Clock {
   now(): Date;
@@ -52,4 +53,24 @@ export class BatonatorService {
     for (const event of result.value) apply(this.current, event);
     return result;
   }
+
+  /**
+   * One-time migration: loads a whole log into an EMPTY store, in one transaction. The log must
+   * replay cleanly first; nothing is written otherwise. Never merges into existing history.
+   */
+  importLog(events: DomainEvent[]): Result<number> {
+    if (this.store.count() > 0) {
+      return fail('CONFLICT', 'Import refusé : ce tableau contient déjà des bâtons.');
+    }
+    if (events.length === 0) return fail('VALIDATION', 'Journal vide.');
+    const [problem] = verifyLog(events);
+    if (problem) return fail('VALIDATION', `Journal incohérent : ${problem}`);
+    this.store.append(events);
+    this.current = replay(events);
+    return { ok: true, value: events.length };
+  }
+}
+
+function fail(code: 'CONFLICT' | 'VALIDATION', message: string): Result<never> {
+  return { ok: false, error: { code, message } };
 }

@@ -139,7 +139,15 @@ enfreindre, commandes, carte du dépôt), `CLAUDE.md`, des skills (`add-event`, 
 
 ## Hébergement
 
-La version actuelle est **locale** : pas d’authentification, port ouvert sur la machine
-uniquement. Deux options d’hébergement privé sont à l’étude (Cloudflare Workers + D1 + Access, ou
-AWS serverless avec Entra ID). Le code y est préparé : l’identité passe par un seul adaptateur et
-le stockage par l’interface `EventStore` (voir `docs/adr/0002-local-first-no-auth.md`).
+En ligne, Batonator tourne sur **Cloudflare**, gratuitement pour une équipe de moins de 50 personnes :
+
+- un **Worker** sert la page ;
+- un **Durable Object** garde le journal des bâtons dans sa base SQLite ;
+- **Cloudflare Access** réserve l'accès à l'équipe (code par email, SSO Microsoft possible).
+
+Le déploiement passe par la CI, et une **sauvegarde chiffrée part chaque nuit hors de Cloudflare**.
+
+Mise en route pas à pas : [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
+
+La version Docker reste disponible pour un usage local (pas d’authentification, port ouvert sur
+la machine uniquement).

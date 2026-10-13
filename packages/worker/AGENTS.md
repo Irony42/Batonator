@@ -1,0 +1,22 @@
+# packages/worker
+
+Batonator on Cloudflare: a Worker in front of one Durable Object (`Board`) that holds the
+SQLite event log and the in-memory projection. Same service and routes as the Node server
+(`@batonator/api`), different storage adapter (`durableSqlite`).
+
+- `src/index.ts` — Worker. Only `/api/*` runs it (`assets.run_worker_first`); the web app is
+  served as static assets. Refuses any API request that did not go through Cloudflare Access.
+- `src/account.ts` — reads the Access identity (`ctx.access.getIdentity()`, stable `user_uuid`),
+  strips identity headers sent by the browser and sets `x-batonator-account` for the Durable
+  Object, which trusts it because only this Worker can reach it.
+  `DEV_ACCOUNT_EMAIL` (wrangler dev `--var`) is honoured on localhost only.
+- `src/board.ts` — the Durable Object: `SqlEventStore` on `ctx.storage`, `BatonatorService`,
+  `createApp({ account: trustedHeaderAccount })`.
+- `wrangler.jsonc` — no secret in it, ever. Account id and API token come from the environment.
+
+Checks: `npm test -w @batonator/worker` (unit), `npm run check -w @batonator/worker` (bundle,
+no upload), `npm run build && npm run smoke -w @batonator/worker` (real Workers runtime via
+wrangler dev: schema and triggers, identity, persistence across a restart).
+
+Never change the Durable Object class name or the `migrations` history: that would create a new,
+empty board. Add a migration entry instead.

@@ -1,0 +1,33 @@
+import { decideAccount, withAccount } from './account.ts';
+import { Board } from './board.ts';
+
+export { Board };
+
+export interface Env {
+  BOARD: DurableObjectNamespace<Board>;
+  /** wrangler dev only (`--var DEV_ACCOUNT_EMAIL:…`), honoured on localhost only. */
+  DEV_ACCOUNT_EMAIL?: string;
+  /**
+   * The team's board (one Durable Object). Changing it opens a NEW, empty board: that is how a
+   * restore works (import the last backup into it). The old board stays untouched.
+   */
+  BOARD_NAME: string;
+}
+
+/**
+ * Only /api/* reaches this code (assets.run_worker_first); the web app is served as static
+ * assets. Cloudflare Access sits in front of everything.
+ */
+export default {
+  async fetch(request, env, ctx): Promise<Response> {
+    const decision = await decideAccount(new URL(request.url), ctx.access, env.DEV_ACCOUNT_EMAIL);
+    if (decision.kind === 'denied') {
+      return Response.json(
+        { error: { code: 'UNAUTHENTICATED', message: 'Accès réservé à l’équipe.' } },
+        { status: 403 },
+      );
+    }
+    const board = env.BOARD.get(env.BOARD.idFromName(env.BOARD_NAME || 'shortways'));
+    return board.fetch(withAccount(request, decision));
+  },
+} satisfies ExportedHandler<Env>;

@@ -51,3 +51,15 @@ describe('dates', () => {
     expect(isValidDay('2026-1-6')).toBe(false);
   });
 });
+
+describe('MemberLinked', () => {
+  it('rejects a link to an unknown member', () => {
+    const linked: DomainEvent = {
+      ...base,
+      eventId: 'e1',
+      type: 'MemberLinked',
+      data: { memberId: 'ghost', accountId: 'acc', email: 'a@b.c' },
+    };
+    expect(() => apply(emptyState(), linked)).toThrow(/unknown member/);
+  });
+});

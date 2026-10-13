@@ -8,3 +8,4 @@ export * from './exports.ts';
 export * from './stats.ts';
 export * from './calendar.ts';
 export * from './rewind.ts';
+export * from './integrity.ts';

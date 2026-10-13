@@ -14,6 +14,10 @@
     "bindings": [{ "name": "BOARD", "class_name": "Board" }],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }],
+  "vars": {
+    // Change only to restore into a new, empty board (see docs/deploy-cloudflare.md).
+    "BOARD_NAME": "shortways",
+  },
   // Preview URLs would be extra doors to keep closed: none.
   "preview_urls": false,
   "observability": { "enabled": true },

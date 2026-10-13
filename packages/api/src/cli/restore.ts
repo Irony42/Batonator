@@ -2,7 +2,7 @@
 // database: move the damaged one aside first, so nothing is lost by mistake.
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { board, replay, type DomainEvent } from '@batonator/domain';
+import { board, replay, verifyLog, type DomainEvent } from '@batonator/domain';
 import { loadConfig } from '../config.ts';
 import { SqliteEventStore } from '../eventStore.ts';
 
@@ -22,7 +22,12 @@ if (existsSync(target)) {
 }
 
 const events = readEvents(resolve(source));
-const state = replay(events); // throws if the log is inconsistent
+const [problem] = verifyLog(events);
+if (problem) {
+  console.error(`Backup rejected, nothing written: ${problem}`);
+  process.exit(1);
+}
+const state = replay(events);
 const store = new SqliteEventStore(target);
 try {
   store.append(events);

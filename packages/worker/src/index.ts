@@ -7,10 +7,12 @@ export interface Env {
   BOARD: DurableObjectNamespace<Board>;
   /** wrangler dev only (`--var DEV_ACCOUNT_EMAIL:…`), honoured on localhost only. */
   DEV_ACCOUNT_EMAIL?: string;
+  /**
+   * The team's board (one Durable Object). Changing it opens a NEW, empty board: that is how a
+   * restore works (import the last backup into it). The old board stays untouched.
+   */
+  BOARD_NAME: string;
 }
-
-/** One board for the whole team. */
-const BOARD_NAME = 'shortways';
 
 /**
  * Only /api/* reaches this code (assets.run_worker_first); the web app is served as static
@@ -25,7 +27,7 @@ export default {
         { status: 403 },
       );
     }
-    const board = env.BOARD.get(env.BOARD.idFromName(BOARD_NAME));
+    const board = env.BOARD.get(env.BOARD.idFromName(env.BOARD_NAME || 'shortways'));
     return board.fetch(withAccount(request, decision));
   },
 } satisfies ExportedHandler<Env>;

@@ -25,6 +25,7 @@ import {
   undoBaton,
   exportRows,
   utcDay,
+  EVENT_TYPES,
   type Account,
   type DomainError,
   type DomainEvent,
@@ -285,6 +286,18 @@ export function createApp({ service, account }: AppOptions) {
     return c.body(lines.length ? `${lines.join('\n')}\n` : '');
   });
 
+  /**
+   * One-time migration of a full log (NDJSON from /api/export or `npm run backup`) into an
+   * empty board. Refused as soon as the board has any event, so it can never overwrite history.
+   */
+  api.post('/admin/import', async (c) => {
+    const events = parseEventLines(await c.req.text());
+    if (!events) return fail(c, 'VALIDATION', 'Format NDJSON invalide.');
+    const result = service.importLog(events);
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json({ imported: result.value });
+  });
+
   api.notFound((c) => fail(c, 'NOT_FOUND', 'Route inconnue.'));
   api.onError((error, c) => {
     console.error(error);
@@ -293,4 +306,30 @@ export function createApp({ service, account }: AppOptions) {
 
   app.route('/api', api);
   return app;
+}
+
+/** NDJSON lines → events, with a light check of the envelope; replay checks the rest. */
+function parseEventLines(text: string): DomainEvent[] | null {
+  const events: DomainEvent[] = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim()) continue;
+    let value: unknown;
+    try {
+      value = JSON.parse(line);
+    } catch {
+      return null;
+    }
+    const event = value as Partial<DomainEvent>;
+    if (
+      typeof event?.eventId !== 'string' ||
+      typeof event.occurredAt !== 'string' ||
+      typeof event.actorId !== 'string' ||
+      typeof event.data !== 'object' ||
+      !(EVENT_TYPES as readonly string[]).includes(String(event.type))
+    ) {
+      return null;
+    }
+    events.push(event as DomainEvent);
+  }
+  return events;
 }

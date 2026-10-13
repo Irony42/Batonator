@@ -22,8 +22,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       TAG: backups
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -48,7 +48,8 @@ jobs:
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sauvegardes" \
             --notes "Exports quotidiens chiffrés (age) du journal. Ne pas supprimer." --prerelease
           count=$(gh release view "$TAG" --json body --jq '.body' | sed -n 's/^last-count: //p')
-          echo "count=${count:-1}" >> "$GITHUB_OUTPUT"
+          # No previous backup (new or freshly restored board): an empty log is acceptable.
+          echo "count=${count:-0}" >> "$GITHUB_OUTPUT"
 
       - name: Verify the backup (replays, no sudden drop)
         run: node scripts/verify-backup.ts events.ndjson --min-events ${{ steps.previous.outputs.count }}
@@ -58,7 +59,7 @@ jobs:
           RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
         run: |
           test -n "$RECIPIENT" || { echo "BACKUP_AGE_RECIPIENT is not set"; exit 1; }
-          count=$(grep -c . events.ndjson)
+          count=$(grep -c . events.ndjson || true) # grep exits 1 on an empty board
           name="batonator-$(date -u +%Y-%m-%d).ndjson.age"
           age -r "$RECIPIENT" -o "$name" events.ndjson
           rm events.ndjson

@@ -21,6 +21,12 @@ ils vont dans les secrets GitHub et dans un gestionnaire de mots de passe.
 
 ## 2. Déploiement automatique par la CI
 
+0. **Sous-domaine `workers.dev`**, une fois par compte : _Compute (Workers) → Workers & Pages_,
+   panneau de droite « Subdomain » → **Set up**, par exemple `shortways`. L'appli sera sur
+   `https://batonator.shortways.workers.dev`. Sans lui, le déploiement échoue avec « You need to
+   register a workers.dev subdomain ». Le lien affiché dans le log contient `***` à la place de
+   l'Account ID : remplace-le par le tien.
+
 1. **Jeton API Cloudflare** : _My Profile → API Tokens → Create Token → modèle « Edit Cloudflare
    Workers »_, limité au compte de l'entreprise. Noter aussi l'**Account ID** (page d'accueil du
    compte).
@@ -58,7 +64,25 @@ ils vont dans les secrets GitHub et dans un gestionnaire de mots de passe.
      ouvrirait l'appli à toute l'entreprise.
    - Ou **Include → Emails ending in** `@shortways.com` pour toute l'entreprise.
    - Durée de session : 30 jours (on peut réduire).
-3. Vérifier, en navigation privée :
+3. **Donner au Worker de quoi vérifier Access** (ce ne sont pas des secrets) :
+   - le **domaine d'équipe** : _Zero Trust → Settings → Team name and domain_, par exemple
+     `shortways-batonator.cloudflareaccess.com` ;
+   - l'**AUD** de l'application : _Zero Trust → Access → Applications → batonator → Overview →
+     Application Audience (AUD) Tag_.
+
+   ```bash
+   gh variable set ACCESS_TEAM_DOMAIN -R Irony42/Batonator --body "shortways-batonator.cloudflareaccess.com"
+   ```
+
+   ```bash
+   gh variable set ACCESS_AUD -R Irony42/Batonator --body "<AUD tag>"
+   ```
+
+   Puis redéployer (`gh workflow run CI -R Irony42/Batonator --ref main`). Sans ces deux valeurs,
+   la page affiche « Accès réservé à l'équipe » même après la connexion, si Access a été configuré
+   comme application Zero Trust plutôt que depuis l'onglet Access du Worker.
+
+4. Vérifier, en navigation privée :
    - la page affiche l'écran de connexion Cloudflare ;
    - `https://batonator.<sous-domaine>.workers.dev/api/health` ne répond pas sans connexion.
 

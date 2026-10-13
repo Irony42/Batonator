@@ -6,7 +6,11 @@ SQLite event log and the in-memory projection. Same service and routes as the No
 
 - `src/index.ts` — Worker. Only `/api/*` runs it (`assets.run_worker_first`); the web app is
   served as static assets. Refuses any API request that did not go through Cloudflare Access.
-- `src/account.ts` — reads the Access identity (`ctx.access.getIdentity()`, stable `user_uuid`),
+- `src/accessJwt.ts` — verifies `Cf-Access-Jwt-Assertion` (RS256, team JWKS, `iss`, `aud`, `exp`),
+  needed when Access is a Zero Trust application rather than the Worker's own integration
+  (then `ctx.access` is not set). `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` come from the deploy.
+- `src/account.ts` — reads the Access identity (`ctx.access.getIdentity()` or the verified token;
+  stable `user_uuid` / `sub`),
   strips identity headers sent by the browser and sets `x-batonator-account` for the Durable
   Object, which trusts it because only this Worker can reach it.
   `DEV_ACCOUNT_EMAIL` (wrangler dev `--var`) is honoured on localhost only.

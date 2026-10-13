@@ -40,9 +40,15 @@ ils vont dans les secrets GitHub et dans un gestionnaire de mots de passe.
    gh variable set CLOUDFLARE_DEPLOY -R Irony42/Batonator --body true
    ```
 
-4. Le job **Deploy to Cloudflare** de la CI tourne alors à chaque push sur `main`, après tous
-   les tests. Premier déploiement : relancer la CI de `main` (onglet Actions). L'appli répond sur
-   `https://batonator.<sous-domaine>.workers.dev`.
+4. Le job **Deploy to Cloudflare** de la CI tourne alors à chaque push sur `main` et à chaque
+   lancement manuel sur `main`, après tous les tests. Jamais lors de l'exécution de nuit.
+   Premier déploiement :
+
+   ```bash
+   gh workflow run CI -R Irony42/Batonator --ref main
+   ```
+
+   L'appli répond ensuite sur `https://batonator.<sous-domaine>.workers.dev`.
 
 ## 3. Fermer l'accès (à faire juste après le premier déploiement)
 

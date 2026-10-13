@@ -1,5 +1,6 @@
 import { ACCOUNT_HEADER, MEMBER_HEADER } from '@batonator/api/identity';
 import type { Account } from '@batonator/domain';
+import { verifyAccessJwt } from './accessJwt.ts';
 
 /** Hostnames where the local-development identity may be used (wrangler dev). */
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -10,15 +11,27 @@ export type AccountDecision =
   | { kind: 'service' }
   | { kind: 'denied' };
 
+export interface AccountSettings {
+  /** wrangler dev only, honoured on localhost only. */
+  devAccountEmail?: string;
+  /** Access team domain and application AUD tag: checks Cf-Access-Jwt-Assertion. */
+  accessTeamDomain?: string;
+  accessAud?: string;
+}
+
+export const ACCESS_JWT_HEADER = 'cf-access-jwt-assertion';
+
 /**
- * Who is calling. In production Cloudflare Access has already authenticated the request and
- * `access` is set; without it the request did not go through Access and is refused, except on
- * localhost with DEV_ACCOUNT_EMAIL (wrangler dev only, never set in production).
+ * Who is calling. Cloudflare Access has authenticated every request that reaches the Worker:
+ * - `access` (ctx.access) is set when Access protects the Worker through its own integration;
+ * - otherwise the signed token Access always adds (Cf-Access-Jwt-Assertion) is verified.
+ * Anything else is refused, except on localhost with DEV_ACCOUNT_EMAIL (wrangler dev only).
  */
 export async function decideAccount(
-  url: URL,
+  request: Request,
   access: CloudflareAccessContext | undefined,
-  devAccountEmail: string | undefined,
+  settings: AccountSettings,
+  nowMs: number = Date.now(),
 ): Promise<AccountDecision> {
   if (access) {
     const identity = await access.getIdentity();
@@ -28,11 +41,26 @@ export async function decideAccount(
     const accountId = typeof identity?.user_uuid === 'string' ? identity.user_uuid : email;
     return { kind: 'user', account: { accountId, email } };
   }
-  if (devAccountEmail && LOCAL_HOSTS.has(url.hostname)) {
+
+  const token = request.headers.get(ACCESS_JWT_HEADER);
+  if (token && settings.accessTeamDomain && settings.accessAud) {
+    const claims = await verifyAccessJwt(
+      token,
+      { teamDomain: settings.accessTeamDomain, aud: settings.accessAud },
+      nowMs,
+    );
+    if (!claims) return { kind: 'denied' };
+    if (!claims.email) return claims.common_name ? { kind: 'service' } : { kind: 'denied' };
+    // sub is the same stable user id as ctx.access's user_uuid.
     return {
       kind: 'user',
-      account: { accountId: `dev:${devAccountEmail}`, email: devAccountEmail },
+      account: { accountId: claims.sub || claims.email, email: claims.email },
     };
+  }
+
+  if (settings.devAccountEmail && LOCAL_HOSTS.has(new URL(request.url).hostname)) {
+    const email = settings.devAccountEmail;
+    return { kind: 'user', account: { accountId: `dev:${email}`, email } };
   }
   return { kind: 'denied' };
 }

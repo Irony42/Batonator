@@ -1,19 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { verifyAccessJwt } from './accessJwt.ts';
 import { decideAccount, withAccount } from './account.ts';
 
-const PROD = new URL('https://batonator.shortways.workers.dev/api/me');
-const LOCAL = new URL('http://localhost:8787/api/me');
+vi.mock('./accessJwt.ts', () => ({ verifyAccessJwt: vi.fn() }));
+const verified = vi.mocked(verifyAccessJwt);
+
+const PROD_URL = 'https://batonator.shortways.workers.dev/api/me';
+const prod = (headers: Record<string, string> = {}) => new Request(PROD_URL, { headers });
+const local = () => new Request('http://localhost:8787/api/me');
+const ACCESS = { accessTeamDomain: 'shortways-batonator.cloudflareaccess.com', accessAud: 'aud' };
 
 function access(identity: Record<string, unknown> | undefined): CloudflareAccessContext {
   return { aud: 'aud-tag', getIdentity: async () => identity as CloudflareAccessIdentity };
 }
 
-describe('decideAccount', () => {
+describe('decideAccount with ctx.access', () => {
   it('uses the stable Access user id, not the email', async () => {
     const decision = await decideAccount(
-      PROD,
+      prod(),
       access({ email: 'sam@shortways.com', user_uuid: 'uuid-sam' }),
-      undefined,
+      {},
     );
     expect(decision).toEqual({
       kind: 'user',
@@ -22,22 +28,56 @@ describe('decideAccount', () => {
   });
 
   it('treats an Access request without a person as a service (backup token)', async () => {
-    expect(await decideAccount(PROD, access(undefined), undefined)).toEqual({ kind: 'service' });
-    expect(await decideAccount(PROD, access({ common_name: 'backup' }), undefined)).toEqual({
+    expect(await decideAccount(prod(), access(undefined), {})).toEqual({ kind: 'service' });
+    expect(await decideAccount(prod(), access({ common_name: 'backup' }), {})).toEqual({
       kind: 'service',
     });
   });
+});
 
+describe('decideAccount with the Access token (Cf-Access-Jwt-Assertion)', () => {
+  const withToken = prod({ 'cf-access-jwt-assertion': 'signed.access.token' });
+
+  it('accepts a verified person, keyed by the stable sub', async () => {
+    verified.mockResolvedValueOnce({ sub: 'uuid-sam', email: 'sam@shortways.com' });
+    expect(await decideAccount(withToken, undefined, ACCESS)).toEqual({
+      kind: 'user',
+      account: { accountId: 'uuid-sam', email: 'sam@shortways.com' },
+    });
+    expect(verified).toHaveBeenCalledWith(
+      'signed.access.token',
+      { teamDomain: ACCESS.accessTeamDomain, aud: 'aud' },
+      expect.any(Number),
+    );
+  });
+
+  it('accepts a verified service token, refuses an invalid token', async () => {
+    verified.mockResolvedValueOnce({ common_name: 'abc.access' });
+    expect(await decideAccount(withToken, undefined, ACCESS)).toEqual({ kind: 'service' });
+    verified.mockResolvedValueOnce(null);
+    expect(await decideAccount(withToken, undefined, ACCESS)).toEqual({ kind: 'denied' });
+  });
+
+  it('refuses a token when the Access settings are missing', async () => {
+    expect(await decideAccount(withToken, undefined, {})).toEqual({ kind: 'denied' });
+  });
+});
+
+describe('decideAccount without Access', () => {
   it('refuses a request that did not go through Access', async () => {
-    expect(await decideAccount(PROD, undefined, undefined)).toEqual({ kind: 'denied' });
+    expect(await decideAccount(prod(), undefined, ACCESS)).toEqual({ kind: 'denied' });
   });
 
   it('accepts the development account on localhost only', async () => {
-    expect(await decideAccount(LOCAL, undefined, 'dev@example.com')).toEqual({
-      kind: 'user',
-      account: { accountId: 'dev:dev@example.com', email: 'dev@example.com' },
+    expect(await decideAccount(local(), undefined, { devAccountEmail: 'dev@example.com' })).toEqual(
+      {
+        kind: 'user',
+        account: { accountId: 'dev:dev@example.com', email: 'dev@example.com' },
+      },
+    );
+    expect(await decideAccount(prod(), undefined, { devAccountEmail: 'dev@example.com' })).toEqual({
+      kind: 'denied',
     });
-    expect(await decideAccount(PROD, undefined, 'dev@example.com')).toEqual({ kind: 'denied' });
   });
 });
 

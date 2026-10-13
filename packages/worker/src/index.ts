@@ -12,6 +12,10 @@ export interface Env {
    * restore works (import the last backup into it). The old board stays untouched.
    */
   BOARD_NAME: string;
+  /** Access team domain (e.g. "shortways-batonator.cloudflareaccess.com"), set at deploy. */
+  ACCESS_TEAM_DOMAIN?: string;
+  /** Access application "Application Audience (AUD) Tag", set at deploy. */
+  ACCESS_AUD?: string;
 }
 
 /**
@@ -20,7 +24,11 @@ export interface Env {
  */
 export default {
   async fetch(request, env, ctx): Promise<Response> {
-    const decision = await decideAccount(new URL(request.url), ctx.access, env.DEV_ACCOUNT_EMAIL);
+    const decision = await decideAccount(request, ctx.access, {
+      devAccountEmail: env.DEV_ACCOUNT_EMAIL,
+      accessTeamDomain: env.ACCESS_TEAM_DOMAIN,
+      accessAud: env.ACCESS_AUD,
+    });
     if (decision.kind === 'denied') {
       return Response.json(
         { error: { code: 'UNAUTHENTICATED', message: 'Accès réservé à l’équipe.' } },

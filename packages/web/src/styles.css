@@ -249,9 +249,32 @@ a {
   border-top: 1px dashed var(--line);
 }
 
-.board-row.is-me .board-name {
-  text-decoration: underline wavy var(--marker-red) 2px;
-  text-underline-offset: 6px;
+/* The current member's row: a highlighter stroke and a "toi" tag, not a wavy underline
+   (it read as a spelling mistake, issue #18). */
+.board-row.is-me {
+  margin: 0 -10px;
+  padding: 6px 10px 6px 6px;
+  border-left: 4px solid var(--marker-red);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--marker-red) 12%, transparent);
+}
+
+.board-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.me-tag {
+  font: 600 0.75rem/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--marker-red);
+  color: var(--on-red);
 }
 
 .board-name {

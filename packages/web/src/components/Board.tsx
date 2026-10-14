@@ -31,26 +31,29 @@ export function Board({ memberId }: { memberId: string }) {
           <p className="muted">Personne dans l’équipe pour l’instant.</p>
         )}
         <ol className="board">
-          {board.data?.map((row) => (
-            <li
-              key={row.member.id}
-              className={`board-row${row.member.id === memberId ? ' is-me' : ''}`}
-            >
-              <a
-                href={href.member(row.member.id)}
-                className="hand board-name"
-                title={`Voir les blagues de ${row.member.displayName}`}
-              >
-                {row.member.displayName}
-              </a>
-              <span className="board-tally">
-                <Tally count={row.received} />
-              </span>
-              <span className="hand board-count" aria-hidden="true">
-                {row.received}
-              </span>
-            </li>
-          ))}
+          {board.data?.map((row) => {
+            const isMe = row.member.id === memberId;
+            return (
+              <li key={row.member.id} className={`board-row${isMe ? ' is-me' : ''}`}>
+                <span className="board-who">
+                  <a
+                    href={href.member(row.member.id)}
+                    className="hand board-name"
+                    title={`Voir les blagues de ${row.member.displayName}`}
+                  >
+                    {row.member.displayName}
+                  </a>
+                  {isMe && <span className="me-tag">toi</span>}
+                </span>
+                <span className="board-tally">
+                  <Tally count={row.received} />
+                </span>
+                <span className="hand board-count" aria-hidden="true">
+                  {row.received}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       </section>
 

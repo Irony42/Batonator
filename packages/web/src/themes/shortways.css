@@ -54,6 +54,20 @@
   --focus: #2c4a8c;
   /* Metropolis has no middle dot: "·" falls back to Inter. */
   --hand: 'Metropolis', 'Inter', system-ui, sans-serif;
+  --title-font: var(--hand);
+  --display-font: var(--hand);
+  --title-weight: 800;
+  --tile-border: 1px solid #dbe5ec;
+  --tile-shadow: 0 2px 12px rgba(44, 74, 140, 0.08);
+  --hero-bg: #2c4a8c;
+  --hero-ink: #ffffff;
+  --hero-border: 0;
+  --rank-bg: #ffffff;
+  --rank-border: 1px solid #dbe5ec;
+  --streak-bg: #e3f5fd;
+  --streak-ink: #1f1f1f;
+  --rewind-bg: #e8701a;
+  --rewind-ink: #1f1f1f;
   --sans: 'Metropolis', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -70,6 +84,15 @@
   --on-red: #1f1f1f;
   --error: #f5a623;
   --bar-fill: #52c5f7;
+  --tile-border: 1px solid #2d3a48;
+  --hero-bg: #16233b;
+  --hero-ink: #e9eef3;
+  --rank-bg: #151c24;
+  --rank-border: 1px solid #2d3a48;
+  --streak-bg: #1b2430;
+  --streak-ink: #e9eef3;
+  --rewind-bg: #f5a623;
+  --rewind-ink: #1f1f1f;
   --postit: #cdeefc;
   --postit-ink: #1f1f1f;
   --focus: #f5a623;
@@ -86,7 +109,20 @@
 }
 
 :root[data-style='shortways'] .board-name {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
+}
+
+:root[data-style='shortways'] .hero-name {
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  letter-spacing: -0.02em;
+}
+
+:root[data-style='shortways'] .hero-tally .tally-stroke {
+  stroke: #ffffff;
+}
+
+:root[data-style='shortways'] .hero-tally .tally-cross {
+  stroke: #f5a623;
 }
 
 :root[data-style='shortways'] .board-title,

@@ -9,13 +9,19 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   (Cloudflare Access): the linked member, or `WelcomeScreen` on first sign-in ("C'est moi" or
   join). No identity switch and a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
 - `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
-- `styles.css` — whiteboard theme (light) and anthracite slate (dark) as CSS variables; dark applies
-  under `html[data-theme='dark']`. `theme.ts` holds the light / dark choice (stored, else the system
-  preference); `index.html` sets `data-theme` before the first paint. Respect `prefers-reduced-motion`.
-- Styles ("chartes"): `brands.ts` lists them; each one picked in the footer sets `data-style` on
-  `<html>`. A style is one CSS file in `src/brands/` (rules under `[data-style='<id>']`, light and
-  `[data-theme='dark']`) plus its assets in `public/brands/<id>/` (logo, fonts with their licence).
-  Brand colours that fail contrast as text go on frames and badges only.
+- Home page (`Board.tsx`): a bento of tiles (leader, ranking, streak, Rewind, « À noter », recent
+  bâtons), same areas in every theme. `bento.ts` computes the streak and the pack progress.
+- Light / dark: `colorMode.ts` (stored choice, else the system preference) sets `data-theme` on
+  `<html>`; `index.html` sets it before the first paint. Toggle: `ModeToggle` (« Mode sombre »).
+- Themes (« Thème » in the footer, `ThemePicker`): `themes/index.ts` lists them and sets
+  `data-style` on `<html>`. A theme is a skin over the same screens:
+  - a CSS file `themes/<id>.css` that redefines the tokens of `styles.css` (colours, fonts, tiles)
+    under `[data-style='<id>']` and `[data-style='<id>'][data-theme='dark']`, plus its decorations;
+  - its words (`themes/words.ts`): tile titles, taglines, the « Paquet complet ! » moment. Only
+    decorative text. Functional labels (« Mettre un bâton », rating labels, navigation) never change.
+  - its assets under `public/brands/<id>/` or fonts from `@fontsource` (licence kept).
+    To add one: the CSS file imported in `main.tsx`, an entry in `THEMES`, its name in the e2e theme
+    loop (contrast in light and dark). Respect `prefers-reduced-motion` for any animation.
 - Types come from `@batonator/domain` (read models), never redeclared here.
 
 UI copy is French. Every interactive element is reachable by keyboard and has an accessible name:

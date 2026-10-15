@@ -1,18 +1,18 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { resetBrandStyle } from '../brands';
-import { StylePicker } from './StylePicker';
+import { resetTheme } from '../themes';
+import { ThemePicker } from './ThemePicker';
 
 beforeEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.style;
-  resetBrandStyle();
+  resetTheme();
 });
 
-describe('StylePicker', () => {
+describe('ThemePicker', () => {
   it('uses the whiteboard style until someone picks another one, and remembers it', async () => {
-    render(<StylePicker />);
+    render(<ThemePicker />);
     const tableau = screen.getByRole('button', { name: 'Tableau' });
     const shortways = screen.getByRole('button', { name: 'Shortways' });
     expect(tableau).toHaveAttribute('aria-pressed', 'true');
@@ -26,7 +26,7 @@ describe('StylePicker', () => {
 
   it('ignores a stored style that no longer exists', () => {
     localStorage.setItem('batonator.style', 'disparu');
-    render(<StylePicker />);
+    render(<ThemePicker />);
     expect(screen.getByRole('button', { name: 'Tableau' })).toHaveAttribute('aria-pressed', 'true');
     expect(document.documentElement.dataset.style).toBe('tableau');
   });

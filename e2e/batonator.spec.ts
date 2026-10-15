@@ -150,7 +150,10 @@ test('lists the jokes a member told, from the board', async ({ page, team }) => 
   await team.rate(lou.id, rated.id, 2);
 
   await openAs(page, lou.id);
-  await page.getByRole('link', { name: sam.displayName, exact: true }).click();
+  await page
+    .getByRole('region', { name: 'Le classement' })
+    .getByRole('link', { name: sam.displayName, exact: true })
+    .click();
   await expect(
     page.getByRole('heading', { name: `Les blagues de ${sam.displayName}` }),
   ).toBeVisible();
@@ -218,7 +221,7 @@ test('switches between light and dark and remembers the choice', async ({ page, 
   const alex = await team.join('Alex');
   await page.emulateMedia({ colorScheme: 'dark' });
   await openAs(page, alex.id);
-  const toggle = page.getByRole('button', { name: 'Thème sombre' });
+  const toggle = page.getByRole('button', { name: 'Mode sombre' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14171c');
@@ -232,25 +235,63 @@ test('switches between light and dark and remembers the choice', async ({ page, 
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('offers the Shortways style, readable in light and dark', async ({ page, team }) => {
-  test.setTimeout(60_000);
+test('shows the Shortways logo with its theme', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  await openAs(page, alex.id);
+  await page
+    .getByRole('group', { name: 'Thème' })
+    .getByRole('button', { name: 'Shortways' })
+    .click();
+  await expect(page.getByRole('img', { name: 'Shortways' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'shortways');
+});
+
+// Every theme, light and dark, on the screens with the most colour: contrast must hold.
+for (const theme of ['Tableau', 'Shortways']) {
+  test(`keeps the ${theme} theme readable in light and dark`, async ({ page, team }) => {
+    test.setTimeout(90_000);
+    const alex = await team.join('Alex');
+    const sam = await team.join('Sam');
+    const baton = await team.give(alex.id, sam.id, `blague du thème ${theme}`);
+    await openAs(page, alex.id);
+    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const path of ['/#/', '/#/top', '/#/stats', `/#/blague/${baton.id}`]) {
+        await page.goto(path);
+        await page.waitForLoadState('networkidle');
+        const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+        expect(results.violations.map((v) => `${scheme} ${path} ${v.nodes[0]?.target}`)).toEqual(
+          [],
+        );
+      }
+    }
+  });
+}
+
+test('celebrates a teammate’s fifth bâton', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');
-  const baton = await team.give(alex.id, sam.id, 'blague aux couleurs de la boîte');
   await openAs(page, alex.id);
-  await page.getByRole('button', { name: 'Shortways' }).click();
-  await expect(page.getByRole('img', { name: 'Shortways' })).toBeVisible();
+  // The server allows 3 bâtons received a day: make the board say this one is Sam's fifth.
+  await page.route('**/api/board', async (route) => {
+    const rows = (await (await route.fetch()).json()) as {
+      member: { id: string };
+      received: number;
+    }[];
+    await route.fulfill({
+      json: rows.map((r) => (r.member.id === sam.id ? { ...r, received: 5 } : r)),
+    });
+  });
+  await page.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  await dialog.getByLabel('La blague, mot pour mot').fill('le bâton du paquet');
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
 
-  for (const scheme of ['light', 'dark'] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
-    for (const path of ['/#/', '/#/top', '/#/stats', `/#/blague/${baton.id}`]) {
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
-      await expect(page.locator('html')).toHaveAttribute('data-style', 'shortways');
-      const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
-      expect(results.violations.map((v) => `${scheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
-    }
-  }
+  const moment = page.getByRole('dialog', { name: 'Paquet complet !' });
+  await expect(moment).toContainText(`${sam.displayName} vient de recevoir son 5e bâton`);
+  await moment.getByRole('button', { name: 'Bien joué (ou pas)' }).click();
+  await expect(moment).toBeHidden();
 });
 
 test('gives every control a comfortable touch target', async ({ page, team }) => {

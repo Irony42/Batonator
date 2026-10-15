@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ThemeToggle } from './ThemeToggle';
+import { ModeToggle } from './ModeToggle';
 
 function systemPrefersDark(dark: boolean) {
   vi.stubGlobal(
@@ -21,11 +21,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe('ThemeToggle', () => {
+describe('ModeToggle', () => {
   it('starts from the system preference and overrides it for good', async () => {
     systemPrefersDark(true);
-    render(<ThemeToggle />);
-    const toggle = screen.getByRole('button', { name: 'Thème sombre' });
+    render(<ModeToggle />);
+    const toggle = screen.getByRole('button', { name: 'Mode sombre' });
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.click(toggle);
@@ -37,8 +37,8 @@ describe('ThemeToggle', () => {
   it('keeps the stored choice over the system preference', () => {
     systemPrefersDark(false);
     localStorage.setItem('batonator.theme', 'dark');
-    render(<ThemeToggle />);
-    expect(screen.getByRole('button', { name: 'Thème sombre' })).toHaveAttribute(
+    render(<ModeToggle />);
+    expect(screen.getByRole('button', { name: 'Mode sombre' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

@@ -31,6 +31,23 @@
   --fs-l: 1.15rem;
   /* Smallest comfortable touch target (WCAG 2.5.5). */
   --target: 44px;
+  /* Home page tiles: each theme redefines these, the layout stays the same. */
+  --title-font: var(--hand);
+  --display-font: var(--hand);
+  --tile-bg: var(--surface);
+  --tile-ink: var(--ink);
+  --tile-border: 1px solid var(--line);
+  --tile-radius: var(--radius-l);
+  --tile-shadow: 0 2px 10px rgba(30, 40, 60, 0.08);
+  --hero-bg: var(--board);
+  --hero-ink: var(--ink);
+  --hero-border: 12px solid var(--board-frame);
+  --rank-bg: var(--board);
+  --rank-border: 12px solid var(--board-frame);
+  --streak-bg: var(--postit);
+  --streak-ink: var(--postit-ink);
+  --rewind-bg: #2357c6;
+  --rewind-ink: #ffffff;
   color-scheme: light;
 }
 
@@ -50,6 +67,8 @@
   --postit: #e9d77c;
   --postit-ink: #2b2b2b;
   --focus: #ffd866;
+  --rewind-bg: #2b3a63;
+  --tile-shadow: none;
   /* Chalk bars: hatched, not solid white blocks. */
   --bar-fill: repeating-linear-gradient(
     180deg,
@@ -341,20 +360,197 @@ a {
   margin: 0;
 }
 
-/* The board */
-.whiteboard {
-  background: var(--board);
-  border: 12px solid var(--board-frame);
-  border-radius: var(--radius-m);
-  box-shadow:
-    inset 0 0 60px rgba(30, 40, 60, 0.07),
-    0 2px 10px rgba(0, 0, 0, 0.12);
-  padding: 16px 20px 20px;
+/* The home page: a bento of tiles. Areas stay the same in every theme. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    'hero hero rank rank'
+    'streak rewind rate rate'
+    'recent recent rate rate';
+  gap: 16px;
+  align-items: start;
 }
 
-.board-title {
-  font-size: 2.4rem;
+.tile {
+  min-width: 0;
+  padding: 18px 20px;
+  border: var(--tile-border);
+  border-radius: var(--tile-radius);
+  background: var(--tile-bg);
+  color: var(--tile-ink);
+  box-shadow: var(--tile-shadow);
+}
+
+.tile-title {
+  margin: 0 0 10px;
+  font: var(--title-weight, 700) 1.6rem/1.1 var(--title-font);
+}
+
+.tile-kicker {
+  margin: 0 0 6px;
+  font: 700 0.8rem/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.tile-note {
+  margin: 8px 0 0;
+  font-size: var(--fs-s);
+}
+
+.tile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tile-head .tile-title {
+  margin: 0;
+}
+
+.tile-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-top: 8px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--rewind-ink);
+  color: var(--rewind-bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The leader. */
+.tile-hero {
+  grid-area: hero;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  border: var(--hero-border);
+}
+
+.hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.hero-name {
+  font: 700 clamp(3rem, 8vw, 5.5rem) / 1 var(--display-font);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.hero-count {
+  margin: 0;
+  font-size: var(--fs-l);
+}
+
+.hero-count strong {
+  font: 700 2.6rem/1 var(--display-font);
+}
+
+.hero-tally .tally {
+  width: auto;
+  max-width: 100%;
+  height: 110px;
+}
+
+.hero-tally .tally-stroke {
+  stroke-width: 3.5;
+}
+
+.hero-pack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  font-size: var(--fs-s);
+  font-weight: 600;
+}
+
+.pack-dots,
+.streak-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pack-dots span,
+.streak-dots span {
+  width: 18px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  border: 2px solid currentColor;
+  opacity: 0.6;
+}
+
+.pack-dots .on,
+.streak-dots .on {
+  background: currentColor;
+  opacity: 1;
+}
+
+.hero-empty {
+  margin: auto 0;
+  font: 700 1.8rem/1.2 var(--display-font);
+}
+
+/* The full ranking. */
+.tile-ranking {
+  grid-area: rank;
+  align-self: stretch;
+  background: var(--rank-bg);
+  border: var(--rank-border);
+}
+
+.tile-streak {
+  grid-area: streak;
+  align-self: stretch;
+  background: var(--streak-bg);
+  color: var(--streak-ink);
+}
+
+.streak-value {
   margin: 0 0 8px;
+}
+
+.streak-value strong {
+  font: 700 3.2rem/1 var(--display-font);
+}
+
+.tile-rewind {
+  grid-area: rewind;
+  align-self: stretch;
+  background: var(--rewind-bg);
+  color: var(--rewind-ink);
+}
+
+.rewind-text {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--fs-l);
+}
+
+.tile-rate {
+  grid-area: rate;
+  align-self: stretch;
+}
+
+.tile-recent {
+  grid-area: recent;
 }
 
 .board {
@@ -401,7 +597,7 @@ a {
 }
 
 .board-name {
-  font-size: 1.8rem;
+  font: 700 1.8rem/1.1 var(--title-font);
   line-height: 1.1;
   overflow-wrap: anywhere;
   text-decoration: none;
@@ -459,7 +655,7 @@ a {
 }
 
 .board-count {
-  font-size: 1.6rem;
+  font: 700 1.6rem/1 var(--display-font);
   text-align: right;
   color: var(--ink-soft);
 }
@@ -755,6 +951,89 @@ label {
 
 .check input {
   width: auto;
+}
+
+/* « Paquet complet ! »: a short celebration, each theme dresses it. */
+.moment {
+  position: relative;
+  overflow: hidden;
+  width: min(440px, calc(100vw - 32px));
+  background: var(--moment-bg, var(--hero-bg));
+  color: var(--moment-ink, var(--hero-ink));
+  border: var(--hero-border);
+  text-align: center;
+}
+
+.moment-body {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 24px 24px;
+}
+
+.moment-kicker {
+  margin: 0;
+  font: 700 0.8rem/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.moment-title {
+  margin: 0;
+  font: 700 clamp(2.4rem, 9vw, 3.4rem) / 1 var(--display-font);
+}
+
+.moment-tally {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.moment-tally .tally {
+  width: auto;
+  height: 80px;
+}
+
+.moment-line {
+  margin: 0;
+  max-width: 30ch;
+}
+
+.moment-confetti span {
+  position: absolute;
+  top: -12px;
+  left: calc(var(--i) * 7.2%);
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--marker-red);
+  opacity: 0.85;
+  transform: rotate(calc(var(--i) * 37deg));
+}
+
+.moment-confetti span:nth-child(3n) {
+  background: var(--marker-blue);
+}
+
+.moment-confetti span:nth-child(3n + 1) {
+  background: var(--postit);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .moment-confetti span {
+    animation: confetti 1.6s ease-in calc(var(--i) * 0.08s) both;
+  }
+}
+
+@keyframes confetti {
+  from {
+    top: -12px;
+  }
+  to {
+    top: 105%;
+    transform: rotate(calc(var(--i) * 37deg + 540deg));
+  }
 }
 
 /* Toast */
@@ -1442,7 +1721,7 @@ label {
   gap: 12px;
 }
 
-.style-picker {
+.theme-picker {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1459,6 +1738,19 @@ label {
   background: var(--ink);
   color: var(--surface);
   border-color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'hero hero'
+      'rate rate'
+      'rank rank'
+      'streak rewind'
+      'recent recent';
+    gap: 12px;
+  }
 }
 
 @media (max-width: 560px) {

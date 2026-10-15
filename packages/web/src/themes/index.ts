@@ -1,0 +1,86 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { syncThemeColor } from '../colorMode';
+import { TABLEAU_WORDS, type Words } from './words';
+
+// Themes anyone can pick for themselves, each in light and dark. A theme is a skin over the same
+// screens: a CSS file in this folder whose rules apply under html[data-style='<id>'] (and
+// [data-theme='dark']), its words, and its assets under public/themes/<id>/ when it has some.
+// To add one: the CSS file imported in main.tsx, an entry below.
+export interface ThemeDef {
+  id: string;
+  label: string;
+  /** Logo shown in the top bar: a white logo on the theme's own badge colour. */
+  logo?: { src: string; alt: string };
+  /** Only what differs from the default words. */
+  words?: Partial<Words>;
+}
+
+export const THEMES: readonly ThemeDef[] = [
+  { id: 'tableau', label: 'Tableau' },
+  {
+    id: 'shortways',
+    label: 'Shortways',
+    logo: { src: '/brands/shortways/logo-blanc.png', alt: 'Shortways' },
+  },
+];
+
+const DEFAULT = THEMES[0]!;
+// index.html applies the stored theme before the first paint, with the same key.
+const KEY = 'batonator.style';
+
+function stored(): ThemeDef {
+  try {
+    const id = localStorage.getItem(KEY);
+    return THEMES.find((t) => t.id === id) ?? DEFAULT;
+  } catch {
+    return DEFAULT;
+  }
+}
+
+// One shared value: the picker (footer), the logo (top bar) and the words must change together.
+let current: ThemeDef | null = null;
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function snapshot(): ThemeDef {
+  current ??= stored();
+  return current;
+}
+
+export function chooseTheme(id: string) {
+  const next = THEMES.find((t) => t.id === id) ?? DEFAULT;
+  try {
+    localStorage.setItem(KEY, next.id);
+  } catch {
+    // Storage blocked: the choice lasts until the page reloads.
+  }
+  current = next;
+  listeners.forEach((listener) => listener());
+}
+
+export function useTheme(): ThemeDef {
+  const theme = useSyncExternalStore(subscribe, snapshot);
+  useEffect(() => {
+    document.documentElement.dataset.style = theme.id;
+    syncThemeColor();
+  }, [theme]);
+  return theme;
+}
+
+export function wordsOf(theme: ThemeDef): Words {
+  return { ...TABLEAU_WORDS, ...theme.words };
+}
+
+/** The current theme's words, falling back on the default ones. */
+export function useWords(): Words {
+  return wordsOf(useSyncExternalStore(subscribe, snapshot));
+}
+
+/** Tests only: forget the value read from storage. */
+export function resetTheme(): void {
+  current = null;
+}

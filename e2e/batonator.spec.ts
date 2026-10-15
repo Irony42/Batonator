@@ -266,7 +266,7 @@ test('keeps the header short and the main action at hand on a phone', async ({
   const header = await page.locator('header.topbar').boundingBox();
   expect(header!.height).toBeLessThan(140);
 
-  await page.mouse.wheel(0, 3000);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const give = page.getByRole('button', { name: '+ Mettre un bâton' });
   await expect(give).toBeInViewport();
 });

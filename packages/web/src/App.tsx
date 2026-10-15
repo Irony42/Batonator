@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import type { JokeView } from '@batonator/domain';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { JokeView, MemberView } from '@batonator/domain';
 import { api } from './api';
-import { useBrandStyle } from './brands';
+import { packProgress } from './bento';
+import { useTheme } from './themes';
 import { useIdentity } from './identity';
 import { href, useRoute } from './router';
 import { Avatar } from './components/Avatar';
@@ -11,11 +12,12 @@ import { GiveBaton } from './components/GiveBaton';
 import { IdentityPicker } from './components/IdentityPicker';
 import { JokeDetail } from './components/JokeDetail';
 import { MemberPage } from './components/MemberPage';
+import { PackComplete } from './components/PackComplete';
 import { RewindList } from './components/RewindList';
 import { RewindPlayer } from './components/RewindPlayer';
 import { StatsPage } from './components/StatsPage';
-import { StylePicker } from './components/StylePicker';
-import { ThemeToggle } from './components/ThemeToggle';
+import { ModeToggle } from './components/ModeToggle';
+import { ThemePicker } from './components/ThemePicker';
 import { Top10 } from './components/Top10';
 import { UndoToast } from './components/UndoToast';
 import { WelcomeScreen } from './components/WelcomeScreen';
@@ -23,13 +25,15 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 export function App() {
   const { memberId: pickedId, choose } = useIdentity();
   const route = useRoute();
-  const brand = useBrandStyle();
+  const brand = useTheme();
   // Who am I: the member picked in local mode, or the signed-in account (Cloudflare Access).
   const session = useQuery({ queryKey: ['me', pickedId], queryFn: () => api.me(pickedId) });
   // The give form, open with an author already chosen when it starts from a teammate.
   const [giving, setGiving] = useState<{ targetId?: string } | null>(null);
   const [litRow, setLitRow] = useState<string | null>(null);
   const [planted, setPlanted] = useState<JokeView | null>(null);
+  const [moment, setMoment] = useState<{ member: MemberView; count: number } | null>(null);
+  const queryClient = useQueryClient();
   const clearPlanted = useCallback(() => setPlanted(null), []);
   useEffect(() => {
     if (!litRow) return;
@@ -105,7 +109,7 @@ export function App() {
               )}
             </>
           )}
-          <ThemeToggle />
+          <ModeToggle />
         </div>
       </header>
 
@@ -158,8 +162,20 @@ export function App() {
             // Back to the board, where the new bâton shows, its row lit up for a moment.
             setLitRow(baton.target.id);
             window.location.hash = href.board;
+            // A fifth bâton (tenth…) completes a pack: celebrate it.
+            void queryClient
+              .fetchQuery({ queryKey: ['board'], queryFn: api.board })
+              .then((rows) => {
+                const row = rows.find((r) => r.member.id === baton.target.id);
+                if (row && packProgress(row.received).complete) {
+                  setMoment({ member: row.member, count: row.received });
+                }
+              });
           }}
         />
+      )}
+      {moment && (
+        <PackComplete member={moment.member} count={moment.count} onClose={() => setMoment(null)} />
       )}
       {planted && memberId && (
         <UndoToast memberId={memberId} baton={planted} onDone={clearPlanted} />
@@ -172,7 +188,7 @@ export function App() {
             ? 'Version locale · aucune donnée ne quitte cette machine'
             : 'Accès réservé à l’équipe'}
         </span>
-        <StylePicker />
+        <ThemePicker />
       </footer>
     </div>
   );

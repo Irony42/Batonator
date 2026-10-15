@@ -32,7 +32,7 @@ export function syncThemeColor(): void {
   if (document.readyState !== 'complete') window.addEventListener('load', apply, { once: true });
 }
 
-export function useTheme() {
+export function useColorMode() {
   const [choice, setChoice] = useState<Theme | null>(stored);
   const [systemTheme, setSystemTheme] = useState<Theme>(system);
 

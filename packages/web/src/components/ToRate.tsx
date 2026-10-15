@@ -3,12 +3,14 @@ import { RATING_LABELS, type Rating } from '@batonator/domain';
 import { api } from '../api';
 import { plural, timeAgo } from '../format';
 import { href } from '../router';
+import { useWords } from '../themes';
 import { Avatar } from './Avatar';
 
 const VALUES: Rating[] = [1, 2, 3, 4, 5];
 
 /** « À noter »: the newest jokes waiting for my vote, rated in one tap from the board. */
 export function ToRate({ memberId }: { memberId: string }) {
+  const words = useWords();
   const queryClient = useQueryClient();
   const jokes = useQuery({
     queryKey: ['to-rate', memberId],
@@ -20,16 +22,20 @@ export function ToRate({ memberId }: { memberId: string }) {
     onSuccess: () => void queryClient.invalidateQueries(),
   });
 
-  if (!jokes.data?.length) return null;
   return (
-    <section className="panel to-rate" aria-labelledby="to-rate-title">
-      <h2 id="to-rate-title">À noter</h2>
-      <p className="muted small">
-        Les dernières blagues qui attendent ton vote, de 1 ({RATING_LABELS[1]}) à 5 (
-        {RATING_LABELS[5]}). La moyenne s’affiche après.
-      </p>
+    <section className="tile tile-rate to-rate" aria-labelledby="to-rate-title">
+      <h2 id="to-rate-title" className="tile-title">
+        {words.toRateTitle}
+      </h2>
+      {jokes.data?.length === 0 && <p className="muted">{words.toRateEmpty}</p>}
+      {!!jokes.data?.length && (
+        <p className="muted small">
+          Les dernières blagues qui attendent ton vote, de 1 ({RATING_LABELS[1]}) à 5 (
+          {RATING_LABELS[5]}). La moyenne s’affiche après.
+        </p>
+      )}
       <ul className="to-rate-list">
-        {jokes.data.map((joke) => (
+        {jokes.data?.map((joke) => (
           <li key={joke.id} className="to-rate-item">
             <Avatar member={joke.target} />
             <div className="to-rate-body">

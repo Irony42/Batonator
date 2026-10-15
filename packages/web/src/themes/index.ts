@@ -1,0 +1,150 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { syncThemeColor } from '../colorMode';
+import { TABLEAU_WORDS, type Words } from './words';
+
+// Themes anyone can pick for themselves, each in light and dark. A theme is a skin over the same
+// screens: a CSS file in this folder whose rules apply under html[data-style='<id>'] (and
+// [data-theme='dark']), its words, and its assets under public/themes/<id>/ when it has some.
+// To add one: the CSS file imported in main.tsx, an entry below.
+export interface ThemeDef {
+  id: string;
+  label: string;
+  /** Logo shown in the top bar: a white logo on the theme's own badge colour. */
+  logo?: { src: string; alt: string };
+  /** Only what differs from the default words. */
+  words?: Partial<Words>;
+}
+
+export const THEMES: readonly ThemeDef[] = [
+  { id: 'tableau', label: 'Tableau' },
+  {
+    id: 'shortways',
+    label: 'Shortways',
+    logo: { src: '/brands/shortways/logo-blanc.png', alt: 'Shortways' },
+  },
+  {
+    id: 'arcade',
+    label: 'Arcade néon',
+    words: {
+      heroKicker: 'HIGH SCORE',
+      packProgress: (inPack, nextPack) =>
+        `${inPack}/5 · encore ${5 - inPack} pour le ${nextPack}e paquet`,
+      heroEmpty: 'Insérez une pièce : personne n’a encore de bâton.',
+      rankingTitle: 'Tableau des scores',
+      streakTitle: 'Combo',
+      streakUnit: (days) => (days > 1 ? 'jours de suite' : 'jour'),
+      streakRecord: (days) => `Meilleur combo : ${days} ${days > 1 ? 'jours' : 'jour'}`,
+      rewindTitle: 'Replay',
+      rewindReady: (period) => `Le replay de ${period} est prêt`,
+      rewindIdle: 'Tes mois de blagues pourries, en replay.',
+      rewindCta: 'Play',
+      toRateTitle: 'Insert vote',
+      toRateEmpty: 'Aucun vote en attente : tu es à jour, joueur.',
+      recentTitle: 'Derniers coups',
+      giveKicker: 'Choisis ton joueur',
+      packCompleteTitle: 'STAGE CLEAR',
+      packCompleteLine: (name, count) => `${name} boucle un paquet : ${count} bâtons au compteur.`,
+      packCompleteClose: 'Continuer',
+    },
+  },
+  {
+    id: 'brutal',
+    label: 'Néo-brutal',
+    words: {
+      heroKicker: 'LE ROI DE LA BLAGUE POURRIE',
+      rankingTitle: 'LE CLASSEMENT',
+      streakTitle: 'SÉRIE EN COURS',
+      rewindTitle: 'REWIND',
+      rewindCta: 'DÉCOUVRIR',
+      toRateTitle: 'À NOTER',
+      recentTitle: 'DERNIERS BÂTONS',
+      giveKicker: 'BALANCE TON POTE',
+      packCompleteTitle: 'PAQUET COMPLET !',
+      packCompleteLine: (name, count) => `${name} passe à ${count} bâtons. On barre, on tamponne.`,
+      packCompleteClose: 'OK, BIEN NOTÉ',
+    },
+  },
+  {
+    id: 'stickers',
+    label: 'Album de stickers',
+    words: {
+      heroKicker: 'La vedette de l’album',
+      heroEmpty: 'Album vide : aucun bâton collé. Ça ne va pas durer.',
+      rankingTitle: 'L’album de l’équipe',
+      streakUnit: (days) => (days > 1 ? 'jours' : 'jour'),
+      streakRecord: (days) => `Record de l’album : ${days} ${days > 1 ? 'jours' : 'jour'}`,
+      rewindTitle: 'Souvenirs',
+      rewindReady: (period) => `Ton album de ${period} est prêt`,
+      rewindIdle: 'Tes plus beaux souvenirs pourris, collés en diapos.',
+      rewindCta: 'Feuilleter',
+      toRateEmpty: 'Rien à noter : l’album est à jour.',
+      recentTitle: 'Derniers collés',
+      giveKicker: 'Colle un bâton',
+      packCompleteTitle: 'Paquet complet !',
+      packCompleteLine: (name, count) =>
+        `${name} vient de coller son ${count}e bâton. Validé par le comité.`,
+      packCompleteClose: 'Coller dans l’album',
+    },
+  },
+];
+
+const DEFAULT = THEMES[0]!;
+// index.html applies the stored theme before the first paint, with the same key.
+const KEY = 'batonator.style';
+
+function stored(): ThemeDef {
+  try {
+    const id = localStorage.getItem(KEY);
+    return THEMES.find((t) => t.id === id) ?? DEFAULT;
+  } catch {
+    return DEFAULT;
+  }
+}
+
+// One shared value: the picker (footer), the logo (top bar) and the words must change together.
+let current: ThemeDef | null = null;
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function snapshot(): ThemeDef {
+  current ??= stored();
+  return current;
+}
+
+export function chooseTheme(id: string) {
+  const next = THEMES.find((t) => t.id === id) ?? DEFAULT;
+  try {
+    localStorage.setItem(KEY, next.id);
+  } catch {
+    // Storage blocked: the choice lasts until the page reloads.
+  }
+  current = next;
+  listeners.forEach((listener) => listener());
+}
+
+export function useTheme(): ThemeDef {
+  const theme = useSyncExternalStore(subscribe, snapshot);
+  useEffect(() => {
+    document.documentElement.dataset.style = theme.id;
+    syncThemeColor();
+  }, [theme]);
+  return theme;
+}
+
+export function wordsOf(theme: ThemeDef): Words {
+  return { ...TABLEAU_WORDS, ...theme.words };
+}
+
+/** The current theme's words, falling back on the default ones. */
+export function useWords(): Words {
+  return wordsOf(useSyncExternalStore(subscribe, snapshot));
+}
+
+/** Tests only: forget the value read from storage. */
+export function resetTheme(): void {
+  current = null;
+}

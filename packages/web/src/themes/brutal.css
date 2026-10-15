@@ -1,0 +1,1234 @@
+/* Néo-brutal style: off-white page, 3px black borders, hard offset shadows without blur, flat
+   clashing colours, slightly tilted labels, buttons that sink when pressed. Dark: black page,
+   white borders and white shadows. Archivo Black has a single weight: faux bold is switched off.
+   Blue carries white text, every other flat colour carries black text. */
+:root[data-style='brutal'] {
+  --bd: #000000;
+  --blue: #2d5bff;
+  --pink: #ff5caa;
+  --lemon: #ffe14d;
+  --mint: #36f1b5;
+  --orange: #ff7a1a;
+  --board: #fffdf5;
+  --board-frame: #000000;
+  --bg: #fffdf5;
+  --surface: #ffffff;
+  --ink: #000000;
+  --ink-soft: #3a3a3a;
+  --line: #000000;
+  --marker-blue: #2d5bff;
+  --marker-red: #ff5caa;
+  --on-red: #000000;
+  /* Pink text on white is 2.6:1: errors use a dark raspberry. */
+  --error: #b3003f;
+  --postit: #ffe14d;
+  --postit-ink: #000000;
+  --podium-2: #36f1b5;
+  --podium-3: #ff7a1a;
+  --focus: #000000;
+  --hand: 'Archivo Black', 'DM Sans', system-ui, sans-serif;
+  --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --title-font: var(--hand);
+  --display-font: var(--hand);
+  --title-weight: 400;
+  --radius-s: 8px;
+  --radius-m: 10px;
+  --radius-l: 12px;
+  --radius-pill: 10px;
+  --shadow-s: 4px 4px 0 var(--bd);
+  --shadow-m: 6px 6px 0 var(--bd);
+  --tile-border: 3px solid var(--bd);
+  --tile-radius: 12px;
+  --tile-shadow: 6px 6px 0 var(--bd);
+  --hero-bg: #ffe14d;
+  --hero-ink: #000000;
+  --hero-border: 3px solid var(--bd);
+  --rank-bg: #ffffff;
+  --rank-border: 3px solid var(--bd);
+  --streak-bg: #ff7a1a;
+  --streak-ink: #000000;
+  --rewind-bg: #2d5bff;
+  --rewind-ink: #ffffff;
+  --moment-bg: #ffe14d;
+  --moment-ink: #000000;
+  --bar-fill: #2d5bff;
+  --burst: polygon(
+    50% 0%,
+    58.7% 12%,
+    71.7% 5%,
+    74.3% 19.5%,
+    89.1% 18.8%,
+    85.1% 33.1%,
+    98.7% 38.9%,
+    89% 50%,
+    98.7% 61.1%,
+    85.1% 66.9%,
+    89.1% 81.2%,
+    74.3% 80.5%,
+    71.7% 95%,
+    58.7% 88%,
+    50% 100%,
+    41.3% 88%,
+    28.3% 95%,
+    25.7% 80.5%,
+    10.9% 81.2%,
+    14.9% 66.9%,
+    1.3% 61.1%,
+    11% 50%,
+    1.3% 38.9%,
+    14.9% 33.1%,
+    10.9% 18.8%,
+    25.7% 19.5%,
+    28.3% 5%,
+    41.3% 12%
+  );
+  font-synthesis: none;
+}
+
+:root[data-style='brutal'][data-theme='dark'] {
+  --bd: #ffffff;
+  --board: #0a0a0a;
+  --board-frame: #ffffff;
+  --bg: #0a0a0a;
+  --surface: #1b1b1b;
+  --ink: #ffffff;
+  --ink-soft: #d0d0d0;
+  --line: #ffffff;
+  /* Blue is a text colour here (tally, slide numbers): the light tint reads on black. */
+  --marker-blue: #8aa2ff;
+  --marker-red: #ff5caa;
+  --error: #ff8fb8;
+  --focus: #ffffff;
+  --rank-bg: #1b1b1b;
+  --bar-fill: #2d5bff;
+}
+
+/* Page: a hazard strip on top, a heavy base type. */
+:root[data-style='brutal'] body {
+  font-weight: 500;
+}
+
+:root[data-style='brutal'] body::before {
+  content: '';
+  display: block;
+  height: 14px;
+  border-bottom: 3px solid var(--bd);
+  background: repeating-linear-gradient(-45deg, #000000 0 10px, #ffe14d 10px 20px);
+  background-size: 28.28px 28.28px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='brutal'] body::before {
+    animation: brutal-strip 1.2s linear infinite;
+  }
+
+  @keyframes brutal-strip {
+    to {
+      background-position: 28.28px 0;
+    }
+  }
+}
+
+:root[data-style='brutal'] :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* White ring on black, but black ring on the flat warm colours (white would vanish). */
+:root[data-style='brutal'][data-theme='dark']
+  :is(
+    .tile-hero,
+    .tile-streak,
+    .moment,
+    .deck,
+    .podium-note,
+    .postit,
+    .to-rate-value,
+    .rating-option,
+    .who-option:has(input:checked)
+  )
+  :focus-visible,
+:root[data-style='brutal'][data-theme='dark']
+  :is(.to-rate-value, .rating-option, .podium-note):focus-visible,
+:root[data-style='brutal'][data-theme='dark'] .who-option:has(input:focus-visible) {
+  outline-color: #000000;
+}
+
+:root[data-style='brutal'] .hand {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* Jokes are read, not shouted: DM Sans, bold, normal case. */
+:root[data-style='brutal'] :is(.postit, .podium-quote, .slide-quote blockquote).hand {
+  font-family: var(--sans);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+:root[data-style='brutal'] .muted {
+  color: var(--ink-soft);
+}
+
+/* On the flat colours, the muted grey would drop under contrast: inherit the surface's ink. */
+:root[data-style='brutal']
+  :is(.tile-hero, .tile-streak, .tile-rewind, .podium-note, .postit, .deck)
+  .muted {
+  color: inherit;
+}
+
+/* Top bar */
+:root[data-style='brutal'] .topbar {
+  padding: 18px 0;
+  gap: 12px 14px;
+}
+
+:root[data-style='brutal'] .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+}
+
+/* The logo mark: a tilted lemon sticker with tally bars and a pink slash, drawn in CSS. */
+:root[data-style='brutal'] .logo::before {
+  content: '';
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--bd);
+  border-radius: 9px;
+  box-shadow: 3px 3px 0 var(--bd);
+  transform: rotate(-5deg);
+  background:
+    linear-gradient(112deg, transparent 40%, #ff5caa 40% 58%, transparent 58%) center / 100% 100%
+      no-repeat,
+    repeating-linear-gradient(90deg, #000000 0 4px, transparent 4px 8px) center / 24px 22px
+      no-repeat,
+    #ffe14d;
+}
+
+:root[data-style='brutal'] .nav {
+  gap: 8px;
+}
+
+:root[data-style='brutal'] .nav a {
+  padding: 0 11px;
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--bd);
+  font: 400 0.75rem/1 var(--hand);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .nav a:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--bd);
+}
+
+:root[data-style='brutal'] .nav a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--bd);
+}
+
+:root[data-style='brutal'] .theme-toggle {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .theme-toggle:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--bd);
+}
+
+:root[data-style='brutal'] .avatar {
+  border: 2px solid var(--bd);
+  border-radius: 8px;
+  font-family: var(--hand);
+  font-weight: 400;
+}
+
+/* Buttons: flat colour, hard shadow, they sink when pressed. */
+:root[data-style='brutal'] .btn {
+  gap: 8px;
+  padding: 10px 14px;
+  border: 3px solid var(--bd);
+  border-radius: 12px;
+  background: var(--marker-blue);
+  color: #ffffff;
+  box-shadow: 5px 5px 0 var(--bd);
+  font: 400 0.85rem/1 var(--hand);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .btn-red {
+  background: var(--pink);
+  color: #000000;
+}
+
+:root[data-style='brutal'] .btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .btn-small {
+  padding: 6px 12px;
+  font-size: 0.75rem;
+}
+
+/* The main action: black with a pink shadow (lemon in the dark). */
+:root[data-style='brutal'] .give-fab {
+  background: #000000;
+  color: #ffffff;
+  border-color: #000000;
+  box-shadow: 5px 5px 0 var(--pink);
+}
+
+:root[data-style='brutal'] .give-fab:hover:not(:disabled) {
+  box-shadow: 6px 6px 0 var(--pink);
+}
+
+:root[data-style='brutal'] .give-fab:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--pink);
+}
+
+:root[data-style='brutal'][data-theme='dark'] .give-fab {
+  background: #ffe14d;
+  color: #000000;
+  border-color: #ffffff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='brutal']
+    :is(.btn, .nav a, .theme-toggle, .chip, .tab, .to-rate-value, .rating-option, .board-give) {
+    transition:
+      transform 0.08s,
+      box-shadow 0.08s;
+  }
+}
+
+@media (max-width: 560px) {
+  :root[data-style='brutal'] .give-fab {
+    min-height: 56px;
+    background: var(--pink);
+    color: #000000;
+    border-color: var(--bd);
+    box-shadow: 5px 5px 0 var(--bd);
+    transform: rotate(-3deg);
+  }
+
+  :root[data-style='brutal'] .give-fab:active:not(:disabled),
+  :root[data-style='brutal'] .give-fab:hover:not(:disabled) {
+    transform: rotate(-3deg) translate(3px, 3px);
+    box-shadow: 1px 1px 0 var(--bd);
+  }
+
+  :root[data-style='brutal'] .nav {
+    padding: 2px 6px 6px 2px;
+  }
+
+  :root[data-style='brutal'] .logo {
+    font-size: 1.15rem;
+  }
+
+  :root[data-style='brutal'] .logo::before {
+    width: 32px;
+    height: 32px;
+  }
+
+  :root[data-style='brutal'] .dialog {
+    border-radius: 12px 12px 0 0;
+    border-bottom-width: 0;
+    box-shadow: none;
+  }
+}
+
+:root[data-style='brutal'] .chip {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--bd);
+  font-weight: 800;
+}
+
+:root[data-style='brutal'] .chip:is(a, button):active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--bd);
+}
+
+:root[data-style='brutal'] .chip-me {
+  box-shadow: none;
+}
+
+:root[data-style='brutal'] .chip[aria-pressed='true'] {
+  background: var(--lemon);
+  color: #000000;
+  border-color: var(--bd);
+}
+
+:root[data-style='brutal'] .tab {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--bd);
+  font: 400 0.8rem/1 var(--hand);
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .tab:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--bd);
+}
+
+:root[data-style='brutal'] .back {
+  font: 400 0.85rem/1 var(--hand);
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-color: var(--pink);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* Panels and headings */
+:root[data-style='brutal'] .panel {
+  border: 3px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .panel h1 {
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+:root[data-style='brutal'] .panel h2 {
+  font: 400 1.05rem/1.1 var(--hand);
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .chart-title {
+  font: 400 0.9rem/1.2 var(--hand);
+  text-transform: uppercase;
+}
+
+/* Home tiles */
+:root[data-style='brutal'] .bento {
+  margin-top: 22px;
+  /* Room for the hard shadows on the right and at the bottom. */
+  padding: 0 8px 8px 0;
+  gap: 20px;
+}
+
+:root[data-style='brutal'] .tile-title {
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+:root[data-style='brutal'] .tile-kicker {
+  opacity: 1;
+  font: 400 0.85rem/1.2 var(--hand);
+  letter-spacing: 0.01em;
+}
+
+/* Tilted sticker labels. */
+:root[data-style='brutal'] .tile-hero .tile-kicker {
+  align-self: flex-start;
+  margin: -34px 0 4px 6px;
+  padding: 6px 12px;
+  border: 3px solid #000000;
+  background: #000000;
+  color: #ffe14d;
+  box-shadow: 3px 3px 0 var(--pink);
+  transform: rotate(-3deg);
+}
+
+:root[data-style='brutal'][data-theme='dark'] .tile-hero .tile-kicker {
+  border-color: #ffffff;
+}
+
+:root[data-style='brutal'] .tile-hero {
+  container-type: inline-size;
+}
+
+:root[data-style='brutal'] .hero-head {
+  margin-top: auto;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+:root[data-style='brutal'] .hero-name {
+  font-size: clamp(3rem, 19cqi, 8rem);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .hero-name:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 6px;
+  text-decoration-color: var(--pink);
+}
+
+/* « N bâtons »: a tilted white sticker. */
+:root[data-style='brutal'] .hero-count {
+  margin-left: auto;
+  padding: 4px 14px 8px;
+  border: 3px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 5px 5px 0 #000000;
+  font: 400 0.85rem/1 var(--hand);
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(5deg);
+}
+
+:root[data-style='brutal'][data-theme='dark'] .hero-count {
+  box-shadow: 5px 5px 0 var(--pink);
+}
+
+:root[data-style='brutal'] .hero-count strong {
+  display: block;
+  font: 400 3.2rem/1 var(--hand);
+  letter-spacing: -0.05em;
+}
+
+:root[data-style='brutal'] .hero-empty {
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+/* Tally: thick bars, the fifth is a pink slash. */
+:root[data-style='brutal'] .tally-stroke {
+  stroke: var(--ink);
+  stroke-width: 4.5;
+  stroke-linecap: butt;
+}
+
+:root[data-style='brutal'] .tally-cross {
+  stroke: var(--pink);
+  stroke-width: 4;
+}
+
+:root[data-style='brutal'] .tile-hero .tally-stroke,
+:root[data-style='brutal'] .moment .tally-stroke {
+  stroke: #000000;
+}
+
+:root[data-style='brutal'] .hero-tally {
+  margin-bottom: auto;
+}
+
+:root[data-style='brutal'] .hero-tally .tally {
+  height: 130px;
+}
+
+:root[data-style='brutal'] .hero-tally .tally-stroke {
+  stroke-width: 4.5;
+}
+
+:root[data-style='brutal'] .tile-hero .tally-cross,
+:root[data-style='brutal'] .moment .tally-cross {
+  stroke: var(--pink);
+}
+
+:root[data-style='brutal'] .hero-tally .tally-cross {
+  stroke-width: 5.5;
+  filter: drop-shadow(2px 2px 0 #000000);
+}
+
+:root[data-style='brutal'] .moment .tally-cross {
+  stroke-width: 6;
+  filter: drop-shadow(2px 2px 0 #000000);
+}
+
+/* Progress: chunky squares, filled or empty. */
+:root[data-style='brutal'] .pack-dots,
+:root[data-style='brutal'] .streak-dots {
+  gap: 6px;
+}
+
+:root[data-style='brutal'] .pack-dots span,
+:root[data-style='brutal'] .streak-dots span {
+  width: 26px;
+  height: 16px;
+  border: 3px solid #000000;
+  border-radius: 5px;
+  opacity: 1;
+}
+
+:root[data-style='brutal'] .streak-dots span {
+  width: 20px;
+  height: 20px;
+}
+
+:root[data-style='brutal'] :is(.pack-dots, .streak-dots) span:not(.on) {
+  border-style: dashed;
+}
+
+:root[data-style='brutal'] .pack-dots .on,
+:root[data-style='brutal'] .streak-dots .on {
+  background: #000000;
+}
+
+:root[data-style='brutal'] .hero-pack {
+  font-weight: 800;
+}
+
+/* Streak */
+:root[data-style='brutal'] .streak-value {
+  font: 400 1rem/1 var(--hand);
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .streak-value strong {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 4.6rem;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+}
+
+:root[data-style='brutal'] .tile-note {
+  font-weight: 800;
+}
+
+/* Rewind: blue tile, a mint burst in the corner. */
+:root[data-style='brutal'] .tile-rewind {
+  position: relative;
+  overflow: hidden;
+}
+
+:root[data-style='brutal'] .tile-rewind > * {
+  position: relative;
+  z-index: 2;
+}
+
+:root[data-style='brutal'] .tile-rewind::before,
+:root[data-style='brutal'] .tile-rewind::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  clip-path: var(--burst);
+}
+
+:root[data-style='brutal'] .tile-rewind::before {
+  right: -38px;
+  bottom: -42px;
+  width: 104px;
+  height: 104px;
+  background: #000000;
+}
+
+:root[data-style='brutal'] .tile-rewind::after {
+  right: -33px;
+  bottom: -37px;
+  width: 94px;
+  height: 94px;
+  background: var(--mint);
+}
+
+:root[data-style='brutal'] .rewind-text {
+  font: 400 1rem/1.2 var(--hand);
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .tile-cta {
+  padding: 0 16px;
+  border: 3px solid #000000;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 3px 3px 0 #000000;
+  font: 400 0.8rem/1 var(--hand);
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .tile-cta:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #000000;
+}
+
+/* Ranking */
+:root[data-style='brutal'] .board-row {
+  border-top: 2px dashed var(--bd);
+}
+
+:root[data-style='brutal'] .board-row:first-child {
+  border-top: 0;
+}
+
+:root[data-style='brutal'] .board-row.is-me {
+  border: 3px solid var(--bd);
+  border-radius: 8px;
+  background: var(--lemon);
+  color: #000000;
+  box-shadow: 3px 3px 0 var(--bd);
+}
+
+:root[data-style='brutal'][data-theme='dark'] .board-row.is-me {
+  background: color-mix(in srgb, var(--pink) 30%, #1b1b1b);
+  color: var(--ink);
+}
+
+:root[data-style='brutal'] .board-row.is-me .board-name,
+:root[data-style='brutal'] .board-row.is-me .board-count {
+  color: inherit;
+}
+
+:root[data-style='brutal'] .board-row.is-new {
+  box-shadow: 4px 4px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .board-name {
+  font: 800 1.1rem/1.1 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+:root[data-style='brutal'] .board-count {
+  font: 400 1.5rem/1 var(--hand);
+  color: var(--ink);
+}
+
+:root[data-style='brutal'] .me-tag {
+  padding: 3px 7px;
+  border: 2px solid var(--bd);
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 400 0.7rem/1 var(--hand);
+  letter-spacing: 0.04em;
+  transform: rotate(-4deg);
+}
+
+:root[data-style='brutal'] .board-give {
+  border: 3px solid var(--bd);
+  border-radius: 8px;
+  background: var(--pink);
+  color: #000000;
+  box-shadow: 3px 3px 0 var(--bd);
+  font: 400 1.3rem/1 var(--hand);
+}
+
+:root[data-style='brutal'] .board-give:hover {
+  border-style: solid;
+  background: var(--lemon);
+}
+
+:root[data-style='brutal'] .board-give:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--bd);
+}
+
+:root[data-style='brutal'] .feed-item:hover {
+  background: var(--lemon);
+  color: #000000;
+}
+
+:root[data-style='brutal'] .feed-item:hover .muted {
+  color: inherit;
+}
+
+/* « À noter » and the joke page rating: 1 to 5 in flat colours, from mint to blue. */
+:root[data-style='brutal'] .to-rate-value {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--bd);
+  color: #000000;
+  font: 400 1.3rem/1 var(--hand);
+}
+
+:root[data-style='brutal'] .to-rate-value:hover:not(:disabled) {
+  border-color: var(--bd);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .to-rate-value:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--bd);
+}
+
+:root[data-style='brutal'] :is(.to-rate-value, .rating-option):nth-child(1) {
+  background: var(--mint);
+}
+
+:root[data-style='brutal'] :is(.to-rate-value, .rating-option):nth-child(2) {
+  background: var(--lemon);
+}
+
+:root[data-style='brutal'] :is(.to-rate-value, .rating-option):nth-child(3) {
+  background: var(--orange);
+}
+
+:root[data-style='brutal'] :is(.to-rate-value, .rating-option):nth-child(4) {
+  background: var(--pink);
+}
+
+:root[data-style='brutal'] :is(.to-rate-value, .rating-option):nth-child(5) {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+:root[data-style='brutal'] .rating-option {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--bd);
+  color: #000000;
+  font-weight: 800;
+}
+
+:root[data-style='brutal'] .rating-option:nth-child(5) {
+  color: #ffffff;
+}
+
+:root[data-style='brutal'] .rating-option:hover:not(:disabled) {
+  border-color: var(--bd);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .rating-option:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--bd);
+}
+
+:root[data-style='brutal'] .rating-option.is-chosen {
+  border-color: var(--bd);
+  transform: translate(-2px, -2px) rotate(-1.5deg);
+  box-shadow: 7px 7px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .rating-num {
+  font-weight: 400;
+}
+
+:root[data-style='brutal'] .rating-gauge span {
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+
+:root[data-style='brutal'] .rating-gauge span.on {
+  background: currentColor;
+}
+
+:root[data-style='brutal'] .rating-arrow {
+  height: 10px;
+  border: 3px solid var(--bd);
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--mint), var(--lemon), var(--orange), var(--pink));
+}
+
+:root[data-style='brutal'] .histogram-bar {
+  height: 14px;
+  border: 2px solid var(--bd);
+  border-radius: 4px;
+}
+
+/* Joke page */
+:root[data-style='brutal'] .postit {
+  border: 3px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 var(--bd);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  transform: rotate(-1deg);
+}
+
+/* Top 10 */
+:root[data-style='brutal'] .top-entry {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .top-rank {
+  font-weight: 400;
+}
+
+:root[data-style='brutal'] .podium-note {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .podium-note .top-score {
+  color: #000000;
+}
+
+:root[data-style='brutal'] .podium-plinth {
+  border: 3px solid var(--bd);
+  border-bottom-width: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+/* Stats */
+:root[data-style='brutal'] .bar-track {
+  border: 2px solid var(--bd);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+:root[data-style='brutal'] .bar-fill {
+  border-radius: 0;
+  border-top: 3px solid var(--bd);
+}
+
+:root[data-style='brutal'] .bar.is-max .bar-fill {
+  background: var(--pink);
+}
+
+:root[data-style='brutal'] .bar-peak {
+  font-family: var(--hand);
+  font-weight: 400;
+  inset: 6px 0 auto;
+}
+
+:root[data-style='brutal'] .cal-cell,
+:root[data-style='brutal'] .cal-empty {
+  border-radius: 3px;
+}
+
+:root[data-style='brutal'] .cal-cell {
+  border: 1.5px solid var(--bd);
+}
+
+:root[data-style='brutal'] .cal-cell.level-0 {
+  border-color: color-mix(in srgb, var(--bd) 30%, transparent);
+  background: transparent;
+}
+
+:root[data-style='brutal'] .cal-cell.level-1 {
+  background: var(--mint);
+}
+
+:root[data-style='brutal'] .cal-cell.level-2 {
+  background: var(--lemon);
+}
+
+:root[data-style='brutal'] .cal-cell.level-3 {
+  background: var(--orange);
+}
+
+:root[data-style='brutal'] .cal-cell.level-4 {
+  background: var(--pink);
+}
+
+/* Member page */
+:root[data-style='brutal'] .member-joke {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .member-joke:hover {
+  border-color: var(--bd);
+  background: var(--lemon);
+  color: #000000;
+}
+
+:root[data-style='brutal'] .member-joke:hover .muted {
+  color: inherit;
+}
+
+:root[data-style='brutal'] .badge {
+  border: 2px solid #000000;
+  border-radius: 6px;
+  background: var(--lemon);
+  color: #000000;
+  font-weight: 800;
+}
+
+/* Rewind */
+:root[data-style='brutal'] .rewind-banner {
+  border: 3px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--bd);
+  font-family: var(--hand);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* Slides: a flat colour each, black ink, a hard shadow under the quote and the big number. */
+:root[data-style='brutal'] .deck {
+  --tone: var(--lemon);
+  border: 3px solid var(--bd);
+  border-radius: 12px;
+  background: var(--tone);
+  color: #000000;
+  box-shadow: 6px 6px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .deck.tone-1 {
+  --tone: var(--pink);
+}
+
+:root[data-style='brutal'] .deck.tone-2 {
+  --tone: var(--mint);
+}
+
+:root[data-style='brutal'] .deck.tone-3 {
+  --tone: var(--orange);
+}
+
+:root[data-style='brutal'] .deck.tone-4 {
+  --tone: #c7f464;
+}
+
+:root[data-style='brutal'] .deck :is(.slide-kicker, .slide-quote figcaption, .deck-count) {
+  color: #000000;
+}
+
+:root[data-style='brutal'] .slide-kicker {
+  display: inline-block;
+  justify-self: center;
+  padding: 4px 10px;
+  border: 3px solid #000000;
+  background: #000000;
+  color: var(--tone);
+  transform: rotate(-2deg);
+}
+
+:root[data-style='brutal'] .deck .slide-kicker {
+  color: var(--tone);
+}
+
+:root[data-style='brutal'] .slide-big {
+  color: #000000;
+  text-shadow: 5px 5px 0 #ffffff;
+  font-weight: 400;
+}
+
+:root[data-style='brutal'] .slide-quote blockquote {
+  border: 3px solid #000000;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 5px 5px 0 #000000;
+  font-size: 1.5rem;
+}
+
+:root[data-style='brutal'] .deck .btn {
+  background: #000000;
+  color: #ffffff;
+  border-color: #000000;
+  box-shadow: 4px 4px 0 #ffffff;
+}
+
+:root[data-style='brutal'] .deck .btn-ghost {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+:root[data-style='brutal'] .deck-progress li {
+  height: 8px;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  background: transparent;
+}
+
+:root[data-style='brutal'] .deck-progress li.done {
+  background: #000000;
+}
+
+/* Dialogs and forms */
+:root[data-style='brutal'] .dialog {
+  border: 3px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: 8px 8px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+:root[data-style='brutal'] .give h2 {
+  font-size: 1.8rem;
+}
+
+:root[data-style='brutal'] input,
+:root[data-style='brutal'] select,
+:root[data-style='brutal'] textarea {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+}
+
+:root[data-style='brutal'] .who-option {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--bd);
+  font-weight: 800;
+}
+
+:root[data-style='brutal'] .who-option:has(input:checked) {
+  background: var(--lemon);
+  color: #000000;
+  border-color: var(--bd);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--bd);
+}
+
+:root[data-style='brutal'] .witnesses {
+  border: 3px solid var(--bd);
+  border-radius: 10px;
+}
+
+:root[data-style='brutal'] .more > summary {
+  font-family: var(--hand);
+  font-size: 0.85rem;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+:root[data-style='brutal'] .toast {
+  border: 3px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--pink);
+  font-weight: 800;
+}
+
+/* « Paquet complet ! »: lemon dotted card, tilted title band, a burst behind the tally. */
+:root[data-style='brutal'] .moment {
+  box-shadow: 8px 8px 0 var(--bd);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.16) 2px, transparent 2.5px);
+  background-size: 16px 16px;
+}
+
+:root[data-style='brutal'] .moment-body {
+  gap: 16px;
+}
+
+:root[data-style='brutal'] .moment-kicker {
+  padding: 5px 11px;
+  border: 3px solid #000000;
+  background: #ffffff;
+  box-shadow: 3px 3px 0 #000000;
+  font: 400 0.8rem/1 var(--hand);
+  transform: rotate(-2deg);
+}
+
+:root[data-style='brutal'] .moment-title {
+  padding: 6px 16px 8px;
+  border: 3px solid #000000;
+  background: var(--blue);
+  color: #ffffff;
+  box-shadow: 6px 6px 0 #000000;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+:root[data-style='brutal'] .moment-tally {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 12px;
+  padding: 14px 18px;
+}
+
+:root[data-style='brutal'] .moment-tally::before,
+:root[data-style='brutal'] .moment-tally::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--burst);
+}
+
+:root[data-style='brutal'] .moment-tally::before {
+  inset: -22px -18px;
+  background: #000000;
+}
+
+:root[data-style='brutal'] .moment-tally::after {
+  inset: -16px -12px;
+  background: var(--mint);
+}
+
+:root[data-style='brutal'] .moment-line {
+  padding: 10px 14px;
+  border: 3px solid #000000;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #000000;
+  font-weight: 700;
+}
+
+:root[data-style='brutal'] .moment .btn-red {
+  background: #000000;
+  color: #ffffff;
+  border-color: #000000;
+  box-shadow: 5px 5px 0 var(--pink);
+}
+
+:root[data-style='brutal'] .moment-confetti span {
+  width: 10px;
+  height: 16px;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background: var(--pink);
+  opacity: 1;
+}
+
+:root[data-style='brutal'] .moment-confetti span:nth-child(3n) {
+  background: var(--blue);
+}
+
+:root[data-style='brutal'] .moment-confetti span:nth-child(3n + 1) {
+  background: var(--mint);
+}
+
+:root[data-style='brutal'] .moment-confetti span:nth-child(5n) {
+  background: #ffffff;
+}
+
+/* Two-column home (tablet and phone): the streak tile is narrow, smaller squares. */
+@media (max-width: 900px) {
+  :root[data-style='brutal'] .streak-dots {
+    gap: 4px;
+  }
+
+  :root[data-style='brutal'] .streak-dots span {
+    width: 15px;
+    height: 15px;
+    border-width: 2px;
+  }
+
+  :root[data-style='brutal'] .streak-value strong {
+    font-size: 3.6rem;
+  }
+}
+
+/* Avatars in the flat palette, black initials. */
+:root[data-style='brutal'] {
+  --avatar-0: #ffe14d;
+  --avatar-1: #ff5caa;
+  --avatar-2: #36f1b5;
+  --avatar-3: #ff7a1a;
+  --avatar-4: #8fb3ff;
+  --avatar-5: #c9a8ff;
+  --avatar-ink: #000000;
+}

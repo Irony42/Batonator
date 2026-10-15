@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Avatar, avatarColor, initials } from './Avatar';
+import { Avatar, avatarSlot, initials } from './Avatar';
 
 describe('initials', () => {
   it('takes the first letter of up to two words', () => {
@@ -12,10 +12,12 @@ describe('initials', () => {
 });
 
 describe('Avatar', () => {
-  it('keeps the same colour for the same member, whatever the name', () => {
-    expect(avatarColor('m-1')).toBe(avatarColor('m-1'));
-    const colours = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(avatarColor));
-    expect(colours.size).toBeGreaterThan(2);
+  it('keeps the same colour slot for the same member; the theme paints the slots', () => {
+    expect(avatarSlot('m-1')).toBe(avatarSlot('m-1'));
+    const slots = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map(avatarSlot));
+    expect(slots.size).toBeGreaterThan(2);
+    const { container } = render(<Avatar member={{ id: 'm-1', displayName: 'Sam' }} />);
+    expect(container.querySelector('.avatar')).toHaveClass(`avatar-c${avatarSlot('m-1')}`);
   });
 
   it('is decoration: the name next to it is what screen readers read', () => {

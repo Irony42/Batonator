@@ -131,6 +131,15 @@ export function feed(state: State, limit = 20): FeedItem[] {
     .map((b) => feedItem(state, b));
 }
 
+/** Newest jokes the viewer may still rate and has not rated: the board's « À noter ». */
+export function jokesToRate(state: State, viewerId: MemberId, now: Date, limit = 3): FeedItem[] {
+  return [...state.batons.values()]
+    .filter((b) => !b.ratings.has(viewerId) && cannotRateReason(b, viewerId, now) === null)
+    .sort((a, b) => b.givenAt.localeCompare(a.givenAt) || a.id.localeCompare(b.id))
+    .slice(0, limit)
+    .map((b) => feedItem(state, b));
+}
+
 export function jokeView(
   state: State,
   batonId: BatonId,

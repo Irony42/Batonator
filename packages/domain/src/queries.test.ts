@@ -5,6 +5,7 @@ import {
   bayesianScore,
   board,
   feed,
+  jokesToRate,
   jokeView,
   listMembers,
   memberProfile,
@@ -120,6 +121,30 @@ describe('feed', () => {
     s.run(undoBaton(s.state, s.id('Noé'), undone, s.ctx));
     expect(feed(s.state).map((f) => f.id)).toEqual([second, first]);
     expect(feed(s.state, 1).map((f) => f.quote)).toEqual(['second']);
+  });
+});
+
+describe('jokesToRate', () => {
+  it('lists the newest jokes the viewer may rate and has not rated yet', () => {
+    const s = setup();
+    const old = s.give('Alex', 'Sam', 'vieille');
+    s.ctx.advance(RULES.ratingWindowMs + DAY);
+    const rated = s.give('Alex', 'Sam', 'déjà notée');
+    s.rate('Lou', rated, 3);
+    s.ctx.advance(1000);
+    s.give('Lou', 'Sam', 'donnée par Lou');
+    s.give('Alex', 'Lou', 'racontée par Lou');
+    s.ctx.advance(1000);
+    const first = s.give('Alex', 'Max', 'à noter 1');
+    s.ctx.advance(1000);
+    const second = s.give('Camille', 'Jo', 'à noter 2');
+    const undone = s.give('Noé', 'Jo', 'annulée');
+    s.run(undoBaton(s.state, s.id('Noé'), undone, s.ctx));
+
+    const ids = jokesToRate(s.state, s.id('Lou'), s.ctx.now).map((j) => j.id);
+    expect(ids).toEqual([second, first]);
+    expect(ids).not.toContain(old);
+    expect(jokesToRate(s.state, s.id('Lou'), s.ctx.now, 1)).toHaveLength(1);
   });
 });
 

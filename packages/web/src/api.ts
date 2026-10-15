@@ -71,6 +71,7 @@ export const api = {
     request<MemberView>('POST', '/members', { body: { displayName }, idempotencyKey }),
   board: () => request<BoardRow[]>('GET', '/board'),
   feed: (limit = 15) => request<FeedItem[]>('GET', `/batons?limit=${limit}`),
+  toRate: (memberId: string) => request<FeedItem[]>('GET', '/batons/to-rate', { memberId }),
   baton: (id: string, memberId: string | null) =>
     request<JokeView>('GET', `/batons/${encodeURIComponent(id)}`, { memberId }),
   give: (memberId: string, input: GiveBatonInput, idempotencyKey: string) =>

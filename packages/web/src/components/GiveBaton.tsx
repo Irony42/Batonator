@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, RULES, type JokeView } from '@batonator/domain';
 import { api } from '../api';
 import { todayUtc } from '../format';
+import { useWords } from '../themes';
 import { Avatar } from './Avatar';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: Props) {
+  const words = useWords();
   const queryClient = useQueryClient();
   const members = useQuery({ queryKey: ['members'], queryFn: api.members });
   const dialog = useRef<HTMLDialogElement>(null);
@@ -69,6 +71,9 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
   return (
     <dialog ref={dialog} className="dialog" aria-labelledby="give-title" onClose={onClose}>
       <form className="give" onSubmit={submit} noValidate>
+        <p className="give-kicker" aria-hidden="true">
+          {words.giveKicker}
+        </p>
         <h2 id="give-title" className="hand">
           Mettre un bâton
         </h2>

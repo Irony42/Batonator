@@ -828,6 +828,14 @@ label {
   padding: 20px;
 }
 
+.give-kicker {
+  margin: 0;
+  font: 700 0.8rem/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
 .give h2 {
   font-size: 2rem;
   margin: 0 0 8px;

@@ -129,6 +129,23 @@ describe('API', () => {
     expect((await call('GET', '/batons/to-rate')).status).toBe(401);
   });
 
+  it('lists more jokes to rate on demand, within a cap', async () => {
+    const { call, join } = boot();
+    const lou = await join('Lou');
+    const givers = await Promise.all(['A', 'B', 'C', 'D', 'E'].map(join));
+    for (const [i, giver] of givers.entries()) {
+      const target = givers[(i + 1) % givers.length]!;
+      await call('POST', '/batons', {
+        as: giver,
+        body: { targetId: target, quote: `blague ${i}` },
+      });
+    }
+    expect(((await call('GET', '/batons/to-rate', { as: lou })).json as unknown[]).length).toBe(3);
+    const more = (await call('GET', '/batons/to-rate?limit=20', { as: lou })).json as unknown[];
+    expect(more.length).toBe(5);
+    expect((await call('GET', '/batons/to-rate?limit=9999', { as: lou })).status).toBe(200);
+  });
+
   it('keeps every bâton across a restart (persistence)', async () => {
     const first = boot();
     const alex = await first.join('Alex');

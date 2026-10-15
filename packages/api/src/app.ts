@@ -189,7 +189,8 @@ export function createApp({ service, account }: AppOptions) {
   api.get('/batons/to-rate', (c) => {
     const viewerId = whoAmI(c);
     if (!viewerId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour noter.');
-    return c.json(jokesToRate(service.state, viewerId, service.now()));
+    const limit = Math.min(50, Math.max(1, Number(c.req.query('limit') ?? 3) || 3));
+    return c.json(jokesToRate(service.state, viewerId, service.now(), limit));
   });
 
   api.post('/batons', async (c) => {

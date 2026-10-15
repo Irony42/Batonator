@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, RULES, type JokeView } from '@batonator/domain';
 import { api } from '../api';
 import { todayUtc } from '../format';
+import { Avatar } from './Avatar';
 
 interface Props {
   memberId: string;
@@ -37,88 +38,135 @@ export function GiveBaton({ memberId, onClose, onGiven }: Props) {
     },
   });
 
+  // The app's own messages, next to each field, instead of the browser's (in its own language).
+  const [shown, setShown] = useState(false);
+  const errors = {
+    target: targetId ? null : 'Choisis qui a fait la blague.',
+    quote:
+      quote.trim().length >= RULES.quoteMin
+        ? null
+        : `Écris la blague : ${RULES.quoteMin} caractères au moins.`,
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    setShown(true);
+    if (errors.target || errors.quote) {
+      const first = errors.target
+        ? dialog.current?.querySelector<HTMLInputElement>('input[name="give-target"]')
+        : dialog.current?.querySelector<HTMLTextAreaElement>('#give-quote');
+      first?.focus();
+      return;
+    }
     give.mutate();
   };
 
   const others = (members.data ?? []).filter((m) => m.id !== targetId);
+  const fullWitnesses = witnesses.length >= RULES.maxWitnesses;
 
   return (
     <dialog ref={dialog} className="dialog" aria-labelledby="give-title" onClose={onClose}>
-      <form className="give" onSubmit={submit}>
+      <form className="give" onSubmit={submit} noValidate>
         <h2 id="give-title" className="hand">
           Mettre un bâton
         </h2>
 
-        <label htmlFor="give-target">Qui a fait la blague ?</label>
-        <select
-          id="give-target"
-          required
-          value={targetId}
-          onChange={(e) => setTargetId(e.target.value)}
+        <fieldset
+          className="who"
+          aria-describedby={shown && errors.target ? 'give-target-error' : undefined}
         >
-          <option value="">Choisir…</option>
-          {members.data?.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.id === memberId ? `${m.displayName} (auto-dénonciation)` : m.displayName}
-            </option>
-          ))}
-        </select>
+          <legend>Qui a fait la blague ?</legend>
+          <div className="who-list">
+            {members.data?.map((m) => (
+              <label key={m.id} className="who-option">
+                <input
+                  type="radio"
+                  name="give-target"
+                  value={m.id}
+                  checked={targetId === m.id}
+                  onChange={() => {
+                    setTargetId(m.id);
+                    setWitnesses((current) => current.filter((id) => id !== m.id));
+                  }}
+                />
+                <Avatar member={m} size="s" />
+                {m.id === memberId ? `${m.displayName} (auto-dénonciation)` : m.displayName}
+              </label>
+            ))}
+          </div>
+          {shown && errors.target && (
+            <p id="give-target-error" className="field-error">
+              {errors.target}
+            </p>
+          )}
+        </fieldset>
 
         <label htmlFor="give-quote">La blague, mot pour mot</label>
         <textarea
           id="give-quote"
-          required
           rows={3}
-          minLength={RULES.quoteMin}
           maxLength={RULES.quoteMax}
           value={quote}
+          aria-invalid={shown && errors.quote ? true : undefined}
+          aria-describedby={`give-quote-count${shown && errors.quote ? ' give-quote-error' : ''}`}
           onChange={(e) => setQuote(e.target.value)}
         />
-        <p className="muted small counter">
+        <p id="give-quote-count" className="muted small counter">
           {quote.length} / {RULES.quoteMax}
         </p>
-
-        <label htmlFor="give-context">Contexte (facultatif)</label>
-        <input
-          id="give-context"
-          maxLength={RULES.contextMax}
-          placeholder="En daily, pendant la revue de code…"
-          value={context}
-          onChange={(e) => setContext(e.target.value)}
-        />
-
-        <label htmlFor="give-date">Quand ?</label>
-        <input
-          id="give-date"
-          type="date"
-          required
-          min={addDays(today, -RULES.backdateDays)}
-          max={today}
-          value={jokeDate}
-          onChange={(e) => setJokeDate(e.target.value)}
-        />
-
-        {others.length > 0 && (
-          <fieldset className="witnesses">
-            <legend>Témoins (facultatif)</legend>
-            {others.map((m) => (
-              <label key={m.id} className="check">
-                <input
-                  type="checkbox"
-                  checked={witnesses.includes(m.id)}
-                  onChange={(e) =>
-                    setWitnesses((current) =>
-                      e.target.checked ? [...current, m.id] : current.filter((id) => id !== m.id),
-                    )
-                  }
-                />
-                {m.displayName}
-              </label>
-            ))}
-          </fieldset>
+        {shown && errors.quote && (
+          <p id="give-quote-error" className="field-error">
+            {errors.quote}
+          </p>
         )}
+
+        <details className="more">
+          <summary>Plus de détails</summary>
+          <label htmlFor="give-context">Contexte (facultatif)</label>
+          <input
+            id="give-context"
+            maxLength={RULES.contextMax}
+            placeholder="En daily, pendant la revue de code…"
+            value={context}
+            onChange={(e) => setContext(e.target.value)}
+          />
+
+          <label htmlFor="give-date">Quand ?</label>
+          <input
+            id="give-date"
+            type="date"
+            min={addDays(today, -RULES.backdateDays)}
+            max={today}
+            value={jokeDate}
+            onChange={(e) => setJokeDate(e.target.value || today)}
+          />
+
+          {others.length > 0 && (
+            <fieldset className="witnesses">
+              <legend>Témoins (facultatif, {RULES.maxWitnesses} au maximum)</legend>
+              {others.map((m) => {
+                const checked = witnesses.includes(m.id);
+                return (
+                  <label key={m.id} className="check">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={!checked && fullWitnesses}
+                      onChange={(e) =>
+                        setWitnesses((current) =>
+                          e.target.checked
+                            ? [...current, m.id]
+                            : current.filter((id) => id !== m.id),
+                        )
+                      }
+                    />
+                    {m.displayName}
+                  </label>
+                );
+              })}
+            </fieldset>
+          )}
+        </details>
 
         {give.isError && (
           <p className="error" role="alert">

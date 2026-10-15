@@ -1,0 +1,67 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GiveBaton } from './GiveBaton';
+
+const names = ['Alex', 'Sam', 'Lou', 'Max', 'Noé', 'Eli', 'Jo', 'Camille'];
+const members = names.map((displayName) => ({ id: `m-${displayName}`, displayName }));
+let fetchMock: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  // jsdom has no modal dialogs: opening one only needs to make it visible here.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  fetchMock = vi.fn(async (url: string) =>
+    url === '/api/members' ? Response.json(members) : Response.json({}, { status: 201 }),
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <GiveBaton memberId="m-Alex" onClose={() => {}} onGiven={() => {}} />
+    </QueryClientProvider>,
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
+
+describe('GiveBaton', () => {
+  it('asks only who and what; the rest waits under "Plus de détails"', async () => {
+    const who = await screen.findByRole('group', { name: 'Qui a fait la blague ?' });
+    expect(within(who).getByRole('radio', { name: 'Sam' })).toBeInTheDocument();
+    expect(
+      within(who).getByRole('radio', { name: 'Alex (auto-dénonciation)' }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('La blague, mot pour mot')).toBeVisible();
+    expect(screen.getByLabelText('Contexte (facultatif)')).not.toBeVisible();
+
+    await userEvent.click(screen.getByText('Plus de détails'));
+    expect(screen.getByLabelText('Contexte (facultatif)')).toBeVisible();
+  });
+
+  it('explains what is missing in its own words, next to each field', async () => {
+    await screen.findByRole('radio', { name: 'Sam' });
+    await userEvent.click(screen.getByRole('button', { name: 'Mettre le bâton' }));
+
+    expect(
+      screen.getByRole('group', { name: 'Qui a fait la blague ?' }),
+    ).toHaveAccessibleDescription('Choisis qui a fait la blague.');
+    const quote = screen.getByLabelText('La blague, mot pour mot');
+    expect(quote).toHaveAttribute('aria-invalid', 'true');
+    expect(quote).toHaveAccessibleDescription(/Écris la blague : 3 caractères au moins\./);
+    expect(posts()).toHaveLength(0);
+  });
+
+  it('says how many witnesses are allowed and stops at that number', async () => {
+    await screen.findByRole('radio', { name: 'Sam' });
+    await userEvent.click(screen.getByRole('radio', { name: 'Sam' }));
+    await userEvent.click(screen.getByText('Plus de détails'));
+    const witnesses = screen.getByRole('group', { name: 'Témoins (facultatif, 5 au maximum)' });
+    const boxes = within(witnesses).getAllByRole('checkbox');
+    for (const box of boxes.slice(0, 5)) await userEvent.click(box);
+    expect(boxes[5]).toBeDisabled();
+    expect(boxes[0]).toBeEnabled();
+  });
+});

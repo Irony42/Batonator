@@ -21,7 +21,7 @@ test('plants a bâton, sees it on the board, then undoes it', async ({ page, tea
 
   await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
   const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
-  await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
+  await dialog.getByRole('radio', { name: sam.displayName }).check();
   await dialog.getByLabel('La blague, mot pour mot').fill('Je peux vous joindre ?');
   await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
 
@@ -43,7 +43,7 @@ test('shows the server message when a rule is broken', async ({ page, team }) =>
 
   await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
   const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
-  await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
+  await dialog.getByRole('radio', { name: sam.displayName }).check();
   await dialog.getByLabel('La blague, mot pour mot').fill('troisième de trop');
   await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
   await expect(dialog.getByRole('alert')).toContainText('déjà mis 2 bâtons à cette personne');

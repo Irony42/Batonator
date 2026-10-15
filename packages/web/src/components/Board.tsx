@@ -7,7 +7,17 @@ import { todayUtc } from '../format';
 import { Avatar } from './Avatar';
 import { Tally } from './Tally';
 
-export function Board({ memberId }: { memberId: string }) {
+interface Props {
+  memberId: string;
+  /** Row that just received a bâton: lit up for a moment. */
+  litRow?: string | null;
+  onGive: (targetId: string) => void;
+}
+
+const scrollIntoView = (el: HTMLLIElement | null) =>
+  el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+export function Board({ memberId, litRow = null, onGive }: Props) {
   const board = useQuery({ queryKey: ['board'], queryFn: api.board, refetchInterval: 15_000 });
   const rewinds = useQuery({ queryKey: ['rewinds'], queryFn: api.rewinds });
   const featured = rewinds.data ? featuredRewind(rewinds.data.months, todayUtc()) : null;
@@ -35,7 +45,11 @@ export function Board({ memberId }: { memberId: string }) {
           {board.data?.map((row) => {
             const isMe = row.member.id === memberId;
             return (
-              <li key={row.member.id} className={`board-row${isMe ? ' is-me' : ''}`}>
+              <li
+                key={row.member.id}
+                ref={row.member.id === litRow ? scrollIntoView : undefined}
+                className={`board-row${isMe ? ' is-me' : ''}${row.member.id === litRow ? ' is-new' : ''}`}
+              >
                 <span className="board-who">
                   <Avatar member={row.member} />
                   <a
@@ -53,6 +67,15 @@ export function Board({ memberId }: { memberId: string }) {
                 <span className="hand board-count" aria-hidden="true">
                   {row.received}
                 </span>
+                <button
+                  type="button"
+                  className="board-give"
+                  aria-label={`Mettre un bâton à ${row.member.displayName}`}
+                  title={`Mettre un bâton à ${row.member.displayName}`}
+                  onClick={() => onGive(row.member.id)}
+                >
+                  <span aria-hidden="true">+</span>
+                </button>
               </li>
             );
           })}

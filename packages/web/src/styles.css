@@ -365,7 +365,7 @@ a {
 
 .board-row {
   display: grid;
-  grid-template-columns: minmax(120px, 200px) 1fr 3ch;
+  grid-template-columns: minmax(120px, 200px) 1fr 3ch var(--target);
   align-items: center;
   gap: 12px;
   padding: 6px 0;
@@ -410,6 +410,47 @@ a {
 
 .board-name:hover {
   text-decoration: underline;
+}
+
+/* Give a bâton to this teammate, without choosing them in the form. */
+.board-give {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 2px dashed color-mix(in srgb, var(--marker-red) 70%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--marker-red);
+  font: 700 1.3rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.board-give:hover {
+  border-style: solid;
+  background: color-mix(in srgb, var(--marker-red) 10%, transparent);
+}
+
+/* The row that just received a bâton lights up for a moment. */
+.board-row.is-new {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: var(--radius-s);
+  box-shadow: 0 0 0 3px var(--focus);
+  animation: lit 1.2s ease-out 2;
+}
+
+@keyframes lit {
+  50% {
+    background: color-mix(in srgb, var(--postit) 70%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-row.is-new {
+    animation: none;
+  }
 }
 
 .board-tally {
@@ -1277,6 +1318,10 @@ label {
 }
 
 /* Member page */
+.member-give {
+  margin: 4px 0 12px;
+}
+
 .member-tally {
   overflow-x: auto;
   margin: 8px 0;
@@ -1363,7 +1408,7 @@ label {
 
 @media (max-width: 560px) {
   .board-row {
-    grid-template-columns: 1fr 3ch;
+    grid-template-columns: 1fr 3ch var(--target);
   }
   .board-tally {
     grid-column: 1 / -1;

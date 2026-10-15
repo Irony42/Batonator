@@ -9,16 +9,18 @@ interface Props {
   memberId: string;
   onClose: () => void;
   onGiven: (baton: JokeView) => void;
+  /** Author chosen in advance, when the form opens from a teammate's row or profile. */
+  initialTargetId?: string;
 }
 
-export function GiveBaton({ memberId, onClose, onGiven }: Props) {
+export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: Props) {
   const queryClient = useQueryClient();
   const members = useQuery({ queryKey: ['members'], queryFn: api.members });
   const dialog = useRef<HTMLDialogElement>(null);
   // One key per opened form: a double click or a network retry plants one bâton only.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const today = todayUtc();
-  const [targetId, setTargetId] = useState('');
+  const [targetId, setTargetId] = useState(initialTargetId);
   const [quote, setQuote] = useState('');
   const [context, setContext] = useState('');
   const [jokeDate, setJokeDate] = useState(today);

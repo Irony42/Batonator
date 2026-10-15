@@ -4,6 +4,7 @@ import { api } from '../api';
 import { formatDay, formatScore, plural } from '../format';
 import { href } from '../router';
 import { JokeCalendar } from './JokeCalendar';
+import { Avatar } from './Avatar';
 import { Tally } from './Tally';
 
 /** Everything a member told: their bâtons, newest first. */
@@ -36,7 +37,8 @@ export function MemberPage({ id, memberId }: { id: string; memberId: string }) {
       <a href={href.board} className="back">
         ← Tableau
       </a>
-      <h1 id="member-title" className="hand">
+      <h1 id="member-title" className="hand member-title">
+        <Avatar member={member} />
         {isMe ? `Tes blagues, ${member.displayName}` : `Les blagues de ${member.displayName}`}
       </h1>
       <div className="member-tally">

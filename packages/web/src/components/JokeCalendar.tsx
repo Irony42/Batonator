@@ -11,6 +11,15 @@ export function calendarLevel(count: number, max: number): number {
   return Math.max(1, Math.ceil((count / max) * 4));
 }
 
+const MIN_WEEKS = 13;
+
+/** The weeks worth drawing: from the first one with a bâton, and at least three months. */
+export function visibleWeeks<T extends { count: number } | null>(weeks: T[][]): T[][] {
+  const first = weeks.findIndex((week) => week.some((day) => day !== null && day.count > 0));
+  const start = Math.min(first === -1 ? weeks.length : first, weeks.length - MIN_WEEKS);
+  return weeks.slice(Math.max(0, start));
+}
+
 /** One year of bad jokes, one square per day, like a GitHub contribution graph. */
 export function JokeCalendar({ calendar }: { calendar: Calendar }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -20,6 +29,7 @@ export function JokeCalendar({ calendar }: { calendar: Calendar }) {
     if (el) el.scrollLeft = el.scrollWidth;
   }, [calendar]);
 
+  const weeks = visibleWeeks(calendar.weeks);
   const summary = `${plural(calendar.total, 'bâton', 'bâtons')} sur ${plural(calendar.activeDays, 'jour', 'jours')} en un an, plus longue série : ${plural(calendar.longestStreak, 'jour', 'jours')} de suite`;
 
   return (
@@ -39,11 +49,13 @@ export function JokeCalendar({ calendar }: { calendar: Calendar }) {
               <span key={i}>{label}</span>
             ))}
           </div>
-          {calendar.weeks.map((week, w) => {
+          {weeks.map((week, w) => {
             const first = week.find((d) => d !== null);
             const monthStarts = first && week.some((d) => d?.day.endsWith('-01'));
+            // The first column names its month, unless the next one starts a month (labels would touch).
+            const nextStarts = weeks[w + 1]?.some((d) => d?.day.endsWith('-01'));
             const label =
-              first && (w === 0 || monthStarts)
+              first && ((w === 0 && !nextStarts) || monthStarts)
                 ? MONTH.format(
                     new Date(
                       `${(week.find((d) => d?.day.endsWith('-01')) ?? first).day}T00:00:00Z`,

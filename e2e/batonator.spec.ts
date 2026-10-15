@@ -21,12 +21,12 @@ test('plants a bâton, sees it on the board, then undoes it', async ({ page, tea
 
   await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
   const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
-  await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
+  await dialog.getByRole('radio', { name: sam.displayName }).check();
   await dialog.getByLabel('La blague, mot pour mot').fill('Je peux vous joindre ?');
-  await dialog.getByRole('button', { name: 'Planter le bâton' }).click();
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
 
   const samRow = page.locator('.board-row', { hasText: sam.displayName });
-  await expect(page.getByRole('status')).toContainText(`Bâton planté sur ${sam.displayName}`);
+  await expect(page.getByRole('status')).toContainText(`Bâton mis à ${sam.displayName}`);
   await expect(samRow.getByRole('img', { name: '1 bâton' })).toBeVisible();
   await expect(page.getByText('« Je peux vous joindre ? »').first()).toBeVisible();
 
@@ -43,9 +43,9 @@ test('shows the server message when a rule is broken', async ({ page, team }) =>
 
   await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
   const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
-  await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
+  await dialog.getByRole('radio', { name: sam.displayName }).check();
   await dialog.getByLabel('La blague, mot pour mot').fill('troisième de trop');
-  await dialog.getByRole('button', { name: 'Planter le bâton' }).click();
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
   await expect(dialog.getByRole('alert')).toContainText('déjà mis 2 bâtons à cette personne');
 });
 
@@ -168,6 +168,96 @@ test('keeps enough contrast in dark mode (chalkboard)', async ({ page, team }) =
     const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   }
+});
+
+test('switches between light and dark and remembers the choice', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openAs(page, alex.id);
+  const toggle = page.getByRole('button', { name: 'Thème sombre' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14171c');
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#eef1f4');
+  await page.reload();
+  // The stored choice wins over the system preference, from the first paint.
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('offers the Shortways style, readable in light and dark', async ({ page, team }) => {
+  test.setTimeout(60_000);
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const baton = await team.give(alex.id, sam.id, 'blague aux couleurs de la boîte');
+  await openAs(page, alex.id);
+  await page.getByRole('button', { name: 'Shortways' }).click();
+  await expect(page.getByRole('img', { name: 'Shortways' })).toBeVisible();
+
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const path of ['/#/', '/#/top', '/#/stats', `/#/blague/${baton.id}`]) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('html')).toHaveAttribute('data-style', 'shortways');
+      const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(results.violations.map((v) => `${scheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    }
+  }
+});
+
+test('gives every control a comfortable touch target', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'blague du doigt');
+  await openAs(page, alex.id);
+  for (const path of ['/#/', '/#/top']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const small = await page
+      .locator('button:visible, .nav a:visible')
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.getBoundingClientRect().height < 44)
+          .map(
+            (el) =>
+              `${el.textContent?.trim()} (${Math.round(el.getBoundingClientRect().height)}px)`,
+          ),
+      );
+    expect(small).toEqual([]);
+  }
+});
+
+test('keeps the header short and the main action at hand on a phone', async ({
+  page,
+  team,
+}, testInfo) => {
+  test.skip(!testInfo.project.name.includes('mobile'), 'phone layout only');
+  const alex = await team.join('Alex');
+  for (const name of ['Sam', 'Lou', 'Max', 'Noé', 'Eli', 'Jo', 'Camille']) await team.join(name);
+  await openAs(page, alex.id);
+  const header = await page.locator('header.topbar').boundingBox();
+  expect(header!.height).toBeLessThan(140);
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const give = page.getByRole('button', { name: '+ Mettre un bâton' });
+  await expect(give).toBeInViewport();
+});
+
+test('loads every font from the app itself, nothing from a third party', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname)) outside.push(url.hostname);
+  });
+  await openAs(page, alex.id);
+  await page.evaluate(() => document.fonts.ready);
+  expect(outside).toEqual([]);
+  expect(await page.evaluate(() => document.fonts.check('700 16px Caveat'))).toBe(true);
 });
 
 test('downloads every bâton as a CSV file', async ({ page, team }) => {

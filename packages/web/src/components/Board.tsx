@@ -4,6 +4,7 @@ import { href } from '../router';
 import { plural, timeAgo } from '../format';
 import { featuredRewind } from '../rewindSlides';
 import { todayUtc } from '../format';
+import { Avatar } from './Avatar';
 import { Tally } from './Tally';
 
 export function Board({ memberId }: { memberId: string }) {
@@ -36,6 +37,7 @@ export function Board({ memberId }: { memberId: string }) {
             return (
               <li key={row.member.id} className={`board-row${isMe ? ' is-me' : ''}`}>
                 <span className="board-who">
+                  <Avatar member={row.member} />
                   <a
                     href={href.member(row.member.id)}
                     className="hand board-name"
@@ -80,7 +82,9 @@ export function Board({ memberId }: { memberId: string }) {
             <li key={item.id}>
               <a href={href.joke(item.id)} className="feed-item">
                 <span className="feed-who">
+                  <Avatar member={item.giver} size="s" />
                   <strong>{item.giver.displayName}</strong> →{' '}
+                  <Avatar member={item.target} size="s" />
                   <strong>{item.target.displayName}</strong>
                   <span className="muted"> · {timeAgo(item.givenAt)}</span>
                 </span>

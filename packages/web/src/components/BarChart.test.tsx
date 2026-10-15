@@ -21,7 +21,13 @@ describe('BarChart', () => {
     const { container } = render(<BarChart title="Par jour" bars={bars} />);
     const fills = [...container.querySelectorAll<HTMLElement>('.bar-fill')];
     expect(fills.map((f) => f.style.height)).toEqual(['50%', '100%', '0%']);
-    expect(screen.getByRole('listitem', { name: 'mardi : 4 bâtons' })).toHaveClass('is-max');
+    expect(screen.getByRole('listitem', { name: /^mardi : 4 bâtons/ })).toHaveClass('is-max');
+  });
+
+  it('names the peak in words, not only in colour', () => {
+    render(<BarChart title="Par jour" bars={bars} />);
+    const peak = screen.getByRole('listitem', { name: 'mardi : 4 bâtons, le plus' });
+    expect(peak).toHaveTextContent('pic');
   });
 
   it('draws empty bars when there is no data', () => {

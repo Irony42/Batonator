@@ -1,4 +1,4 @@
-/* Batonator: a whiteboard by day, a chalkboard by night. */
+/* Batonator: a whiteboard by day, an anthracite slate by night. */
 :root {
   --board: #fdfdfb;
   --board-frame: #c7ccd2;
@@ -13,29 +13,50 @@
   --on-red: #ffffff;
   --postit: #fff1a6;
   --postit-ink: #2b2b2b;
+  /* Second and third post-its of the podium (dark ink on both themes). */
+  --podium-2: #dce8fb;
+  --podium-3: #ffdcc8;
   --focus: #2357c6;
   --hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Shapes and type: a few steps, used everywhere instead of ad hoc values. */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-pill: 999px;
+  --shadow-s: 0 4px 10px rgba(0, 0, 0, 0.15);
+  --shadow-m: 0 6px 20px rgba(0, 0, 0, 0.25);
+  --fs-s: 0.875rem;
+  --fs-m: 1rem;
+  --fs-l: 1.15rem;
+  /* Smallest comfortable touch target (WCAG 2.5.5). */
+  --target: 44px;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --board: #22302a;
-    --board-frame: #5a4632;
-    --bg: #141a17;
-    --surface: #1c2420;
-    --ink: #eef2ee;
-    --ink-soft: #a9b5ad;
-    --line: #34423a;
-    --marker-blue: #f3f6f2;
-    --marker-red: #ff8a7a;
-    --on-red: #1c1310;
-    --postit: #e9d77c;
-    --postit-ink: #2b2b2b;
-    --focus: #ffd866;
-    color-scheme: dark;
-  }
+/* Dark: data-theme is set before the first paint (index.html), from the choice stored in this
+   browser or else the system preference, and kept in sync by useTheme. */
+:root[data-theme='dark'] {
+  --board: #1f242b;
+  --board-frame: #5a4632;
+  --bg: #14171c;
+  --surface: #1b1f25;
+  --ink: #eef1f5;
+  --ink-soft: #a7b0bc;
+  --line: #343b45;
+  --marker-blue: #f2f4f7;
+  --marker-red: #ff8a7a;
+  --on-red: #1c1310;
+  --postit: #e9d77c;
+  --postit-ink: #2b2b2b;
+  --focus: #ffd866;
+  /* Chalk bars: hatched, not solid white blocks. */
+  --bar-fill: repeating-linear-gradient(
+    180deg,
+    rgb(242 244 247 / 0.85) 0 3px,
+    rgb(242 244 247 / 0.55) 3px 5px
+  );
+  color-scheme: dark;
 }
 
 * {
@@ -69,7 +90,7 @@ a {
 }
 
 .small {
-  font-size: 0.85rem;
+  font-size: var(--fs-s);
 }
 
 .sr-only {
@@ -82,7 +103,7 @@ a {
 }
 
 .error {
-  color: var(--marker-red);
+  color: var(--error, var(--marker-red));
   font-weight: 600;
 }
 
@@ -101,6 +122,29 @@ a {
   padding: 16px 0;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+/* A white logo on its brand colour (charter: never a blue logo on a busy background). */
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+  background: var(--brand, #52c5f7);
+}
+
+.brand-badge img {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
 .logo {
   font-size: 2.4rem;
   line-height: 1;
@@ -114,9 +158,12 @@ a {
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
   text-decoration: none;
   font-weight: 600;
-  padding: 4px 0;
+  padding: 0;
   border-bottom: 3px solid transparent;
 }
 
@@ -126,16 +173,88 @@ a {
 
 .me {
   margin-left: auto;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-l);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.signout {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #ffffff;
+  font: 700 0.85rem/1 var(--sans);
+  letter-spacing: 0.02em;
+}
+
+.avatar-m {
+  width: 32px;
+  height: 32px;
+}
+
+.avatar-s {
+  width: 22px;
+  height: 22px;
+  font-size: 0.65rem;
+  vertical-align: middle;
+}
+
+.feed-who .avatar {
+  margin-right: 4px;
+}
+
+.chip-me {
+  gap: 6px;
+  padding-left: 8px;
+  min-width: 0;
+}
+
+/* A long name ends with an ellipsis instead of pushing the header onto a second line. */
+.chip-name {
+  min-width: 0;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 /* Buttons and chips */
 .btn {
-  font: 600 0.95rem/1 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  font: 600 var(--fs-m)/1 var(--sans);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 10px 16px;
   cursor: pointer;
   background: var(--marker-blue);
@@ -160,15 +279,19 @@ a {
 
 .btn-small {
   padding: 6px 12px;
-  font-size: 0.85rem;
+  font-size: var(--fs-s);
 }
 
 .chip {
-  font: 600 0.95rem/1 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  font: 600 var(--fs-m)/1 var(--sans);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 8px 14px;
   cursor: pointer;
 }
@@ -192,7 +315,7 @@ a {
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 20px;
 }
 
@@ -202,7 +325,7 @@ a {
 }
 
 .panel h2 {
-  font-size: 1.15rem;
+  font-size: var(--fs-l);
   margin: 24px 0 8px;
 }
 
@@ -222,7 +345,7 @@ a {
 .whiteboard {
   background: var(--board);
   border: 12px solid var(--board-frame);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   box-shadow:
     inset 0 0 60px rgba(30, 40, 60, 0.07),
     0 2px 10px rgba(0, 0, 0, 0.12);
@@ -242,7 +365,7 @@ a {
 
 .board-row {
   display: grid;
-  grid-template-columns: minmax(80px, 140px) 1fr 3ch;
+  grid-template-columns: minmax(120px, 200px) 1fr 3ch;
   align-items: center;
   gap: 12px;
   padding: 6px 0;
@@ -255,7 +378,7 @@ a {
   margin: 0 -10px;
   padding: 6px 10px 6px 6px;
   border-left: 4px solid var(--marker-red);
-  border-radius: 6px;
+  border-radius: var(--radius-s);
   background: color-mix(in srgb, var(--marker-red) 12%, transparent);
 }
 
@@ -272,7 +395,7 @@ a {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--marker-red);
   color: var(--on-red);
 }
@@ -343,7 +466,7 @@ a {
   display: grid;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   text-decoration: none;
 }
 
@@ -380,7 +503,7 @@ textarea {
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   padding: 8px 10px;
   width: 100%;
 }
@@ -396,7 +519,7 @@ label {
 
 .dialog {
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   padding: 0;
   width: min(560px, calc(100vw - 32px));
   background: var(--surface);
@@ -423,9 +546,103 @@ label {
   text-align: right;
 }
 
+/* Who told it: one chip per member, the radio itself hidden but still the focus target. */
+.who {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.who legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.who-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.who-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target);
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.who-option input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.who-option:has(input:checked) {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+.who-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.field-error {
+  margin: 2px 0 0;
+  color: var(--error, var(--marker-red));
+  font-weight: 600;
+  font-size: var(--fs-s);
+}
+
+.more {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.more > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target);
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more > summary::before {
+  content: '▸';
+  display: inline-block;
+}
+
+.more[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.more[open] {
+  display: grid;
+}
+
 .witnesses {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
@@ -435,6 +652,7 @@ label {
 .check {
   display: inline-flex;
   align-items: center;
+  min-height: var(--target);
   gap: 6px;
   font-weight: 400;
 }
@@ -456,8 +674,8 @@ label {
   background: var(--ink);
   color: var(--surface);
   padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-m);
   max-width: calc(100vw - 32px);
 }
 
@@ -468,7 +686,9 @@ label {
 
 /* Joke detail */
 .back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
   margin-bottom: 12px;
   text-decoration: none;
   font-weight: 600;
@@ -482,7 +702,7 @@ label {
   font-size: 1.9rem;
   line-height: 1.2;
   transform: rotate(-1deg);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-s);
   overflow-wrap: anywhere;
 }
 
@@ -526,7 +746,7 @@ label {
   gap: 6px;
   padding: 10px 6px;
   border: 2px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   background: var(--surface);
   color: var(--ink);
   font: 600 0.85rem/1.2 var(--sans);
@@ -590,7 +810,7 @@ label {
   grid-template-columns: minmax(150px, 220px) 1fr 3ch;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: var(--fs-s);
 }
 
 .histogram-bar {
@@ -614,11 +834,12 @@ label {
 }
 
 .tab {
-  font: 600 0.9rem/1 var(--sans);
+  min-height: var(--target);
+  font: 600 var(--fs-s)/1 var(--sans);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 8px 14px;
   cursor: pointer;
 }
@@ -642,17 +863,99 @@ label {
   gap: 12px;
   align-items: center;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   border: 1px solid var(--line);
 }
 
-.podium-1 {
-  background: var(--postit);
-  color: var(--postit-ink);
+/* Podium: three post-its on plinths, 2 - 1 - 3 from left to right (list order stays 1, 2, 3). */
+.podium {
+  list-style: none;
+  margin: 8px 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 12px;
 }
 
-.podium-1 .muted {
-  color: #5a5a5a;
+.podium-1 {
+  order: 2;
+}
+
+.podium-2 {
+  order: 1;
+}
+
+.podium-3 {
+  order: 3;
+}
+
+.podium-note {
+  display: grid;
+  gap: 6px;
+  padding: 14px 14px 12px;
+  background: var(--postit);
+  color: var(--postit-ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-s);
+  transform: rotate(-1.5deg);
+}
+
+.podium-2 .podium-note {
+  background: var(--podium-2);
+  transform: rotate(1deg);
+}
+
+.podium-3 .podium-note {
+  background: var(--podium-3);
+  transform: rotate(2deg);
+}
+
+.podium-1 .podium-note {
+  min-height: 9rem;
+}
+
+.podium-quote {
+  font-size: 1.35rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.podium-meta {
+  opacity: 0.8;
+}
+
+.podium-note .top-score {
+  justify-items: start;
+  text-align: left;
+}
+
+.podium-plinth {
+  display: grid;
+  place-items: center;
+  margin-top: 10px;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.podium-1 .podium-plinth {
+  height: 64px;
+}
+
+.podium-2 .podium-plinth {
+  height: 46px;
+}
+
+.podium-3 .podium-plinth {
+  height: 34px;
+}
+
+.top-score .rating-gauge span {
+  width: 6px;
+  height: 10px;
 }
 
 .top-rank {
@@ -718,6 +1021,7 @@ label {
 }
 
 .bar-track {
+  position: relative;
   display: flex;
   align-items: flex-end;
   background: var(--bg);
@@ -727,12 +1031,21 @@ label {
 
 .bar-fill {
   width: 100%;
-  background: var(--marker-blue);
+  background: var(--bar-fill, var(--marker-blue));
   border-radius: 4px 4px 0 0;
 }
 
 .bar.is-max .bar-fill {
   background: var(--marker-red);
+}
+
+/* The highest bar is always full height: its word sits on the red fill. */
+.bar-peak {
+  position: absolute;
+  inset: 4px 0 auto;
+  text-align: center;
+  font: 700 0.7rem/1 var(--sans);
+  color: var(--on-red);
 }
 
 .bar-label {
@@ -841,7 +1154,7 @@ label {
   align-items: center;
   gap: 12px;
   padding: 14px 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: var(--marker-red);
   color: var(--on-red);
   text-decoration: none;
@@ -855,7 +1168,7 @@ label {
   min-height: min(70vh, 560px);
   grid-template-rows: auto 1fr auto;
   padding: 20px;
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--tone) 14%, var(--surface));
   border: 2px solid var(--tone);
 }
@@ -948,7 +1261,7 @@ label {
 
 .slide-line {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--fs-l);
 }
 
 .deck-nav {
@@ -960,7 +1273,7 @@ label {
 
 .deck-count {
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-size: var(--fs-s);
 }
 
 /* Member page */
@@ -995,7 +1308,7 @@ label {
   gap: 4px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   text-decoration: none;
 }
 
@@ -1016,7 +1329,7 @@ label {
 }
 
 .badge {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 2px 10px;
   background: color-mix(in srgb, var(--marker-red) 15%, var(--surface));
   font-weight: 600;
@@ -1024,7 +1337,28 @@ label {
 
 .footer {
   margin-top: 32px;
-  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.style-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chip-small {
+  font-size: var(--fs-s);
+  padding: 6px 12px;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
 }
 
 @media (max-width: 560px) {
@@ -1041,11 +1375,82 @@ label {
   .histogram-bar {
     grid-column: 1 / -1;
   }
+  /* One line for the logo and who you are; the menu scrolls under it; the main action floats
+     at thumb height. */
+  .topbar {
+    gap: 8px 12px;
+    padding: 12px 0 4px;
+  }
+  .logo {
+    font-size: 2rem;
+  }
   .me {
-    margin-left: 0;
+    order: 1;
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .me .chip {
+    min-width: 0;
+  }
+  .nav {
+    order: 2;
+    flex-basis: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    gap: 20px;
+  }
+  .give-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    box-shadow: var(--shadow-m);
+  }
+  .app {
+    padding-bottom: 96px;
+  }
+  .toast {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .board-title,
+  .panel h1 {
+    font-size: 1.8rem;
   }
   .rating-options {
     grid-template-columns: 1fr;
+  }
+  /* The give form slides up from the bottom: the keyboard does not hide its button. */
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    overflow: auto;
+  }
+  /* Podium in reading order on a phone, plinths beside the notes. */
+  .podium {
+    grid-template-columns: 1fr;
+  }
+  .podium-step {
+    order: 0;
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .podium-1 .podium-note {
+    min-height: 0;
+  }
+  .podium-plinth,
+  .podium-1 .podium-plinth,
+  .podium-2 .podium-plinth,
+  .podium-3 .podium-plinth {
+    height: auto;
+    margin: 0;
+    border-radius: var(--radius-s);
   }
   .rating-option {
     grid-template-columns: 2.2rem auto 1fr;

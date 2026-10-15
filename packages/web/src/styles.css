@@ -190,6 +190,15 @@ a {
   min-height: var(--target);
 }
 
+/* A long name ends with an ellipsis instead of pushing the header onto a second line. */
+.chip-name {
+  min-width: 0;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Buttons and chips */
 .btn {
   display: inline-flex;
@@ -1144,6 +1153,13 @@ label {
   }
   .me {
     order: 1;
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .me .chip {
+    min-width: 0;
   }
   .nav {
     order: 2;

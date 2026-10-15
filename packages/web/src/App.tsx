@@ -79,7 +79,9 @@ export function App() {
               </button>
               {signedIn ? (
                 <>
-                  <span className="chip">{me?.displayName}</span>
+                  <span className="chip">
+                    <span className="chip-name">{me?.displayName}</span>
+                  </span>
                   <a href="/cdn-cgi/access/logout" className="small signout">
                     Se déconnecter
                   </a>
@@ -91,7 +93,7 @@ export function App() {
                   onClick={() => choose(null)}
                   title="Changer d’identité"
                 >
-                  {me?.displayName}
+                  <span className="chip-name">{me?.displayName}</span>
                 </button>
               )}
             </>

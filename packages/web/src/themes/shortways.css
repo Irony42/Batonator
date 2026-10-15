@@ -1,6 +1,8 @@
-/* Shortways style: the company charter (blues, ink, Metropolis), light and dark.
-   Brand blues fail contrast as small text on white: they colour frames, badges and bars only.
-   Text accents use the charter's navy; warm accents use its dark orange with ink text. */
+/* Shortways theme: the company charter, in the language of the Shortways HTML reports.
+   White page under a brand-blue band, #F4F8FB cards, heavy Metropolis titles with a short blue
+   bar, navy for small accent text. Brand blues (#52C5F7, #38ABDD) fail contrast as text on white
+   (1.96:1 and 2.6:1): they draw bands, bars, borders and discs only. Dark mode follows the
+   reports' dark tokens, where the brand blue is readable as text. */
 @font-face {
   font-family: 'Metropolis';
   font-weight: 400;
@@ -35,108 +37,265 @@
 
 :root[data-style='shortways'] {
   --brand: #52c5f7;
-  --board: #ffffff;
-  --board-frame: #52c5f7;
-  --bg: #f4f8fb;
+  --brand-deep: #38abdd;
+  --navy: #2c4a8c;
+  --card: #f4f8fb;
+  --accent: #2c4a8c;
+  --bg: #ffffff;
   --surface: #ffffff;
+  --board: #ffffff;
+  --board-frame: #dbe5ec;
   --ink: #1f1f1f;
   --ink-soft: #4a4f57;
   --line: #dbe5ec;
+  /* Tallies, bars and the main button in navy; the fifth stroke and highlights in brand blue. */
   --marker-blue: #2c4a8c;
-  --marker-red: #e8701a;
-  --on-red: #1f1f1f;
-  /* Orange text on white is 3:1: errors use it darkened with the ink. */
-  --error: color-mix(in srgb, #e8701a 62%, #1f1f1f);
-  --postit: #e3f5fd;
-  --podium-2: #f4f8fb;
-  --podium-3: #fdebdd;
+  --marker-red: #2c4a8c;
+  --on-red: #ffffff;
+  --error: #b3261e;
+  --postit: #f4f8fb;
   --postit-ink: #1f1f1f;
+  --podium-2: #f4f8fb;
+  --podium-3: #f4f8fb;
   --focus: #2c4a8c;
+  --bar-fill: #38abdd;
   /* Metropolis has no middle dot: "·" falls back to Inter. */
   --hand: 'Metropolis', 'Inter', system-ui, sans-serif;
+  --sans: 'Metropolis', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --title-font: var(--hand);
   --display-font: var(--hand);
   --title-weight: 800;
-  --tile-border: 1px solid #dbe5ec;
-  --tile-shadow: 0 2px 12px rgba(44, 74, 140, 0.08);
-  --hero-bg: #2c4a8c;
-  --hero-ink: #ffffff;
+  --radius-l: 12px;
+  --tile-bg: #f4f8fb;
+  --tile-ink: #1f1f1f;
+  --tile-border: 0;
+  --tile-radius: 12px;
+  --tile-shadow: none;
+  --hero-bg: #f4f8fb;
+  --hero-ink: #1f1f1f;
   --hero-border: 0;
   --rank-bg: #ffffff;
   --rank-border: 1px solid #dbe5ec;
-  --streak-bg: #e3f5fd;
+  --streak-bg: #f4f8fb;
   --streak-ink: #1f1f1f;
-  --rewind-bg: #e8701a;
-  --rewind-ink: #1f1f1f;
-  --sans: 'Metropolis', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rewind-bg: #2c4a8c;
+  --rewind-ink: #ffffff;
+  --moment-bg: #ffffff;
+  --moment-ink: #1f1f1f;
+  /* Avatars in the charter's data palette, ink initials. */
+  --avatar-0: #52c5f7;
+  --avatar-1: #3bb8a0;
+  --avatar-2: #4caf62;
+  --avatar-3: #f5a623;
+  --avatar-4: #9fd8f5;
+  --avatar-5: #e8701a;
+  --avatar-ink: #1f1f1f;
 }
 
 :root[data-style='shortways'][data-theme='dark'] {
-  --board: #1b2430;
-  --board-frame: #38abdd;
+  --card: #1b2430;
+  --accent: #52c5f7;
   --bg: #0f141a;
   --surface: #151c24;
+  --board: #151c24;
+  --board-frame: #2d3a48;
   --ink: #e9eef3;
   --ink-soft: #aab6c2;
   --line: #2d3a48;
   --marker-blue: #52c5f7;
-  --marker-red: #f5a623;
-  --on-red: #1f1f1f;
-  --error: #f5a623;
+  --marker-red: #52c5f7;
+  --on-red: #0f141a;
+  --error: #ff8a80;
+  --postit: #1b2430;
+  --postit-ink: #e9eef3;
+  --podium-2: #1b2430;
+  --podium-3: #1b2430;
+  --focus: #52c5f7;
   --bar-fill: #52c5f7;
-  --tile-border: 1px solid #2d3a48;
-  --hero-bg: #16233b;
+  --tile-bg: #1b2430;
+  --tile-ink: #e9eef3;
+  --hero-bg: #1b2430;
   --hero-ink: #e9eef3;
   --rank-bg: #151c24;
   --rank-border: 1px solid #2d3a48;
   --streak-bg: #1b2430;
   --streak-ink: #e9eef3;
-  --rewind-bg: #f5a623;
-  --rewind-ink: #1f1f1f;
-  --postit: #cdeefc;
-  --postit-ink: #1f1f1f;
-  --focus: #f5a623;
+  --rewind-bg: #52c5f7;
+  --rewind-ink: #0f141a;
+  --moment-bg: #151c24;
+  --moment-ink: #e9eef3;
 }
 
-/* Metropolis is wider and heavier than the handwriting font: smaller, tighter titles. */
-:root[data-style='shortways'] .hand {
+/* The reports' top band. */
+:root[data-style='shortways'] body {
+  border-top: 8px solid var(--brand);
+}
+
+/* Titles: heavy, with the short brand-blue bar under them. */
+:root[data-style='shortways'] :is(.tile-title, .panel h1, .panel h2) {
+  font-family: var(--hand);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
-:root[data-style='shortways'] .logo {
-  font-size: 1.8rem;
-}
-
-:root[data-style='shortways'] .board-name {
+:root[data-style='shortways'] .tile-title {
   font-size: 1.25rem;
 }
 
+:root[data-style='shortways'] .tile-title::after,
+:root[data-style='shortways'] .panel h1:not(.sr-only)::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--brand-deep);
+}
+
+:root[data-style='shortways'] .panel h1:not(.sr-only)::after {
+  width: 80px;
+  margin-top: 12px;
+}
+
+/* Labels: uppercase, tracked, navy (brand blue in dark). */
+:root[data-style='shortways'] :is(.tile-kicker, .give-kicker, .moment-kicker) {
+  color: var(--accent);
+  font: 700 0.75rem/1.2 var(--sans);
+  letter-spacing: 0.12em;
+  opacity: 1;
+}
+
+:root[data-style='shortways'] .panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* Hero: the reports' summary block, a card with a brand-blue rule on the left. */
+:root[data-style='shortways'] .tile-hero {
+  border-left: 6px solid var(--brand);
+}
+
 :root[data-style='shortways'] .hero-name {
+  color: var(--accent);
   font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
-:root[data-style='shortways'] .hero-tally .tally-stroke {
-  stroke: #ffffff;
+:root[data-style='shortways'] :is(.hero-count strong, .streak-value strong) {
+  color: var(--accent);
+  font-weight: 800;
 }
 
-:root[data-style='shortways'] .hero-tally .tally-cross {
-  stroke: #f5a623;
+:root[data-style='shortways'] .tally-cross {
+  stroke: var(--brand);
 }
 
-:root[data-style='shortways'] .board-title,
-:root[data-style='shortways'] .panel h1 {
-  font-size: 1.9rem;
+:root[data-style='shortways'] :is(.pack-dots, .streak-dots) {
+  color: var(--accent);
 }
 
+/* Ranking: a table, rows separated by thin lines, mine on a card with the brand rule. */
+:root[data-style='shortways'] .board-row {
+  border-top: 1px solid var(--line);
+}
+
+:root[data-style='shortways'] .board-row.is-me {
+  border-left: 4px solid var(--brand);
+  background: var(--card);
+}
+
+:root[data-style='shortways'] .board-name {
+  font: 700 1.1rem/1.2 var(--hand);
+}
+
+:root[data-style='shortways'] .board-count {
+  font: 800 1.35rem/1 var(--hand);
+  color: var(--accent);
+}
+
+:root[data-style='shortways'] .me-tag {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+:root[data-style='shortways'][data-theme='dark'] .me-tag {
+  background: var(--brand);
+  color: #0f141a;
+}
+
+:root[data-style='shortways'] .board-give {
+  border: 2px solid var(--line);
+  color: var(--accent);
+}
+
+:root[data-style='shortways'] .board-give:hover {
+  border-color: var(--brand-deep);
+  background: var(--card);
+}
+
+/* Buttons and chips: navy with white text (brand blue with dark text in dark mode). */
+:root[data-style='shortways'] :is(.btn, .tile-cta, .chip, .tab) {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+
+:root[data-style='shortways'] .nav a[aria-current='page'] {
+  border-bottom-color: var(--brand-deep);
+}
+
+:root[data-style='shortways'] :is(.chip[aria-pressed='true'], .tab-on) {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+:root[data-style='shortways'][data-theme='dark'] :is(.chip[aria-pressed='true'], .tab-on) {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #0f141a;
+}
+
+/* Quotes: no post-it, a card with the brand rule. */
 :root[data-style='shortways'] .postit {
-  font-size: 1.4rem;
+  font: 700 1.35rem/1.35 var(--hand);
   transform: none;
-  border-left: 6px solid var(--brand, #52c5f7);
+  box-shadow: none;
+  border-left: 6px solid var(--brand);
+  border-radius: 12px;
 }
 
-/* Rewind slides: the charter's data palette instead of the whiteboard markers. */
+:root[data-style='shortways'] .podium-note {
+  transform: none;
+  box-shadow: none;
+  border-top: 4px solid var(--brand);
+  border-radius: 12px;
+}
+
+:root[data-style='shortways'] .podium-quote {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+:root[data-style='shortways'] .podium-plinth {
+  background: var(--navy);
+  color: #ffffff;
+  font-family: var(--hand);
+  font-weight: 800;
+}
+
+:root[data-style='shortways'][data-theme='dark'] .podium-plinth {
+  background: var(--brand);
+  color: #0f141a;
+}
+
+:root[data-style='shortways'] .top-entry {
+  background: var(--card);
+  border: 0;
+}
+
+/* Rewind slides in the charter's data palette. */
 :root[data-style='shortways'] .deck.tone-2 {
   --tone: #3bb8a0;
 }
@@ -147,6 +306,29 @@
 
 :root[data-style='shortways'] .deck.tone-4 {
   --tone: #4caf62;
+}
+
+/* The moment: a white card under the brand band, like a report's cover. */
+:root[data-style='shortways'] .moment {
+  border: 0;
+  border-top: 8px solid var(--brand);
+}
+
+:root[data-style='shortways'] .moment-title {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+:root[data-style='shortways'] .moment-confetti span {
+  background: var(--brand);
+}
+
+:root[data-style='shortways'] .moment-confetti span:nth-child(3n) {
+  background: #3bb8a0;
+}
+
+:root[data-style='shortways'] .moment-confetti span:nth-child(3n + 1) {
+  background: #f5a623;
 }
 
 /* On a phone the badge (48 px, the charter's minimum) and the name do not fit with the identity:
@@ -162,22 +344,6 @@
   }
 }
 
-:root[data-style='shortways'] .podium-note {
-  transform: none;
-  border-top: 4px solid var(--brand, #52c5f7);
-}
-
-:root[data-style='shortways'] .podium-quote {
-  font-size: 1.05rem;
-}
-
-/* Avatars in the charter's data palette, ink initials. */
-:root[data-style='shortways'] {
-  --avatar-0: #52c5f7;
-  --avatar-1: #3bb8a0;
-  --avatar-2: #4caf62;
-  --avatar-3: #f5a623;
-  --avatar-4: #e8701a;
-  --avatar-5: #9fd8f5;
-  --avatar-ink: #1f1f1f;
+:root[data-style='shortways'][data-theme='dark'] .tally-cross {
+  stroke: #ffffff;
 }

@@ -108,6 +108,27 @@ describe('API', () => {
     expect((await call('GET', '/top?period=decade')).status).toBe(422);
   });
 
+  it('lists the jokes waiting for my vote, and only for a known member', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const lou = await join('Lou');
+    const given = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'à noter' },
+    });
+    const id = (given.json as JokeView).id;
+
+    const waiting = await call('GET', '/batons/to-rate', { as: lou });
+    expect(waiting.status).toBe(200);
+    expect((waiting.json as JokeView[]).map((j) => j.id)).toEqual([id]);
+    expect((await call('GET', '/batons/to-rate', { as: sam })).json as unknown[]).toEqual([]);
+
+    await call('PUT', `/batons/${id}/rating`, { as: lou, body: { value: 4 } });
+    expect((await call('GET', '/batons/to-rate', { as: lou })).json as unknown[]).toEqual([]);
+    expect((await call('GET', '/batons/to-rate')).status).toBe(401);
+  });
+
   it('keeps every bâton across a restart (persistence)', async () => {
     const first = boot();
     const alex = await first.join('Alex');

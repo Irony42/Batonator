@@ -10,6 +10,7 @@ import {
   joinWithAccount,
   jokeCalendar,
   localTime,
+  jokesToRate,
   jokeView,
   linkAccount,
   listMembers,
@@ -182,6 +183,13 @@ export function createApp({ service, account }: AppOptions) {
   api.get('/batons', (c) => {
     const limit = Math.min(100, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
     return c.json(feed(service.state, limit));
+  });
+
+  // Before '/batons/:id': otherwise "to-rate" would be read as an id.
+  api.get('/batons/to-rate', (c) => {
+    const viewerId = whoAmI(c);
+    if (!viewerId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour noter.');
+    return c.json(jokesToRate(service.state, viewerId, service.now()));
   });
 
   api.post('/batons', async (c) => {

@@ -495,6 +495,61 @@ a {
 }
 
 /* Feed */
+/* « À noter » */
+.to-rate h2 {
+  margin: 0 0 4px;
+}
+
+.to-rate-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.to-rate-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.to-rate-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.to-rate-quote {
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.to-rate-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(var(--target), 1fr));
+  gap: 6px;
+  max-width: 22rem;
+  margin-top: 4px;
+}
+
+.to-rate-value {
+  min-height: var(--target);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.to-rate-value:hover:not(:disabled) {
+  border-color: var(--marker-red);
+  background: color-mix(in srgb, var(--marker-red) 10%, var(--surface));
+}
+
 .feed {
   list-style: none;
   margin: 0;

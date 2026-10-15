@@ -6,6 +6,7 @@ import { featuredRewind } from '../rewindSlides';
 import { todayUtc } from '../format';
 import { Avatar } from './Avatar';
 import { Tally } from './Tally';
+import { ToRate } from './ToRate';
 
 interface Props {
   memberId: string;
@@ -81,6 +82,8 @@ export function Board({ memberId, litRow = null, onGive }: Props) {
           })}
         </ol>
       </section>
+
+      <ToRate memberId={memberId} />
 
       <section className="panel" aria-labelledby="feed-title">
         <div className="panel-head">

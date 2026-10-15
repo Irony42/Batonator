@@ -91,8 +91,22 @@ export function App() {
                     {me && <Avatar member={me} size="s" />}
                     <span className="chip-name">{me?.displayName}</span>
                   </span>
-                  <a href="/cdn-cgi/access/logout" className="small signout">
-                    Se déconnecter
+                  <a
+                    href="/cdn-cgi/access/logout"
+                    className="theme-toggle signout"
+                    aria-label="Se déconnecter"
+                    title="Se déconnecter"
+                  >
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                      <path
+                        d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </a>
                 </>
               ) : (

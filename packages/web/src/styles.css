@@ -135,6 +135,9 @@ a {
 }
 
 .app {
+  /* No theme decoration (tilt, tape, stamp) may widen the page: on a phone it would widen the
+     whole layout, dialogs included. */
+  overflow-x: clip;
   max-width: 960px;
   margin: 0 auto;
   padding: 0 16px 48px;
@@ -855,6 +858,9 @@ label {
   border-radius: var(--radius-l);
   padding: 0;
   width: min(560px, calc(100vw - 32px));
+  /* A big team makes the form taller than the screen: it scrolls, its button stays reachable. */
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
   background: var(--surface);
   color: var(--ink);
 }
@@ -865,6 +871,8 @@ label {
 
 .give {
   display: grid;
+  /* Never wider than the dialog, whatever the longest name in the team. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding: 20px;
 }
@@ -909,6 +917,8 @@ label {
 
 .who-option {
   position: relative;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 6px;

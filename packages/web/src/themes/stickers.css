@@ -354,7 +354,8 @@
   }
 }
 
-/* The home page: stickers need room for their outline, and the hero spans two rows. */
+/* The home page: stickers need room for their outline. Tiles that grow with the data (ranking,
+   « À noter », recent) stay straight: a tilt widens a tall tile beyond a phone screen. */
 :root[data-style='stickers'] .bento {
   gap: 28px 24px;
   padding: 10px 6px 6px;
@@ -534,7 +535,7 @@
 
 /* The ranking: sky blue, white rows for you, a star stuck on the corner. */
 :root[data-style='stickers'] .tile-ranking {
-  transform: rotate(1.1deg);
+  transform: none;
 }
 
 :root[data-style='stickers'] .tile-ranking::after,
@@ -670,7 +671,7 @@
 /* « À noter »: a sheet of ruled notebook paper, five candy stickers to rate with. */
 :root[data-style='stickers'] .tile-rate {
   padding-left: 38px;
-  transform: rotate(-0.6deg);
+  transform: none;
 }
 
 :root[data-style='stickers'] .tile-rate::after {
@@ -743,7 +744,7 @@
 
 /* Latest bâtons: a paper sticker, a pill for the votes. */
 :root[data-style='stickers'] .tile-recent {
-  transform: rotate(0.7deg);
+  transform: none;
 }
 
 :root[data-style='stickers'] .feed-item > span:last-child {
@@ -911,7 +912,6 @@
 }
 
 :root[data-style='stickers'] .dialog {
-  overflow: visible;
   border-radius: 22px;
   box-shadow:
     0 0 0 6px #ffffff,

@@ -269,6 +269,27 @@ for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Alb
   });
 }
 
+// A big team makes the give form taller than the screen: it must scroll to its button in every theme.
+for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+  test(`keeps the give form usable with a big team in the ${theme} theme`, async ({
+    page,
+    team,
+  }) => {
+    const alex = await team.join('Alex');
+    for (let i = 0; i < 25; i += 1) await team.join(`Collègue ${i}`);
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 520 });
+    await openAs(page, alex.id);
+    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    // Long names in a long ranking must not push the page wider than the screen.
+    const width = page.viewportSize()!.width;
+    expect(await page.evaluate(() => window.innerWidth)).toBe(width);
+    await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+    await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
+    await expect(dialog.getByText('Choisis qui a fait la blague.')).toBeVisible();
+  });
+}
+
 // The undo toast floats over everything, whatever the theme stacks in its tiles.
 for (const theme of ['Tableau', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
   test(`keeps the undo toast on top in the ${theme} theme`, async ({ page, team }) => {

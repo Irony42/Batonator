@@ -13,6 +13,9 @@
   --on-red: #ffffff;
   --postit: #fff1a6;
   --postit-ink: #2b2b2b;
+  /* Second and third post-its of the podium (dark ink on both themes). */
+  --podium-2: #dce8fb;
+  --podium-3: #ffdcc8;
   --focus: #2357c6;
   --hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -717,13 +720,95 @@ label {
   border: 1px solid var(--line);
 }
 
-.podium-1 {
-  background: var(--postit);
-  color: var(--postit-ink);
+/* Podium: three post-its on plinths, 2 - 1 - 3 from left to right (list order stays 1, 2, 3). */
+.podium {
+  list-style: none;
+  margin: 8px 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 12px;
 }
 
-.podium-1 .muted {
-  color: #5a5a5a;
+.podium-1 {
+  order: 2;
+}
+
+.podium-2 {
+  order: 1;
+}
+
+.podium-3 {
+  order: 3;
+}
+
+.podium-note {
+  display: grid;
+  gap: 6px;
+  padding: 14px 14px 12px;
+  background: var(--postit);
+  color: var(--postit-ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-s);
+  transform: rotate(-1.5deg);
+}
+
+.podium-2 .podium-note {
+  background: var(--podium-2);
+  transform: rotate(1deg);
+}
+
+.podium-3 .podium-note {
+  background: var(--podium-3);
+  transform: rotate(2deg);
+}
+
+.podium-1 .podium-note {
+  min-height: 9rem;
+}
+
+.podium-quote {
+  font-size: 1.35rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.podium-meta {
+  opacity: 0.8;
+}
+
+.podium-note .top-score {
+  justify-items: start;
+  text-align: left;
+}
+
+.podium-plinth {
+  display: grid;
+  place-items: center;
+  margin-top: 10px;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.podium-1 .podium-plinth {
+  height: 64px;
+}
+
+.podium-2 .podium-plinth {
+  height: 46px;
+}
+
+.podium-3 .podium-plinth {
+  height: 34px;
+}
+
+.top-score .rating-gauge span {
+  width: 6px;
+  height: 10px;
 }
 
 .top-rank {
@@ -1171,6 +1256,28 @@ label {
   }
   .rating-options {
     grid-template-columns: 1fr;
+  }
+  /* Podium in reading order on a phone, plinths beside the notes. */
+  .podium {
+    grid-template-columns: 1fr;
+  }
+  .podium-step {
+    order: 0;
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .podium-1 .podium-note {
+    min-height: 0;
+  }
+  .podium-plinth,
+  .podium-1 .podium-plinth,
+  .podium-2 .podium-plinth,
+  .podium-3 .podium-plinth {
+    height: auto;
+    margin: 0;
+    border-radius: var(--radius-s);
   }
   .rating-option {
     grid-template-columns: 2.2rem auto 1fr;

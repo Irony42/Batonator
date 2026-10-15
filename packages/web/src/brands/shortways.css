@@ -48,6 +48,8 @@
   /* Orange text on white is 3:1: errors use it darkened with the ink. */
   --error: color-mix(in srgb, #e8701a 62%, #1f1f1f);
   --postit: #e3f5fd;
+  --podium-2: #f4f8fb;
+  --podium-3: #fdebdd;
   --postit-ink: #1f1f1f;
   --focus: #2c4a8c;
   /* Metropolis has no middle dot: "·" falls back to Inter. */
@@ -121,4 +123,13 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+:root[data-style='shortways'] .podium-note {
+  transform: none;
+  border-top: 4px solid var(--brand, #52c5f7);
+}
+
+:root[data-style='shortways'] .podium-quote {
+  font-size: 1.05rem;
 }

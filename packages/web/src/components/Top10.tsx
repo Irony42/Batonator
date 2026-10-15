@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RULES, type TopPeriod } from '@batonator/domain';
+import { RULES, type TopEntry, type TopPeriod } from '@batonator/domain';
 import { api } from '../api';
 import { formatScore, plural } from '../format';
 import { href } from '../router';
@@ -15,6 +15,8 @@ const PERIODS: { value: TopPeriod; label: string }[] = [
 export function Top10() {
   const [period, setPeriod] = useState<TopPeriod>('all');
   const top = useQuery({ queryKey: ['top', period], queryFn: () => api.top(period) });
+  const podium = top.data?.slice(0, 3) ?? [];
+  const rest = top.data?.slice(3) ?? [];
 
   return (
     <section className="panel" aria-labelledby="top-title">
@@ -42,27 +44,59 @@ export function Top10() {
           pour entrer au classement.
         </p>
       )}
-      <ol className="top">
-        {top.data?.map((entry) => (
-          <li
-            key={entry.id}
-            className={`top-entry${entry.rank <= 3 ? ` podium podium-${entry.rank}` : ''}`}
-          >
-            <span className="top-rank hand">{entry.rank}</span>
-            <a href={href.joke(entry.id)} className="top-body">
-              <span className="top-quote">« {entry.quote} »</span>
-              <span className="muted small">
-                {entry.target.displayName} · bâton de {entry.giver.displayName} ·{' '}
-                {plural(entry.votes, 'vote', 'votes')}
+      {podium.length > 0 && (
+        <ol className="podium" aria-label="Podium">
+          {podium.map((entry) => (
+            <li key={entry.id} className={`podium-step podium-${entry.rank}`}>
+              <a href={href.joke(entry.id)} className="podium-note">
+                <span className="podium-quote hand">« {entry.quote} »</span>
+                <span className="podium-meta small">
+                  {entry.target.displayName} · {plural(entry.votes, 'vote', 'votes')}
+                </span>
+                <Score entry={entry} />
+              </a>
+              <span className="podium-plinth hand" aria-hidden="true">
+                {entry.rank}
               </span>
-            </a>
-            <span className="top-score">
-              <strong>{formatScore(entry.score)}</strong>
-              <span className="small">{entry.label}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      )}
+      {rest.length > 0 && (
+        <ol className="top" start={4} aria-label="La suite du classement">
+          {rest.map((entry) => (
+            <li key={entry.id} className="top-entry">
+              <span className="top-rank hand" aria-hidden="true">
+                {entry.rank}
+              </span>
+              <a href={href.joke(entry.id)} className="top-body">
+                <span className="top-quote">« {entry.quote} »</span>
+                <span className="muted small">
+                  {entry.target.displayName} · bâton de {entry.giver.displayName} ·{' '}
+                  {plural(entry.votes, 'vote', 'votes')}
+                </span>
+              </a>
+              <Score entry={entry} />
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
+  );
+}
+
+/** The score, its name, and a five-notch gauge to tell 4.1 from 4.3 at a glance. */
+function Score({ entry }: { entry: TopEntry }) {
+  const filled = Math.min(5, Math.max(1, Math.round(entry.score)));
+  return (
+    <span className="top-score">
+      <strong>{formatScore(entry.score)}</strong>
+      <span className="rating-gauge" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <span key={n} className={n <= filled ? 'on' : undefined} />
+        ))}
+      </span>
+      <span className="small">{entry.label}</span>
+    </span>
   );
 }

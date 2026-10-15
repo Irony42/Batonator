@@ -5,6 +5,7 @@ import { api } from './api';
 import { useBrandStyle } from './brands';
 import { useIdentity } from './identity';
 import { href, useRoute } from './router';
+import { Avatar } from './components/Avatar';
 import { Board } from './components/Board';
 import { GiveBaton } from './components/GiveBaton';
 import { IdentityPicker } from './components/IdentityPicker';
@@ -79,7 +80,10 @@ export function App() {
               </button>
               {signedIn ? (
                 <>
-                  <span className="chip">{me?.displayName}</span>
+                  <span className="chip chip-me">
+                    {me && <Avatar member={me} size="s" />}
+                    {me?.displayName}
+                  </span>
                   <a href="/cdn-cgi/access/logout" className="small signout">
                     Se déconnecter
                   </a>
@@ -87,11 +91,13 @@ export function App() {
               ) : (
                 <button
                   type="button"
-                  className="chip"
+                  className="chip chip-me"
                   onClick={() => choose(null)}
                   title="Changer d’identité"
                 >
+                  {me && <Avatar member={me} size="s" />}
                   {me?.displayName}
+                  <span aria-hidden="true">▾</span>
                 </button>
               )}
             </>

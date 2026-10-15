@@ -26,7 +26,9 @@
     "vitest": "^5.0.3"
   },
   "dependencies": {
+    "@fontsource/archivo-black": "5.3.0",
     "@fontsource/caveat": "5.3.0",
+    "@fontsource/dm-sans": "5.3.0",
     "@fontsource/inter": "5.3.0"
   }
 }

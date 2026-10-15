@@ -22,6 +22,23 @@ export const THEMES: readonly ThemeDef[] = [
     label: 'Shortways',
     logo: { src: '/brands/shortways/logo-blanc.png', alt: 'Shortways' },
   },
+  {
+    id: 'brutal',
+    label: 'Néo-brutal',
+    words: {
+      heroKicker: 'LE ROI DE LA BLAGUE POURRIE',
+      rankingTitle: 'LE CLASSEMENT',
+      streakTitle: 'SÉRIE EN COURS',
+      rewindTitle: 'REWIND',
+      rewindCta: 'DÉCOUVRIR',
+      toRateTitle: 'À NOTER',
+      recentTitle: 'DERNIERS BÂTONS',
+      giveKicker: 'BALANCE TON POTE',
+      packCompleteTitle: 'PAQUET COMPLET !',
+      packCompleteLine: (name, count) => `${name} passe à ${count} bâtons. On barre, on tamponne.`,
+      packCompleteClose: 'OK, BIEN NOTÉ',
+    },
+  },
 ];
 
 const DEFAULT = THEMES[0]!;

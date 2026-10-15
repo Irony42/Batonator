@@ -346,8 +346,11 @@
     transition: transform 0.15s ease-out;
   }
 
+  /* Hover lifts the shadow, not the button: moving it from under the pointer makes it flicker. */
   :root[data-style='stickers'] .btn-red:hover:not(:disabled) {
-    transform: rotate(0deg) translateY(-2px);
+    box-shadow:
+      0 0 0 4px #ffffff,
+      0 12px 16px -2px rgba(42, 30, 26, 0.45);
   }
 }
 

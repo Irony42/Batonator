@@ -1,6 +1,6 @@
 {
   "name": "@batonator/worker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
     "smoke": "node scripts/smoke.ts"
   },
   "dependencies": {
-    "@batonator/api": "1.0.0",
-    "@batonator/domain": "1.0.0"
+    "@batonator/api": "1.1.0",
+    "@batonator/domain": "1.1.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261013.1",

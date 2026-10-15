@@ -16,6 +16,10 @@ export interface Env {
   ACCESS_TEAM_DOMAIN?: string;
   /** Access application "Application Audience (AUD) Tag", set at deploy. */
   ACCESS_AUD?: string;
+  /** Public address of the app, for links sent outside it (Teams). */
+  APP_URL: string;
+  /** Secret: the Teams workflow webhook. Unset, nothing is posted to Teams (#50). */
+  TEAMS_WEBHOOK_URL?: string;
 }
 
 /**

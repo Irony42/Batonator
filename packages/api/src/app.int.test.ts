@@ -27,11 +27,11 @@ let dbPath: string;
 let now: number;
 let stores: SqliteEventStore[];
 
-function boot() {
+function boot(options: { onBatonGiven?: (batonId: string) => void } = {}) {
   const store = new SqliteEventStore(dbPath);
   stores.push(store);
   const service = new BatonatorService(store, { now: () => new Date(now) }, randomUUID);
-  const app = createApp({ service });
+  const app = createApp({ service, ...options });
   const call = async (
     method: string,
     path: string,
@@ -189,6 +189,32 @@ describe('API', () => {
     expect(third.json).toMatchObject({ error: { code: 'QUOTA' } });
     expect((await call('GET', '/batons/nope')).status).toBe(404);
     expect((await call('GET', '/nope')).status).toBe(404);
+  });
+
+  it('reports each given bâton, and a failing report never fails the bâton (#50)', async () => {
+    const reported: string[] = [];
+    const { call, join } = boot({
+      onBatonGiven: (id) => {
+        reported.push(id);
+        throw new Error('Teams is down');
+      },
+    });
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+
+    const given = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'Hop' },
+    });
+    expect(given.status).toBe(201);
+    expect(reported).toEqual([(given.json as JokeView).id]);
+
+    const refused = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: 'nobody', quote: 'x' },
+    });
+    expect(refused.status).toBeGreaterThanOrEqual(400);
+    expect(reported).toHaveLength(1);
   });
 
   it('undoes within 60 seconds only', async () => {

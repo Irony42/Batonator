@@ -59,6 +59,11 @@ export interface AppOptions {
    * Without it, the app runs in local mode: no authentication, picker identity.
    */
   account?: AccountReader;
+  /**
+   * Called after a bâton is given (e.g. to tell the team on Teams). It must not throw or block:
+   * the bâton is already saved, a notification problem never fails the request.
+   */
+  onBatonGiven?: (batonId: string) => void;
 }
 
 const STATUS: Record<
@@ -86,7 +91,7 @@ const giveBody = z.object({
 const rateBody = z.object({ value: z.number() });
 const linkBody = z.object({ memberId: z.string().min(1) });
 
-export function createApp({ service, account }: AppOptions) {
+export function createApp({ service, account, onBatonGiven }: AppOptions) {
   const app = new Hono();
   const api = new Hono();
 
@@ -203,6 +208,11 @@ export function createApp({ service, account }: AppOptions) {
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
     const event = result.value[0] as Extract<DomainEvent, { type: 'BatonGiven' }>;
+    try {
+      onBatonGiven?.(event.data.batonId);
+    } catch (error) {
+      console.error('onBatonGiven failed', error);
+    }
     return c.json(jokeView(service.state, event.data.batonId, giverId, service.now()), 201);
   });
 

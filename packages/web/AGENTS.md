@@ -9,8 +9,9 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   (Cloudflare Access): the linked member, or `WelcomeScreen` on first sign-in ("C'est moi" or
   join). No identity switch and a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
 - `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
-- `styles.css` — whiteboard theme (light) and chalkboard (dark) as CSS variables. Respect
-  `prefers-reduced-motion`.
+- `styles.css` — whiteboard theme (light) and anthracite slate (dark) as CSS variables; dark applies
+  under `html[data-theme='dark']`. `theme.ts` holds the light / dark choice (stored, else the system
+  preference); `index.html` sets `data-theme` before the first paint. Respect `prefers-reduced-motion`.
 - Types come from `@batonator/domain` (read models), never redeclared here.
 
 UI copy is French. Every interactive element is reachable by keyboard and has an accessible name:

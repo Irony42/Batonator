@@ -170,6 +170,21 @@ test('keeps enough contrast in dark mode (chalkboard)', async ({ page, team }) =
   }
 });
 
+test('switches between light and dark and remembers the choice', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openAs(page, alex.id);
+  const toggle = page.getByRole('button', { name: 'Thème sombre' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  // The stored choice wins over the system preference, from the first paint.
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('downloads every bâton as a CSV file', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

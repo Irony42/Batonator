@@ -19,23 +19,23 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --board: #1f242b;
-    --board-frame: #5a4632;
-    --bg: #14171c;
-    --surface: #1b1f25;
-    --ink: #eef1f5;
-    --ink-soft: #a7b0bc;
-    --line: #343b45;
-    --marker-blue: #f2f4f7;
-    --marker-red: #ff8a7a;
-    --on-red: #1c1310;
-    --postit: #e9d77c;
-    --postit-ink: #2b2b2b;
-    --focus: #ffd866;
-    color-scheme: dark;
-  }
+/* Dark: data-theme is set before the first paint (index.html), from the choice stored in this
+   browser or else the system preference, and kept in sync by useTheme. */
+:root[data-theme='dark'] {
+  --board: #1f242b;
+  --board-frame: #5a4632;
+  --bg: #14171c;
+  --surface: #1b1f25;
+  --ink: #eef1f5;
+  --ink-soft: #a7b0bc;
+  --line: #343b45;
+  --marker-blue: #f2f4f7;
+  --marker-red: #ff8a7a;
+  --on-red: #1c1310;
+  --postit: #e9d77c;
+  --postit-ink: #2b2b2b;
+  --focus: #ffd866;
+  color-scheme: dark;
 }
 
 * {
@@ -126,9 +126,24 @@ a {
 
 .me {
   margin-left: auto;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
 /* Buttons and chips */

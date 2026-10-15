@@ -12,6 +12,7 @@ import { MemberPage } from './components/MemberPage';
 import { RewindList } from './components/RewindList';
 import { RewindPlayer } from './components/RewindPlayer';
 import { StatsPage } from './components/StatsPage';
+import { ThemeToggle } from './components/ThemeToggle';
 import { Top10 } from './components/Top10';
 import { UndoToast } from './components/UndoToast';
 import { WelcomeScreen } from './components/WelcomeScreen';
@@ -58,30 +59,33 @@ export function App() {
             </a>
           </nav>
         )}
-        {identified && (
-          <div className="me">
-            <button type="button" className="btn btn-red" onClick={() => setGiving(true)}>
-              + Mettre un bâton
-            </button>
-            {signedIn ? (
-              <>
-                <span className="chip">{me?.displayName}</span>
-                <a href="/cdn-cgi/access/logout" className="small">
-                  Se déconnecter
-                </a>
-              </>
-            ) : (
-              <button
-                type="button"
-                className="chip"
-                onClick={() => choose(null)}
-                title="Changer d’identité"
-              >
-                {me?.displayName}
+        <div className="me">
+          {identified && (
+            <>
+              <button type="button" className="btn btn-red" onClick={() => setGiving(true)}>
+                + Mettre un bâton
               </button>
-            )}
-          </div>
-        )}
+              {signedIn ? (
+                <>
+                  <span className="chip">{me?.displayName}</span>
+                  <a href="/cdn-cgi/access/logout" className="small">
+                    Se déconnecter
+                  </a>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => choose(null)}
+                  title="Changer d’identité"
+                >
+                  {me?.displayName}
+                </button>
+              )}
+            </>
+          )}
+          <ThemeToggle />
+        </div>
       </header>
 
       <main className="content">

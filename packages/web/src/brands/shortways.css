@@ -1,0 +1,111 @@
+/* Shortways style: the company charter (blues, ink, Metropolis), light and dark.
+   Brand blues fail contrast as small text on white: they colour frames, badges and bars only.
+   Text accents use the charter's navy; warm accents use its dark orange with ink text. */
+@font-face {
+  font-family: 'Metropolis';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/brands/shortways/fonts/Metropolis-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Metropolis';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/brands/shortways/fonts/Metropolis-SemiBold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Metropolis';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/brands/shortways/fonts/Metropolis-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Metropolis';
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/brands/shortways/fonts/Metropolis-ExtraBold.woff2') format('woff2');
+}
+
+:root[data-style='shortways'] {
+  --brand: #52c5f7;
+  --board: #ffffff;
+  --board-frame: #52c5f7;
+  --bg: #f4f8fb;
+  --surface: #ffffff;
+  --ink: #1f1f1f;
+  --ink-soft: #4a4f57;
+  --line: #dbe5ec;
+  --marker-blue: #2c4a8c;
+  --marker-red: #e8701a;
+  --on-red: #1f1f1f;
+  /* Orange text on white is 3:1: errors use it darkened with the ink. */
+  --error: color-mix(in srgb, #e8701a 62%, #1f1f1f);
+  --postit: #e3f5fd;
+  --postit-ink: #1f1f1f;
+  --focus: #2c4a8c;
+  /* Metropolis has no middle dot: "·" falls back to Inter. */
+  --hand: 'Metropolis', 'Inter', system-ui, sans-serif;
+  --sans: 'Metropolis', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+:root[data-style='shortways'][data-theme='dark'] {
+  --board: #1b2430;
+  --board-frame: #38abdd;
+  --bg: #0f141a;
+  --surface: #151c24;
+  --ink: #e9eef3;
+  --ink-soft: #aab6c2;
+  --line: #2d3a48;
+  --marker-blue: #52c5f7;
+  --marker-red: #f5a623;
+  --on-red: #1f1f1f;
+  --error: #f5a623;
+  --postit: #cdeefc;
+  --postit-ink: #1f1f1f;
+  --focus: #f5a623;
+}
+
+/* Metropolis is wider and heavier than the handwriting font: smaller, tighter titles. */
+:root[data-style='shortways'] .hand {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+:root[data-style='shortways'] .logo {
+  font-size: 1.8rem;
+}
+
+:root[data-style='shortways'] .board-name {
+  font-size: 1.35rem;
+}
+
+:root[data-style='shortways'] .board-title,
+:root[data-style='shortways'] .panel h1 {
+  font-size: 1.9rem;
+}
+
+:root[data-style='shortways'] .postit {
+  font-size: 1.4rem;
+  transform: none;
+  border-left: 6px solid var(--brand, #52c5f7);
+}
+
+/* Rewind slides: the charter's data palette instead of the whiteboard markers. */
+:root[data-style='shortways'] .deck.tone-2 {
+  --tone: #3bb8a0;
+}
+
+:root[data-style='shortways'] .deck.tone-3 {
+  --tone: #f5a623;
+}
+
+:root[data-style='shortways'] .deck.tone-4 {
+  --tone: #4caf62;
+}

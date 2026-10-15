@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { JokeView } from '@batonator/domain';
 import { api } from './api';
+import { useBrandStyle } from './brands';
 import { useIdentity } from './identity';
 import { href, useRoute } from './router';
 import { Board } from './components/Board';
@@ -12,6 +13,7 @@ import { MemberPage } from './components/MemberPage';
 import { RewindList } from './components/RewindList';
 import { RewindPlayer } from './components/RewindPlayer';
 import { StatsPage } from './components/StatsPage';
+import { StylePicker } from './components/StylePicker';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Top10 } from './components/Top10';
 import { UndoToast } from './components/UndoToast';
@@ -20,6 +22,7 @@ import { WelcomeScreen } from './components/WelcomeScreen';
 export function App() {
   const { memberId: pickedId, choose } = useIdentity();
   const route = useRoute();
+  const brand = useBrandStyle();
   // Who am I: the member picked in local mode, or the signed-in account (Cloudflare Access).
   const session = useQuery({ queryKey: ['me', pickedId], queryFn: () => api.me(pickedId) });
   const [giving, setGiving] = useState(false);
@@ -35,8 +38,13 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a href={href.board} className="logo hand">
-          Batonator
+        <a href={href.board} className="brand">
+          {brand.logo && (
+            <span className="brand-badge">
+              <img src={brand.logo.src} alt={brand.logo.alt} width="136" height="48" />
+            </span>
+          )}
+          <span className="logo hand">Batonator</span>
         </a>
         {identified && (
           <nav className="nav" aria-label="Navigation">
@@ -134,9 +142,12 @@ export function App() {
 
       <footer className="footer muted small">
         {/* Say "local" only when the server says so: online, a failed session is not local. */}
-        {session.data?.mode === 'dev'
-          ? 'Version locale · aucune donnée ne quitte cette machine'
-          : 'Accès réservé à l’équipe'}
+        <span>
+          {session.data?.mode === 'dev'
+            ? 'Version locale · aucune donnée ne quitte cette machine'
+            : 'Accès réservé à l’équipe'}
+        </span>
+        <StylePicker />
       </footer>
     </div>
   );

@@ -185,6 +185,27 @@ test('switches between light and dark and remembers the choice', async ({ page, 
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('offers the Shortways style, readable in light and dark', async ({ page, team }) => {
+  test.setTimeout(60_000);
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const baton = await team.give(alex.id, sam.id, 'blague aux couleurs de la boîte');
+  await openAs(page, alex.id);
+  await page.getByRole('button', { name: 'Shortways' }).click();
+  await expect(page.getByRole('img', { name: 'Shortways' })).toBeVisible();
+
+  for (const scheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const path of ['/#/', '/#/top', '/#/stats', `/#/blague/${baton.id}`]) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('html')).toHaveAttribute('data-style', 'shortways');
+      const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(results.violations.map((v) => `${scheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+    }
+  }
+});
+
 test('downloads every bâton as a CSV file', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

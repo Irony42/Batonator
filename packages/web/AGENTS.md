@@ -12,6 +12,10 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
 - `styles.css` — whiteboard theme (light) and anthracite slate (dark) as CSS variables; dark applies
   under `html[data-theme='dark']`. `theme.ts` holds the light / dark choice (stored, else the system
   preference); `index.html` sets `data-theme` before the first paint. Respect `prefers-reduced-motion`.
+- Styles ("chartes"): `brands.ts` lists them; each one picked in the footer sets `data-style` on
+  `<html>`. A style is one CSS file in `src/brands/` (rules under `[data-style='<id>']`, light and
+  `[data-theme='dark']`) plus its assets in `public/brands/<id>/` (logo, fonts with their licence).
+  Brand colours that fail contrast as text go on frames and badges only.
 - Types come from `@batonator/domain` (read models), never redeclared here.
 
 UI copy is French. Every interactive element is reachable by keyboard and has an accessible name:

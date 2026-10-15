@@ -82,7 +82,7 @@ a {
 }
 
 .error {
-  color: var(--marker-red);
+  color: var(--error, var(--marker-red));
   font-weight: 600;
 }
 
@@ -99,6 +99,29 @@ a {
   align-items: center;
   gap: 12px 24px;
   padding: 16px 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+/* A white logo on its brand colour (charter: never a blue logo on a busy background). */
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--brand, #52c5f7);
+}
+
+.brand-badge img {
+  display: block;
+  height: 32px;
+  width: auto;
 }
 
 .logo {
@@ -1039,7 +1062,28 @@ label {
 
 .footer {
   margin-top: 32px;
-  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.style-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.chip-small {
+  font-size: 0.85rem;
+  padding: 6px 12px;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
 }
 
 @media (max-width: 560px) {

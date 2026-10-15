@@ -6,7 +6,13 @@ import { plural } from '../format';
 import { BarChart } from './BarChart';
 import { JokeCalendar } from './JokeCalendar';
 
-const HOURS = Array.from({ length: 24 }, (_, h) => h);
+/** Hours worth drawing: the working day (9 h – 18 h), widened to the earliest and latest joke. */
+export function focusHours(byHour: number[]): number[] {
+  const active = byHour.flatMap((count, h) => (count > 0 ? [h] : []));
+  const from = Math.min(9, ...active);
+  const to = Math.max(18, ...active);
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
 
 /** When do bad jokes happen: by weekday and by hour, for the team or one member. */
 export function StatsPage() {
@@ -65,7 +71,7 @@ export function StatsPage() {
             />
             <BarChart
               title="Par heure (heure de Paris où le bâton a été mis)"
-              bars={HOURS.map((h) => ({
+              bars={focusHours(stats.data.byHour).map((h) => ({
                 label: `${h} h`,
                 short: h % 3 === 0 ? `${h}h` : '',
                 value: stats.data.byHour[h] ?? 0,

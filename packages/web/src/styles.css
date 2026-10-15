@@ -50,6 +50,12 @@
   --postit: #e9d77c;
   --postit-ink: #2b2b2b;
   --focus: #ffd866;
+  /* Chalk bars: hatched, not solid white blocks. */
+  --bar-fill: repeating-linear-gradient(
+    180deg,
+    rgb(242 244 247 / 0.85) 0 3px,
+    rgb(242 244 247 / 0.55) 3px 5px
+  );
   color-scheme: dark;
 }
 
@@ -874,6 +880,7 @@ label {
 }
 
 .bar-track {
+  position: relative;
   display: flex;
   align-items: flex-end;
   background: var(--bg);
@@ -883,12 +890,21 @@ label {
 
 .bar-fill {
   width: 100%;
-  background: var(--marker-blue);
+  background: var(--bar-fill, var(--marker-blue));
   border-radius: 4px 4px 0 0;
 }
 
 .bar.is-max .bar-fill {
   background: var(--marker-red);
+}
+
+/* The highest bar is always full height: its word sits on the red fill. */
+.bar-peak {
+  position: absolute;
+  inset: 4px 0 auto;
+  text-align: center;
+  font: 700 0.7rem/1 var(--sans);
+  color: var(--on-red);
 }
 
 .bar-label {

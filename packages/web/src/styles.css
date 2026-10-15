@@ -138,7 +138,7 @@ a {
   /* No theme decoration (tilt, tape, stamp) may widen the page: on a phone it would widen the
      whole layout, dialogs included. */
   overflow-x: clip;
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 16px 48px;
 }
@@ -223,10 +223,10 @@ a {
   cursor: pointer;
 }
 
+/* Sign out: an icon the size of the light / dark toggle, so a signed-in header stays on one line. */
 .signout {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target);
+  flex: 0 0 auto;
+  text-decoration: none;
 }
 
 .avatar {

@@ -476,13 +476,6 @@
   border-color: var(--ar-cyan);
 }
 
-:root[data-style='arcade'] .signout {
-  font-family: var(--title-font);
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
 /* Avatars: square pixel badges. The inline colour stays (white initials above 4.5:1). */
 :root[data-style='arcade'] .avatar {
   border-radius: 0;
@@ -1483,10 +1476,9 @@
   }
 }
 
-/* Wide screens: the pixel fonts are wide, tighten the top bar so it stays on one line. */
+/* Wide screens: the pixel fonts are wide, tighten the top bar so it fits on one line; it may still wrap rather than clip a control (#47). */
 @media (min-width: 1000px) {
   :root[data-style='arcade'] .topbar {
-    flex-wrap: nowrap;
     gap: 8px 14px;
   }
 
@@ -1497,10 +1489,6 @@
   :root[data-style='arcade'] .nav a {
     padding: 0 7px;
     letter-spacing: 0.02em;
-  }
-
-  :root[data-style='arcade'] .me {
-    flex-wrap: nowrap;
   }
 
   :root[data-style='arcade'] .give-fab {

@@ -41,3 +41,29 @@ test('the welcome screen has no detectable accessibility violations', async ({
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
+
+// Signed in, the header also holds « Se déconnecter »: it must stay on one line on a desktop,
+// with every control whole (issues #47, #48).
+for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+  test(`keeps the signed-in header whole in the ${theme} theme`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.includes('mobile'), 'desktop header');
+    const me = await signIn(page, testInfo, 'head');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${BASE}/`);
+    await page.getByLabel('Nouveau dans l’équipe ? Ton prénom').fill(me.name);
+    await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
+    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    await expect(page.getByRole('link', { name: 'Se déconnecter' })).toBeVisible();
+
+    const header = page.locator('header.topbar');
+    expect((await header.boundingBox())!.height).toBeLessThan(110);
+    const clipped = await header.locator('a, button').evaluateAll((els) => {
+      const app = document.querySelector('.app')!.getBoundingClientRect();
+      return els
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 0 && (r.left < app.left - 1 || r.right > app.right + 1))
+        .map(({ el }) => el.textContent?.trim() || el.getAttribute('aria-label'));
+    });
+    expect(clipped).toEqual([]);
+  });
+}

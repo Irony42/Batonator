@@ -222,14 +222,16 @@ function Recent({ memberId }: { memberId: string }) {
         {feed.data?.map((item) => (
           <li key={item.id}>
             <a href={href.joke(item.id)} className="feed-item">
+              {/* The teller first: the joke is theirs; who gave the bâton comes after (#38). */}
               <span className="feed-who">
-                <Avatar member={item.giver} size="s" />
-                <strong>{item.giver.displayName}</strong> → <Avatar member={item.target} size="s" />
+                <Avatar member={item.target} size="s" />
                 <strong>{item.target.displayName}</strong>
                 <span className="muted"> · {timeAgo(item.givenAt)}</span>
               </span>
               <span className="feed-quote">« {item.quote} »</span>
-              <span className="muted small">{plural(item.ratingCount, 'vote', 'votes')}</span>
+              <span className="muted small">
+                {plural(item.ratingCount, 'vote', 'votes')} · bâton de {item.giver.displayName}
+              </span>
             </a>
           </li>
         ))}

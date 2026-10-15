@@ -13,7 +13,17 @@ const row = (id: string, displayName: string, received: number) => ({
 
 const responses: Record<string, unknown> = {
   '/api/board': [row('m-vincent', 'Vincent', 3), row('m-olivier', 'Olivier', 1)],
-  '/api/batons?limit=6': [],
+  '/api/batons?limit=6': [
+    {
+      id: 'b-2',
+      target: { id: 'm-olivier', displayName: 'Olivier' },
+      giver: { id: 'm-pierre', displayName: 'Pierre' },
+      quote: 'C’est un must. Elon MUST',
+      jokeDate: '2026-10-15',
+      givenAt: '2026-10-15T08:00:00.000Z',
+      ratingCount: 1,
+    },
+  ],
   '/api/calendar': {
     weeks: [
       [
@@ -102,5 +112,22 @@ describe('Board', () => {
     const streak = screen.getByRole('region', { name: 'Série en cours' });
     expect(await within(streak).findByText('Record : 4 jours')).toBeInTheDocument();
     expect(within(streak).getByText('2')).toBeInTheDocument();
+  });
+
+  it('puts the teller first in the recent bâtons, the giver comes after (#38)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => Response.json(responses[url])),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Board memberId="m-vincent" onGive={() => {}} />
+      </QueryClientProvider>,
+    );
+    const recent = screen.getByRole('region', { name: 'Derniers bâtons' });
+    const item = await within(recent).findByRole('link', { name: /Elon MUST/ });
+    expect(item.textContent).toMatch(/^O?Olivier · /);
+    expect(item).toHaveTextContent('bâton de Pierre');
+    expect(item).not.toHaveTextContent('→');
   });
 });

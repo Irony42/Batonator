@@ -1221,3 +1221,14 @@
     font-size: 3.6rem;
   }
 }
+
+/* Avatars in the flat palette, black initials. */
+:root[data-style='brutal'] {
+  --avatar-0: #ffe14d;
+  --avatar-1: #ff5caa;
+  --avatar-2: #36f1b5;
+  --avatar-3: #ff7a1a;
+  --avatar-4: #8fb3ff;
+  --avatar-5: #c9a8ff;
+  --avatar-ink: #000000;
+}

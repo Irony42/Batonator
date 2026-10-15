@@ -170,3 +170,14 @@
 :root[data-style='shortways'] .podium-quote {
   font-size: 1.05rem;
 }
+
+/* Avatars in the charter's data palette, ink initials. */
+:root[data-style='shortways'] {
+  --avatar-0: #52c5f7;
+  --avatar-1: #3bb8a0;
+  --avatar-2: #4caf62;
+  --avatar-3: #f5a623;
+  --avatar-4: #e8701a;
+  --avatar-5: #9fd8f5;
+  --avatar-ink: #1f1f1f;
+}

@@ -1205,3 +1205,14 @@
     font-size: 2rem;
   }
 }
+
+/* Avatars as candy stickers, ink initials. */
+:root[data-style='stickers'] {
+  --avatar-0: #ff8fb1;
+  --avatar-1: #7cc8ff;
+  --avatar-2: #ffe27a;
+  --avatar-3: #c8a8ff;
+  --avatar-4: #9be7c4;
+  --avatar-5: #ffb38a;
+  --avatar-ink: #2a1e1a;
+}

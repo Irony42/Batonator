@@ -269,6 +269,38 @@ for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Alb
   });
 }
 
+// The undo toast floats over everything, whatever the theme stacks in its tiles.
+for (const theme of ['Tableau', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+  test(`keeps the undo toast on top in the ${theme} theme`, async ({ page, team }) => {
+    const alex = await team.join('Alex');
+    const sam = await team.join('Sam');
+    await openAs(page, alex.id);
+    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    await page.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
+    const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+    await dialog.getByLabel('La blague, mot pour mot').fill('par-dessus tout');
+    await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
+
+    const undo = page.getByRole('button', { name: /Annuler \(\d+ s\)/ });
+    await expect(undo).toBeVisible();
+    // Put the bento tiles under the toast, as when the page is scrolled to the Rewind tile.
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      document.querySelector('.tile-rewind')?.scrollIntoView({ block: 'end' });
+    });
+    // Every point of the toast must belong to the toast, not to a tile drawn over it.
+    const covered = await page.getByRole('status').evaluate((toast) => {
+      const box = toast.getBoundingClientRect();
+      const points = [0.1, 0.5, 0.9].flatMap((x) => [0.3, 0.7].map((y) => [x, y]));
+      return points.filter(([x, y]) => {
+        const hit = document.elementFromPoint(box.left + box.width * x!, box.top + box.height * y!);
+        return !hit || !toast.contains(hit);
+      }).length;
+    });
+    expect(covered).toBe(0);
+  });
+}
+
 test('celebrates a teammate’s fifth bâton', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

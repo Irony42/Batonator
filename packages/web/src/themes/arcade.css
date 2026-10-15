@@ -1482,3 +1482,41 @@
     filter: drop-shadow(0 0 8px rgba(255, 46, 151, 0.9));
   }
 }
+
+/* Wide screens: the pixel fonts are wide, tighten the top bar so it stays on one line. */
+@media (min-width: 1000px) {
+  :root[data-style='arcade'] .topbar {
+    flex-wrap: nowrap;
+    gap: 8px 14px;
+  }
+
+  :root[data-style='arcade'] .nav {
+    gap: 0;
+  }
+
+  :root[data-style='arcade'] .nav a {
+    padding: 0 7px;
+    letter-spacing: 0.02em;
+  }
+
+  :root[data-style='arcade'] .me {
+    flex-wrap: nowrap;
+  }
+
+  :root[data-style='arcade'] .give-fab {
+    padding: 0 12px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+}
+
+/* Avatars in the cabinet's neons, dark initials. */
+:root[data-style='arcade'] {
+  --avatar-0: #00f0ff;
+  --avatar-1: #ff2e97;
+  --avatar-2: #f9f871;
+  --avatar-3: #39ff14;
+  --avatar-4: #ff9f1c;
+  --avatar-5: #c38bff;
+  --avatar-ink: #0d0221;
+}

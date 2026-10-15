@@ -119,6 +119,77 @@ try {
   await dark.addInitScript((id) => localStorage.setItem('batonator.memberId', id), sam.id);
   await shot(await dark.newPage(), 'mobile-sombre', '#/');
 
+  // One home page per theme, and a few screens in the most playful ones.
+  const themed = async (
+    style: string,
+    scheme: 'light' | 'dark',
+    size: { width: number; height: number },
+    mobile = false,
+  ) => {
+    const context = await browser.newContext({
+      viewport: size,
+      deviceScaleFactor: mobile ? 2 : 1,
+      isMobile: mobile,
+      hasTouch: mobile,
+      locale: 'fr-FR',
+      reducedMotion: 'reduce',
+      colorScheme: scheme,
+    });
+    await context.addInitScript(
+      ([id, theme]) => {
+        localStorage.setItem('batonator.memberId', id!);
+        localStorage.setItem('batonator.style', theme!);
+      },
+      [sam.id, style],
+    );
+    return context.newPage();
+  };
+  const desk = { width: 1100, height: 760 };
+  const phone = { width: 390, height: 844 };
+  for (const [style, scheme] of [
+    ['tableau', 'light'],
+    ['arcade', 'dark'],
+    ['brutal', 'light'],
+    ['stickers', 'light'],
+    ['shortways', 'light'],
+  ] as const) {
+    await shot(await themed(style, scheme, desk), `theme-${style}`, '#/');
+  }
+  await shot(await themed('arcade', 'dark', phone, true), 'mobile-arcade', '#/');
+  await shot(await themed('stickers', 'dark', phone, true), 'mobile-stickers', '#/');
+
+  const give = await themed('stickers', 'light', phone, true);
+  await give.goto(`${BASE}/#/`);
+  await give.waitForLoadState('networkidle');
+  await give.getByRole('button', { name: `Mettre un bâton à ${lou.displayName}` }).click();
+  await give
+    .getByLabel('La blague, mot pour mot')
+    .fill('Mon code a un bug ? Non, une fonctionnalité timide.');
+  await give.evaluate(() => document.fonts.ready);
+  await give.screenshot({ path: join(out, 'mettre-un-baton.png') });
+  console.log('  docs/screenshots/mettre-un-baton.png');
+
+  // « Paquet complet ! »: the board says this bâton is Lou's fifth (the server caps 3 a day).
+  const moment = await themed('brutal', 'light', desk);
+  await moment.route('**/api/board', async (route) => {
+    const rows = (await (await route.fetch()).json()) as {
+      member: { id: string };
+      received: number;
+    }[];
+    await route.fulfill({
+      json: rows.map((r) => (r.member.id === lou.id ? { ...r, received: 5 } : r)),
+    });
+  });
+  await moment.goto(`${BASE}/#/`);
+  await moment.waitForLoadState('networkidle');
+  await moment.getByRole('button', { name: `Mettre un bâton à ${lou.displayName}` }).click();
+  await moment.getByLabel('La blague, mot pour mot').fill('Le paquet de Lou est complet.');
+  await moment.getByRole('dialog').getByRole('button', { name: 'Mettre le bâton' }).click();
+  await moment.getByRole('dialog', { name: /paquet complet/i }).waitFor();
+  await moment.evaluate(() => document.fonts.ready);
+  await moment.screenshot({ path: join(out, 'paquet-complet.png') });
+  console.log('  docs/screenshots/paquet-complet.png');
+
   await browser.close();
 } finally {
   if (server && server.exitCode === null) {

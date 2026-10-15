@@ -4,41 +4,70 @@
 
 **Le tableau des blagues pourries de l’équipe.**
 
-Quelqu’un fait une blague pourrie ? On lui met un bâton. Même à distance.
+Quelqu’un sort une blague pourrie ? On lui met un bâton. Même en télétravail.
+L’équipe note, le Top 10 se remplit, et à la fin du mois chacun reçoit son Rewind.
 
 [![CI](https://github.com/Irony42/batonator/actions/workflows/ci.yml/badge.svg)](https://github.com/Irony42/batonator/actions/workflows/ci.yml)
 
-<img src="docs/screenshots/tableau.png" alt="Le tableau : une rangée de bâtons par personne, groupés par cinq" width="820">
+<img src="docs/screenshots/theme-stickers.png" alt="L’accueil de Batonator en thème Album de stickers : le roi de la blague pourrie, le classement, la série en cours" width="820">
 
 </div>
 
 ## Le principe
 
-Dans l’équipe, chaque blague pourrie vaut un **bâton** sur le tableau blanc, tracé par groupes de
-cinq, le cinquième barrant les quatre autres. Batonator remplace le tableau du bureau :
+Au bureau, chaque blague pourrie valait un **bâton** sur le tableau blanc, par paquets de cinq, le
+cinquième barrant les quatre autres. Batonator garde le rituel et l’emmène partout :
 
-- **on met un bâton** à l’auteur de la blague, avec la citation exacte, le contexte et les témoins.
-  On a 60 secondes pour se raviser ;
-- **l’équipe note la blague** sur l’**Indice de Pourritude**, de 1 (« Ça passe… presque drôle »)
-  à 5 (« Légendaire, à encadrer ») ;
-- les pires blagues entrent au **Top 10**, et chacun reçoit son **Rewind** à la fin du mois.
+- **on met un bâton** à l’auteur, avec la blague mot pour mot. Deux gestes depuis l’accueil, et
+  60 secondes pour se raviser ;
+- **l’équipe note** sur l’**Indice de Pourritude**, de 1 (« Ça passe… presque drôle ») à
+  5 (« Légendaire, à encadrer »). La moyenne reste cachée tant qu’on n’a pas voté ;
+- les pires blagues montent au **Top 10**, le cinquième bâton déclenche un **« Paquet complet ! »**,
+  et chaque mois se termine par un **Rewind** en diapos.
 
 Une seule règle : **on rit des blagues, pas des personnes.**
+
+## Cinq thèmes, un seul tableau
+
+Chacun choisit son thème en bas de page, en clair ou en sombre. Les écrans restent les mêmes ; ce
+qui change, ce sont les couleurs, les polices, le décor… et le vocabulaire.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/theme-arcade.png" alt="Thème Arcade néon"><br><sub><b>Arcade néon.</b> Le roi du moment en HIGH SCORE, la série en Combo, et un « STAGE CLEAR » au cinquième bâton.</sub></td>
+    <td width="50%"><img src="docs/screenshots/theme-brutal.png" alt="Thème Néo-brutal"><br><sub><b>Néo-brutal.</b> Bordures épaisses, ombres dures, couleurs qui se disputent. Impossible de rater un bâton.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-stickers.png" alt="Thème Album de stickers"><br><sub><b>Album de stickers.</b> La porte du frigo de l’équipe : autocollants, ruban adhésif et tampon « POURRI ».</sub></td>
+    <td><img src="docs/screenshots/theme-tableau.png" alt="Thème Tableau"><br><sub><b>Tableau.</b> Le tableau blanc d’origine, feutres et écriture à la main. Ardoise anthracite la nuit.</sub></td>
+  </tr>
+</table>
+
+Il y a aussi **Shortways**, aux couleurs de la charte de l’entreprise. Ajouter un thème, c’est un
+fichier CSS et un petit dictionnaire de mots (voir `packages/web/AGENTS.md`).
 
 ## En images
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/notation.png" alt="Noter une blague sur l’Indice de Pourritude"><br><sub><b>Noter une blague.</b> Chaque note dit ce qu’elle veut dire. La moyenne s’affiche après ton vote, pour ne pas suivre le groupe.</sub></td>
-    <td width="50%"><img src="docs/screenshots/top10.png" alt="Top 10 des blagues les plus pourries"><br><sub><b>Top 10.</b> Classement par moyenne pondérée : une blague à un seul vote de 5 ne passe pas devant tout le monde. Par semaine, mois, année ou depuis le début.</sub></td>
+    <td width="34%" align="center"><img src="docs/screenshots/mettre-un-baton.png" alt="Mettre un bâton depuis un téléphone" width="260"><br><sub><b>Mettre un bâton.</b> On choisit qui, on écrit la blague, c’est fait. Le reste (contexte, date, témoins) attend sous « Plus de détails ».</sub></td>
+    <td width="66%"><img src="docs/screenshots/paquet-complet.png" alt="Le moment « Paquet complet ! »"><br><sub><b>« Paquet complet ! »</b> Au cinquième bâton (et au dixième, et au quinzième…), on le fête. Sobrement.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/rewind.png" alt="Rewind : la blague signature du mois"><br><sub><b>Rewind mensuel et annuel.</b> Ton compteur, ta blague signature, ton duo, ta plus longue série, ton archétype et le podium, en diapositives.</sub></td>
-    <td><img src="docs/screenshots/stats.png" alt="Stats : calendrier des blagues et graphiques par jour et par heure"><br><sub><b>Stats.</b> Le calendrier de l’année façon GitHub, et les jours et heures où tombent les blagues pourries.</sub></td>
+    <td colspan="2"><img src="docs/screenshots/notation.png" alt="Noter une blague sur l’Indice de Pourritude"><br><sub><b>Noter.</b> Chaque note dit ce qu’elle veut dire. Les blagues qui attendent ton vote sont aussi notables directement depuis l’accueil, dans « À noter ».</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/profil.png" alt="Page d’une personne : ses bâtons, son calendrier et ses blagues"><br><sub><b>Les blagues d’une personne.</b> Ses compteurs, son calendrier et toutes ses blagues, avec ta note.</sub></td>
-    <td align="center"><img src="docs/screenshots/mobile-sombre.png" alt="Version mobile en thème sombre" width="260"><br><sub><b>Mobile et thème sombre.</b> Le tableau blanc devient un tableau noir à la craie.</sub></td>
+    <td colspan="2"><img src="docs/screenshots/top10.png" alt="Top 10 avec podium"><br><sub><b>Top 10.</b> Un podium pour les trois pires. Moyenne pondérée : une blague à un seul vote de 5 ne double pas tout le monde. Par semaine, mois, année ou depuis le début.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/rewind.png" alt="Rewind : la blague signature du mois"><br><sub><b>Rewind.</b> Ton compteur, ta blague signature, ton duo, ta plus longue série et le podium, en diapositives. Au mois et à l’année.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/stats.png" alt="Stats : calendrier et graphiques"><br><sub><b>Stats.</b> Le calendrier façon GitHub et les jours et heures où tombent les blagues. Le vendredi 16 h ne pardonne pas.</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/mobile-arcade.png" alt="Arcade néon sur téléphone" width="260"><br><sub><b>Pensé pour le téléphone.</b> En-tête sur une ligne, bouton « Mettre un bâton » toujours sous le pouce.</sub></td>
+    <td align="center"><img src="docs/screenshots/mobile-stickers.png" alt="Album de stickers la nuit sur téléphone" width="260"><br><sub><b>Clair ou sombre</b>, au choix ou selon le système, dans chaque thème.</sub></td>
   </tr>
 </table>
 
@@ -46,17 +75,21 @@ Une seule règle : **on rit des blagues, pas des personnes.**
 
 ## Fonctionnalités
 
-|                        |                                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 🖍️ **Mettre un bâton** | Citation, contexte, date (jusqu’à 7 jours en arrière), témoins. Annulation possible pendant 60 s.                |
-| 🧾 **Noter**           | Indice de Pourritude de 1 à 5, une note par personne, modifiable 30 jours. L’auteur et le donneur ne votent pas. |
-| 🏆 **Top 10**          | Moyenne bayésienne, au moins 4 votes, par période.                                                               |
-| 🔁 **Rewind**          | Récap du mois (court) et de l’année (complet). Bandeau sur le tableau la première semaine du mois.               |
-| 📅 **Calendrier**      | Un carré par jour sur un an, plus longue série de jours consécutifs.                                             |
-| 📊 **Stats**           | Par jour de la semaine et par heure, pour l’équipe ou une personne.                                              |
-| 👤 **Page de chacun**  | Compteurs, calendrier, liste de ses blagues.                                                                     |
-| 📤 **Export CSV**      | Tous les bâtons, prêts pour Excel (UTF-8, `;`, virgule décimale).                                                |
-| 🛡️ **Garde-fous**      | 5 bâtons par jour et par personne, 2 par jour sur une même cible, 3 reçus par jour au maximum.                   |
+|                            |                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 🖍️ **Mettre un bâton**     | Depuis le « + » de chaque collègue ou le gros bouton. Citation, contexte, date (7 jours en arrière), témoins. Annulable 60 s.       |
+| 🧾 **Noter**               | Indice de Pourritude de 1 à 5, une note par personne, modifiable 30 jours. L’auteur et le donneur ne votent pas.                    |
+| 📥 **À noter**             | Les dernières blagues qui attendent ton vote, sur l’accueil, en un geste.                                                           |
+| 👑 **Le roi du moment**    | Le leader en grand, ses bâtons et sa progression vers le prochain paquet de cinq.                                                   |
+| 🎉 **Paquet complet !**    | Une célébration à chaque cinquième bâton, habillée par le thème.                                                                    |
+| 🔥 **Série en cours**      | Combien de jours de suite l’équipe a trouvé une blague à épingler, et le record.                                                    |
+| 🏆 **Top 10**              | Podium, moyenne bayésienne, au moins 4 votes, par période.                                                                          |
+| 🔁 **Rewind**              | Récap du mois (court) et de l’année (complet).                                                                                      |
+| 📊 **Stats et calendrier** | Un carré par jour, par jour de la semaine et par heure, pour l’équipe ou une personne.                                              |
+| 🎨 **Thèmes**              | Tableau, Arcade néon, Néo-brutal, Album de stickers, Shortways. Chacun en clair et en sombre.                                       |
+| 📤 **Export CSV**          | Tous les bâtons, prêts pour Excel (UTF-8, `;`, virgule décimale).                                                                   |
+| 🛡️ **Garde-fous**          | 5 bâtons donnés par jour, 2 sur une même personne, 3 reçus au maximum. On rit, on n’accable pas.                                    |
+| ♿ **Accessible**          | Navigable au clavier, lisible au lecteur d’écran, contraste vérifié dans chaque thème, animations coupées si le système le demande. |
 
 ## Démarrer
 
@@ -101,7 +134,8 @@ C’est la seule promesse de Batonator, et l’architecture est construite autou
   npm run restore -- backups/<fichier>.ndjson --to data/restaure.sqlite
   ```
 
-  La restauration refuse d’écraser une base existante.
+  La restauration refuse d’écraser une base existante. En ligne, une sauvegarde chiffrée part
+  chaque nuit hors de l’hébergeur.
 
 ## Qualité
 
@@ -113,13 +147,14 @@ npm run e2e:all    # e2e sur tous les navigateurs
 La CI GitHub Actions tourne à chaque PR, à chaque push sur `main` et chaque nuit, en jobs
 parallèles :
 
-| Job                   | Contenu                                                                                                                                     |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Format, lint, types   | Prettier, ESLint, TypeScript                                                                                                                |
-| Unit tests            | Domaine (couverture ≥ 95 %, tests de propriétés) et composants web                                                                          |
-| API integration tests | Routes, persistance, triggers, sur une vraie base SQLite                                                                                    |
-| E2E × 5               | Chromium, Firefox et WebKit (Safari), sur ordinateur et mobile (Pixel 7, iPhone 14), avec contrôle d’accessibilité en thème clair et sombre |
-| Docker image          | Construction de l’image et test du conteneur, redémarrage compris                                                                           |
+| Job                   | Contenu                                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Format, lint, types   | Prettier, ESLint, TypeScript                                                                                                                         |
+| Unit tests            | Domaine (couverture ≥ 95 %, tests de propriétés) et composants web                                                                                   |
+| API integration tests | Routes, persistance, triggers, sur une vraie base SQLite                                                                                             |
+| E2E × 5               | Chromium, Firefox et WebKit (Safari), sur ordinateur et mobile, avec contrôle d’accessibilité et de contraste **pour chaque thème, clair et sombre** |
+| Cloudflare Worker     | Tests du Worker et démarrage sur le vrai runtime                                                                                                     |
+| Docker image          | Construction de l’image et test du conteneur, redémarrage compris                                                                                    |
 
 En cas d’échec, le rapport Playwright (traces, captures) est joint à l’exécution.
 
@@ -128,7 +163,8 @@ En cas d’échec, le rapport Playwright (traces, captures) est joint à l’ex�
 ```
 packages/domain   règles du jeu en TypeScript pur : événements, commandes, projections, Rewind
 packages/api      serveur Hono sur Node 24, SQLite (node:sqlite), sauvegarde / restauration
-packages/web      React 19 + Vite + TanStack Query
+packages/web      React 19 + Vite + TanStack Query, thèmes dans src/themes/
+packages/worker   Cloudflare Worker + Durable Object, derrière Cloudflare Access
 e2e/              tests Playwright
 docs/adr/         décisions d’architecture et leurs raisons
 ```
@@ -143,7 +179,7 @@ En ligne, Batonator tourne sur **Cloudflare**, gratuitement pour une équipe de 
 
 - un **Worker** sert la page ;
 - un **Durable Object** garde le journal des bâtons dans sa base SQLite ;
-- **Cloudflare Access** réserve l'accès à l'équipe (code par email, SSO Microsoft possible).
+- **Cloudflare Access** réserve l’accès à l’équipe (code par email, SSO Microsoft possible).
 
 Le déploiement passe par la CI, et une **sauvegarde chiffrée part chaque nuit hors de Cloudflare**.
 

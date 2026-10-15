@@ -23,6 +23,31 @@ export const THEMES: readonly ThemeDef[] = [
     logo: { src: '/brands/shortways/logo-blanc.png', alt: 'Shortways' },
   },
   {
+    id: 'arcade',
+    label: 'Arcade néon',
+    words: {
+      heroKicker: 'HIGH SCORE',
+      packProgress: (inPack, nextPack) =>
+        `${inPack}/5 · encore ${5 - inPack} pour le ${nextPack}e paquet`,
+      heroEmpty: 'Insérez une pièce : personne n’a encore de bâton.',
+      rankingTitle: 'Tableau des scores',
+      streakTitle: 'Combo',
+      streakUnit: (days) => (days > 1 ? 'jours de suite' : 'jour'),
+      streakRecord: (days) => `Meilleur combo : ${days} ${days > 1 ? 'jours' : 'jour'}`,
+      rewindTitle: 'Replay',
+      rewindReady: (period) => `Le replay de ${period} est prêt`,
+      rewindIdle: 'Tes mois de blagues pourries, en replay.',
+      rewindCta: 'Play',
+      toRateTitle: 'Insert vote',
+      toRateEmpty: 'Aucun vote en attente : tu es à jour, joueur.',
+      recentTitle: 'Derniers coups',
+      giveKicker: 'Choisis ton joueur',
+      packCompleteTitle: 'STAGE CLEAR',
+      packCompleteLine: (name, count) => `${name} boucle un paquet : ${count} bâtons au compteur.`,
+      packCompleteClose: 'Continuer',
+    },
+  },
+  {
     id: 'brutal',
     label: 'Néo-brutal',
     words: {

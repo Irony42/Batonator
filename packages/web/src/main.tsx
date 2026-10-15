@@ -4,15 +4,23 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from './App';
 // Fonts served by the app itself: nothing leaves for a third party (see the local-mode footer).
 import '@fontsource/archivo-black/400.css';
-import '@fontsource/caveat/700.css';
 import '@fontsource/dm-sans/500.css';
 import '@fontsource/dm-sans/700.css';
 import '@fontsource/dm-sans/800.css';
+import '@fontsource/caveat/700.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
+import '@fontsource/press-start-2p/400.css';
+import '@fontsource/silkscreen/400.css';
+import '@fontsource/silkscreen/700.css';
+import '@fontsource/space-grotesk/400.css';
+import '@fontsource/space-grotesk/500.css';
+import '@fontsource/space-grotesk/600.css';
+import '@fontsource/space-grotesk/700.css';
 import './styles.css';
 import './themes/shortways.css';
+import './themes/arcade.css';
 import './themes/brutal.css';
 
 const queryClient = new QueryClient({

@@ -3,7 +3,7 @@
 | Term (UI, French)             | Code                                     | Meaning                                                                                                                                |
 | ----------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Bâton                         | `Baton`, `BatonGiven`                    | A tally mark given to the author of a bad joke. Drawn in groups of five, the fifth crossing the four others.                           |
-| Mettre / planter un bâton     | `giveBaton`                              | Record a bad joke: who told it, the quote, optional context, date and witnesses.                                                       |
+| Mettre un bâton               | `giveBaton`                              | Record a bad joke: who told it, the quote, optional context, date and witnesses.                                                       |
 | Annuler                       | `undoBaton`, `BatonUndone`               | Take a bâton back within 60 seconds. It stays in the log and stops counting.                                                           |
 | Auto-dénonciation, auto-bâton | giver = target                           | Giving yourself a bâton. Max 2 a day, outside the giver's daily limit.                                                                 |
 | Témoin                        | `witnesses`                              | Teammates who heard the joke. They may still rate it.                                                                                  |

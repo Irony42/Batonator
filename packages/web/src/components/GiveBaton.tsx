@@ -131,7 +131,7 @@ export function GiveBaton({ memberId, onClose, onGiven }: Props) {
             Annuler
           </button>
           <button type="submit" className="btn btn-red" disabled={give.isPending}>
-            Planter le bâton
+            Mettre le bâton
           </button>
         </div>
       </form>

@@ -27,9 +27,9 @@ export function RatingScale({ value, disabled = false, onRate }: Props) {
     <fieldset className="rating">
       <legend>À quel point c’est pourri ?</legend>
       <p className="rating-axis muted small">
-        <span>1 · presque drôle</span>
+        <span>1 · {RATING_LABELS[1]}</span>
         <span aria-hidden="true" className="rating-arrow" />
-        <span>5 · légendairement pourri</span>
+        <span>5 · {RATING_LABELS[5]}</span>
         <span className="sr-only">: plus c’est haut, plus c’est pourri.</span>
       </p>
       <div className="rating-options">

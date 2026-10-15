@@ -23,10 +23,10 @@ test('plants a bâton, sees it on the board, then undoes it', async ({ page, tea
   const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
   await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
   await dialog.getByLabel('La blague, mot pour mot').fill('Je peux vous joindre ?');
-  await dialog.getByRole('button', { name: 'Planter le bâton' }).click();
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
 
   const samRow = page.locator('.board-row', { hasText: sam.displayName });
-  await expect(page.getByRole('status')).toContainText(`Bâton planté sur ${sam.displayName}`);
+  await expect(page.getByRole('status')).toContainText(`Bâton mis à ${sam.displayName}`);
   await expect(samRow.getByRole('img', { name: '1 bâton' })).toBeVisible();
   await expect(page.getByText('« Je peux vous joindre ? »').first()).toBeVisible();
 
@@ -45,7 +45,7 @@ test('shows the server message when a rule is broken', async ({ page, team }) =>
   const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
   await dialog.getByLabel('Qui a fait la blague ?').selectOption({ label: sam.displayName });
   await dialog.getByLabel('La blague, mot pour mot').fill('troisième de trop');
-  await dialog.getByRole('button', { name: 'Planter le bâton' }).click();
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
   await expect(dialog.getByRole('alert')).toContainText('déjà mis 2 bâtons à cette personne');
 });
 

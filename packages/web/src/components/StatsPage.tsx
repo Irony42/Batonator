@@ -64,7 +64,7 @@ export function StatsPage() {
               }))}
             />
             <BarChart
-              title="Par heure (heure de Paris où le bâton a été planté)"
+              title="Par heure (heure de Paris où le bâton a été mis)"
               bars={HOURS.map((h) => ({
                 label: `${h} h`,
                 short: h % 3 === 0 ? `${h}h` : '',

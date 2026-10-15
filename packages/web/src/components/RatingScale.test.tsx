@@ -18,6 +18,9 @@ describe('RatingScale', () => {
       expect(option).toHaveTextContent(label);
     }
     expect(screen.getByRole('status')).toHaveTextContent('plus c’est haut, plus c’est pourri');
+    // The axis names its ends with the same words as the options, not a third wording.
+    expect(screen.getByText('1 · Ça passe… presque drôle')).toBeInTheDocument();
+    expect(screen.getByText('5 · Légendaire, à encadrer')).toBeInTheDocument();
   });
 
   it('previews the meaning of a value on hover, then rates on click', async () => {

@@ -10,7 +10,7 @@ interface Props {
   onDone: () => void;
 }
 
-/** "Bâton planté. Annuler (54 s)": the 60-second window to take it back. */
+/** "Bâton mis à Sam. Annuler (54 s)": the 60-second window to take it back. */
 export function UndoToast({ memberId, baton, onDone }: Props) {
   const queryClient = useQueryClient();
   const [deadline] = useState(() => Date.now() + baton.undoMsLeft);
@@ -36,7 +36,7 @@ export function UndoToast({ memberId, baton, onDone }: Props) {
   return (
     <div className="toast" role="status">
       <span>
-        Bâton planté sur <strong>{baton.target.displayName}</strong>.{' '}
+        Bâton mis à <strong>{baton.target.displayName}</strong>.{' '}
         <a href={href.joke(baton.id)} onClick={onDone}>
           Voir
         </a>

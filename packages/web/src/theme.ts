@@ -22,9 +22,14 @@ function system(): Theme {
 
 /** The browser's own bar (mobile) takes the page background of the current theme and style. */
 export function syncThemeColor(): void {
-  const meta = document.querySelector('meta[name="theme-color"]');
-  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  if (meta && bg) meta.setAttribute('content', bg);
+  const apply = () => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    if (meta && bg) meta.setAttribute('content', bg);
+  };
+  apply();
+  // On first load the stylesheet may not apply yet (seen in WebKit): read it again once it does.
+  if (document.readyState !== 'complete') window.addEventListener('load', apply, { once: true });
 }
 
 export function useTheme() {

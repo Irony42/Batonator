@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { JokeView } from '@batonator/domain';
 import { api } from './api';
@@ -26,9 +26,16 @@ export function App() {
   const brand = useBrandStyle();
   // Who am I: the member picked in local mode, or the signed-in account (Cloudflare Access).
   const session = useQuery({ queryKey: ['me', pickedId], queryFn: () => api.me(pickedId) });
-  const [giving, setGiving] = useState(false);
+  // The give form, open with an author already chosen when it starts from a teammate.
+  const [giving, setGiving] = useState<{ targetId?: string } | null>(null);
+  const [litRow, setLitRow] = useState<string | null>(null);
   const [planted, setPlanted] = useState<JokeView | null>(null);
   const clearPlanted = useCallback(() => setPlanted(null), []);
+  useEffect(() => {
+    if (!litRow) return;
+    const timer = setTimeout(() => setLitRow(null), 4000);
+    return () => clearTimeout(timer);
+  }, [litRow]);
 
   const signedIn = session.data?.mode === 'account';
   // A stored id that no longer exists (fresh database) sends you back to the picker.
@@ -71,11 +78,7 @@ export function App() {
         <div className="me">
           {identified && (
             <>
-              <button
-                type="button"
-                className="btn btn-red give-fab"
-                onClick={() => setGiving(true)}
-              >
+              <button type="button" className="btn btn-red give-fab" onClick={() => setGiving({})}>
                 + Mettre un bâton
               </button>
               {signedIn ? (
@@ -130,19 +133,31 @@ export function App() {
         ) : route.name === 'stats' ? (
           <StatsPage />
         ) : route.name === 'member' ? (
-          <MemberPage id={route.id} memberId={memberId} />
+          <MemberPage
+            id={route.id}
+            memberId={memberId}
+            onGive={(targetId) => setGiving({ targetId })}
+          />
         ) : (
-          <Board memberId={memberId} />
+          <Board
+            memberId={memberId}
+            litRow={litRow}
+            onGive={(targetId) => setGiving({ targetId })}
+          />
         )}
       </main>
 
       {giving && memberId && (
         <GiveBaton
           memberId={memberId}
-          onClose={() => setGiving(false)}
+          initialTargetId={giving.targetId}
+          onClose={() => setGiving(null)}
           onGiven={(baton) => {
-            setGiving(false);
+            setGiving(null);
             setPlanted(baton);
+            // Back to the board, where the new bâton shows, its row lit up for a moment.
+            setLitRow(baton.target.id);
+            window.location.hash = href.board;
           }}
         />
       )}

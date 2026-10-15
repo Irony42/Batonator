@@ -11,7 +11,8 @@ test('joins the team from the identity picker', async ({ page, team }) => {
   await page.getByLabel('Pas dans la liste ? Ajoute-toi').fill(team.name('Alex'));
   await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
   await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
-  await expect(page.getByRole('button', { name: team.name('Alex') })).toBeVisible();
+  // The identity chip, not the row's « Mettre un bâton à … » button.
+  await expect(page.getByRole('button', { name: team.name('Alex'), exact: true })).toBeVisible();
 });
 
 test('plants a bâton, sees it on the board, then undoes it', async ({ page, team }) => {
@@ -32,6 +33,29 @@ test('plants a bâton, sees it on the board, then undoes it', async ({ page, tea
 
   await page.getByRole('button', { name: /Annuler \(\d+ s\)/ }).click();
   await expect(samRow.getByRole('img', { name: '0 bâtons' })).toBeVisible();
+});
+
+test('gives a bâton straight from a teammate’s row, then shows it on the board', async ({
+  page,
+  team,
+}) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await openAs(page, alex.id, `/#/membre/${sam.id}`);
+  await page.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  await expect(dialog.getByRole('radio', { name: sam.displayName })).toBeChecked();
+  await dialog.getByLabel('La blague, mot pour mot').fill('depuis son profil');
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
+
+  // Back on the board, where the new bâton is, the receiving row lit up.
+  await expect(page).toHaveURL(/#\/$/);
+  const samRow = page.locator('.board-row', { hasText: sam.displayName });
+  await expect(samRow).toHaveClass(/is-new/);
+  await expect(samRow.getByRole('img', { name: '1 bâton' })).toBeVisible();
+
+  await samRow.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
+  await expect(dialog.getByRole('radio', { name: sam.displayName })).toBeChecked();
 });
 
 test('shows the server message when a rule is broken', async ({ page, team }) => {

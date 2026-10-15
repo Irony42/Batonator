@@ -8,7 +8,13 @@ import { Avatar } from './Avatar';
 import { Tally } from './Tally';
 
 /** Everything a member told: their bâtons, newest first. */
-export function MemberPage({ id, memberId }: { id: string; memberId: string }) {
+interface Props {
+  id: string;
+  memberId: string;
+  onGive: (targetId: string) => void;
+}
+
+export function MemberPage({ id, memberId, onGive }: Props) {
   const profile = useQuery({
     queryKey: ['member', id, memberId],
     queryFn: () => api.member(id, memberId),
@@ -44,6 +50,9 @@ export function MemberPage({ id, memberId }: { id: string; memberId: string }) {
       <div className="member-tally">
         <Tally count={received} />
       </div>
+      <button type="button" className="btn btn-red member-give" onClick={() => onGive(member.id)}>
+        + Mettre un bâton à {member.displayName}
+      </button>
       <ul className="member-stats" aria-label="Compteurs">
         <li>
           <strong>{received}</strong> {received > 1 ? 'bâtons reçus' : 'bâton reçu'}

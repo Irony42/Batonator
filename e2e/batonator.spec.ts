@@ -247,6 +247,19 @@ test('keeps the header short and the main action at hand on a phone', async ({
   await expect(give).toBeInViewport();
 });
 
+test('loads every font from the app itself, nothing from a third party', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (!['127.0.0.1', 'localhost'].includes(url.hostname)) outside.push(url.hostname);
+  });
+  await openAs(page, alex.id);
+  await page.evaluate(() => document.fonts.ready);
+  expect(outside).toEqual([]);
+  expect(await page.evaluate(() => document.fonts.check('700 16px Caveat'))).toBe(true);
+});
+
 test('downloads every bâton as a CSV file', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

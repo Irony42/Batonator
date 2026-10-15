@@ -1133,8 +1133,41 @@ label {
   .histogram-bar {
     grid-column: 1 / -1;
   }
+  /* One line for the logo and who you are; the menu scrolls under it; the main action floats
+     at thumb height. */
+  .topbar {
+    gap: 8px 12px;
+    padding: 12px 0 4px;
+  }
+  .logo {
+    font-size: 2rem;
+  }
   .me {
-    margin-left: 0;
+    order: 1;
+  }
+  .nav {
+    order: 2;
+    flex-basis: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    gap: 20px;
+  }
+  .give-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    box-shadow: var(--shadow-m);
+  }
+  .app {
+    padding-bottom: 96px;
+  }
+  .toast {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .board-title,
+  .panel h1 {
+    font-size: 1.8rem;
   }
   .rating-options {
     grid-template-columns: 1fr;

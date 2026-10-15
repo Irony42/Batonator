@@ -70,7 +70,11 @@ export function App() {
         <div className="me">
           {identified && (
             <>
-              <button type="button" className="btn btn-red" onClick={() => setGiving(true)}>
+              <button
+                type="button"
+                className="btn btn-red give-fab"
+                onClick={() => setGiving(true)}
+              >
                 + Mettre un bâton
               </button>
               {signedIn ? (

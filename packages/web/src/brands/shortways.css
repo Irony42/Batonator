@@ -109,3 +109,16 @@
 :root[data-style='shortways'] .deck.tone-4 {
   --tone: #4caf62;
 }
+
+/* On a phone the badge (48 px, the charter's minimum) and the name do not fit with the identity:
+   the badge stays, the name stays for screen readers. */
+@media (max-width: 560px) {
+  :root[data-style='shortways'] .brand-badge + .logo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -231,6 +231,22 @@ test('gives every control a comfortable touch target', async ({ page, team }) =>
   }
 });
 
+test('keeps the header short and the main action at hand on a phone', async ({
+  page,
+  team,
+}, testInfo) => {
+  test.skip(!testInfo.project.name.includes('mobile'), 'phone layout only');
+  const alex = await team.join('Alex');
+  for (const name of ['Sam', 'Lou', 'Max', 'Noé', 'Eli', 'Jo', 'Camille']) await team.join(name);
+  await openAs(page, alex.id);
+  const header = await page.locator('header.topbar').boundingBox();
+  expect(header!.height).toBeLessThan(140);
+
+  await page.mouse.wheel(0, 3000);
+  const give = page.getByRole('button', { name: '+ Mettre un bâton' });
+  await expect(give).toBeInViewport();
+});
+
 test('downloads every bâton as a CSV file', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

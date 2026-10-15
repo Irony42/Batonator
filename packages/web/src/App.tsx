@@ -82,7 +82,7 @@ export function App() {
                 <>
                   <span className="chip chip-me">
                     {me && <Avatar member={me} size="s" />}
-                    {me?.displayName}
+                    <span className="chip-name">{me?.displayName}</span>
                   </span>
                   <a href="/cdn-cgi/access/logout" className="small signout">
                     Se déconnecter
@@ -96,7 +96,7 @@ export function App() {
                   title="Changer d’identité"
                 >
                   {me && <Avatar member={me} size="s" />}
-                  {me?.displayName}
+                  <span className="chip-name">{me?.displayName}</span>
                   <span aria-hidden="true">▾</span>
                 </button>
               )}

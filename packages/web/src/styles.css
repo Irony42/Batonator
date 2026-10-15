@@ -228,6 +228,16 @@ a {
 .chip-me {
   gap: 6px;
   padding-left: 8px;
+  min-width: 0;
+  max-width: 14rem;
+}
+
+/* A long name ends with an ellipsis instead of pushing the header onto a second line. */
+.chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .member-title {
@@ -1282,6 +1292,9 @@ label {
   }
   .me {
     order: 1;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 65%;
   }
   .nav {
     order: 2;

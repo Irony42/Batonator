@@ -16,6 +16,18 @@
   --focus: #2357c6;
   --hand: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Shapes and type: a few steps, used everywhere instead of ad hoc values. */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-pill: 999px;
+  --shadow-s: 0 4px 10px rgba(0, 0, 0, 0.15);
+  --shadow-m: 0 6px 20px rgba(0, 0, 0, 0.25);
+  --fs-s: 0.875rem;
+  --fs-m: 1rem;
+  --fs-l: 1.15rem;
+  /* Smallest comfortable touch target (WCAG 2.5.5). */
+  --target: 44px;
   color-scheme: light;
 }
 
@@ -69,7 +81,7 @@ a {
 }
 
 .small {
-  font-size: 0.85rem;
+  font-size: var(--fs-s);
 }
 
 .sr-only {
@@ -114,7 +126,7 @@ a {
   align-items: center;
   height: 48px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   background: var(--brand, #52c5f7);
 }
 
@@ -137,9 +149,12 @@ a {
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
   text-decoration: none;
   font-weight: 600;
-  padding: 4px 0;
+  padding: 0;
   border-bottom: 3px solid transparent;
 }
 
@@ -158,22 +173,32 @@ a {
 .theme-toggle {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: var(--target);
+  height: var(--target);
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
-  font-size: 1.1rem;
+  font-size: var(--fs-l);
   line-height: 1;
   cursor: pointer;
 }
 
+.signout {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
 /* Buttons and chips */
 .btn {
-  font: 600 0.95rem/1 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  font: 600 var(--fs-m)/1 var(--sans);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 10px 16px;
   cursor: pointer;
   background: var(--marker-blue);
@@ -198,15 +223,19 @@ a {
 
 .btn-small {
   padding: 6px 12px;
-  font-size: 0.85rem;
+  font-size: var(--fs-s);
 }
 
 .chip {
-  font: 600 0.95rem/1 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  font: 600 var(--fs-m)/1 var(--sans);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 8px 14px;
   cursor: pointer;
 }
@@ -230,7 +259,7 @@ a {
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   padding: 20px;
 }
 
@@ -240,7 +269,7 @@ a {
 }
 
 .panel h2 {
-  font-size: 1.15rem;
+  font-size: var(--fs-l);
   margin: 24px 0 8px;
 }
 
@@ -260,7 +289,7 @@ a {
 .whiteboard {
   background: var(--board);
   border: 12px solid var(--board-frame);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   box-shadow:
     inset 0 0 60px rgba(30, 40, 60, 0.07),
     0 2px 10px rgba(0, 0, 0, 0.12);
@@ -293,7 +322,7 @@ a {
   margin: 0 -10px;
   padding: 6px 10px 6px 6px;
   border-left: 4px solid var(--marker-red);
-  border-radius: 6px;
+  border-radius: var(--radius-s);
   background: color-mix(in srgb, var(--marker-red) 12%, transparent);
 }
 
@@ -310,7 +339,7 @@ a {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--marker-red);
   color: var(--on-red);
 }
@@ -381,7 +410,7 @@ a {
   display: grid;
   gap: 2px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   text-decoration: none;
 }
 
@@ -418,7 +447,7 @@ textarea {
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   padding: 8px 10px;
   width: 100%;
 }
@@ -434,7 +463,7 @@ label {
 
 .dialog {
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-l);
   padding: 0;
   width: min(560px, calc(100vw - 32px));
   background: var(--surface);
@@ -463,7 +492,7 @@ label {
 
 .witnesses {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-s);
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
@@ -473,6 +502,7 @@ label {
 .check {
   display: inline-flex;
   align-items: center;
+  min-height: var(--target);
   gap: 6px;
   font-weight: 400;
 }
@@ -494,8 +524,8 @@ label {
   background: var(--ink);
   color: var(--surface);
   padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-m);
   max-width: calc(100vw - 32px);
 }
 
@@ -506,7 +536,9 @@ label {
 
 /* Joke detail */
 .back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
   margin-bottom: 12px;
   text-decoration: none;
   font-weight: 600;
@@ -520,7 +552,7 @@ label {
   font-size: 1.9rem;
   line-height: 1.2;
   transform: rotate(-1deg);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-s);
   overflow-wrap: anywhere;
 }
 
@@ -564,7 +596,7 @@ label {
   gap: 6px;
   padding: 10px 6px;
   border: 2px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   background: var(--surface);
   color: var(--ink);
   font: 600 0.85rem/1.2 var(--sans);
@@ -628,7 +660,7 @@ label {
   grid-template-columns: minmax(150px, 220px) 1fr 3ch;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: var(--fs-s);
 }
 
 .histogram-bar {
@@ -652,11 +684,12 @@ label {
 }
 
 .tab {
-  font: 600 0.9rem/1 var(--sans);
+  min-height: var(--target);
+  font: 600 var(--fs-s)/1 var(--sans);
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 8px 14px;
   cursor: pointer;
 }
@@ -680,7 +713,7 @@ label {
   gap: 12px;
   align-items: center;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   border: 1px solid var(--line);
 }
 
@@ -879,7 +912,7 @@ label {
   align-items: center;
   gap: 12px;
   padding: 14px 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-m);
   background: var(--marker-red);
   color: var(--on-red);
   text-decoration: none;
@@ -893,7 +926,7 @@ label {
   min-height: min(70vh, 560px);
   grid-template-rows: auto 1fr auto;
   padding: 20px;
-  border-radius: 16px;
+  border-radius: var(--radius-l);
   background: color-mix(in srgb, var(--tone) 14%, var(--surface));
   border: 2px solid var(--tone);
 }
@@ -986,7 +1019,7 @@ label {
 
 .slide-line {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--fs-l);
 }
 
 .deck-nav {
@@ -998,7 +1031,7 @@ label {
 
 .deck-count {
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-size: var(--fs-s);
 }
 
 /* Member page */
@@ -1033,7 +1066,7 @@ label {
   gap: 4px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-m);
   text-decoration: none;
 }
 
@@ -1054,7 +1087,7 @@ label {
 }
 
 .badge {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 2px 10px;
   background: color-mix(in srgb, var(--marker-red) 15%, var(--surface));
   font-weight: 600;
@@ -1076,7 +1109,7 @@ label {
 }
 
 .chip-small {
-  font-size: 0.85rem;
+  font-size: var(--fs-s);
   padding: 6px 12px;
 }
 

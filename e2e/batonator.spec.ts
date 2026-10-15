@@ -177,8 +177,11 @@ test('switches between light and dark and remembers the choice', async ({ page, 
   const toggle = page.getByRole('button', { name: 'Thème sombre' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
 
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#14171c');
+
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#eef1f4');
   await page.reload();
   // The stored choice wins over the system preference, from the first paint.
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -203,6 +206,28 @@ test('offers the Shortways style, readable in light and dark', async ({ page, te
       const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
       expect(results.violations.map((v) => `${scheme} ${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
     }
+  }
+});
+
+test('gives every control a comfortable touch target', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'blague du doigt');
+  await openAs(page, alex.id);
+  for (const path of ['/#/', '/#/top']) {
+    await page.goto(path);
+    await page.waitForLoadState('networkidle');
+    const small = await page
+      .locator('button:visible, .nav a:visible')
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.getBoundingClientRect().height < 44)
+          .map(
+            (el) =>
+              `${el.textContent?.trim()} (${Math.round(el.getBoundingClientRect().height)}px)`,
+          ),
+      );
+    expect(small).toEqual([]);
   }
 });
 

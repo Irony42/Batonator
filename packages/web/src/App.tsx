@@ -76,7 +76,7 @@ export function App() {
               {signedIn ? (
                 <>
                   <span className="chip">{me?.displayName}</span>
-                  <a href="/cdn-cgi/access/logout" className="small">
+                  <a href="/cdn-cgi/access/logout" className="small signout">
                     Se déconnecter
                   </a>
                 </>

@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { syncThemeColor } from './theme';
 
 // Visual styles ("chartes") anyone can pick for themselves. Each style other than the default is
 // a CSS file under src/brands/ whose rules apply under html[data-style='<id>'], light and dark.
@@ -61,6 +62,7 @@ export function useBrandStyle(): BrandStyle {
   const style = useSyncExternalStore(subscribe, snapshot);
   useEffect(() => {
     document.documentElement.dataset.style = style.id;
+    syncThemeColor();
   }, [style]);
   return style;
 }

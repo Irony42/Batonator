@@ -20,6 +20,13 @@ function system(): Theme {
   return window.matchMedia?.(DARK_QUERY).matches ? 'dark' : 'light';
 }
 
+/** The browser's own bar (mobile) takes the page background of the current theme and style. */
+export function syncThemeColor(): void {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (meta && bg) meta.setAttribute('content', bg);
+}
+
 export function useTheme() {
   const [choice, setChoice] = useState<Theme | null>(stored);
   const [systemTheme, setSystemTheme] = useState<Theme>(system);
@@ -36,6 +43,7 @@ export function useTheme() {
   const theme = choice ?? systemTheme;
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    syncThemeColor();
   }, [theme]);
 
   const toggle = useCallback(() => {

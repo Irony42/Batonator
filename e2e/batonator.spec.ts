@@ -247,7 +247,7 @@ test('shows the Shortways logo with its theme', async ({ page, team }) => {
 });
 
 // Every theme, light and dark, on the screens with the most colour: contrast must hold.
-for (const theme of ['Tableau', 'Shortways']) {
+for (const theme of ['Tableau', 'Shortways', 'Arcade néon']) {
   test(`keeps the ${theme} theme readable in light and dark`, async ({ page, team }) => {
     test.setTimeout(90_000);
     const alex = await team.join('Alex');

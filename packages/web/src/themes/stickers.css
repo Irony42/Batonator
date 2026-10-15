@@ -1,0 +1,1207 @@
+/* Stickers style: the team's fridge door, a sticker album. Every tile is a die-cut sticker
+   (thick white outline, soft drop shadow, a slight tilt) stuck on dotted notebook paper, some
+   held by washi tape. Light: cream paper. Dark: « album la nuit », navy paper, the stickers keep
+   their colours and their white outline.
+   Stickers always carry dark ink on pastel, in both modes: inside a sticker the colour tokens
+   are the light ones again (see the dark block). Tilts are small and stay off the dialogs, which
+   hold the form fields. */
+
+:root[data-style='stickers'] {
+  --bubblegum: #ff8fb1;
+  --sky: #7cc8ff;
+  --butter: #ffe27a;
+  --lilac: #c8a8ff;
+  --tomato: #ff5a3c;
+  --mint: #a8e6b8;
+  --paper: #fffdf6;
+  --stamp: #b3200c;
+  --dot: rgba(42, 30, 26, 0.16);
+  --drop: 0 12px 14px -4px rgba(42, 30, 26, 0.3), 0 3px 4px rgba(42, 30, 26, 0.18);
+  --bg: #f6f1e7;
+  --surface: #fffdf6;
+  --board: #fffdf6;
+  --board-frame: #ffffff;
+  --ink: #2a1e1a;
+  /* 5.7:1 on the cream page; the stickers re-assert a darker one for the pastels. */
+  --ink-soft: #6b5b52;
+  --line: #e2d9c8;
+  --marker-blue: #2a1e1a;
+  --marker-red: #ff5a3c;
+  /* Ink on tomato: 5.2:1 (white would be 3:1). */
+  --on-red: #2a1e1a;
+  --error: #b3200c;
+  --postit: #ffe27a;
+  --postit-ink: #2a1e1a;
+  --podium-2: #7cc8ff;
+  --podium-3: #ff8fb1;
+  --focus: #2a1e1a;
+  --hand: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --title-font: var(--hand);
+  --display-font: 'Shrikhand', 'Bricolage Grotesque', cursive;
+  --title-weight: 800;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --shadow-s: 0 6px 8px -3px rgba(42, 30, 26, 0.3);
+  --shadow-m: 0 0 0 4px #ffffff, var(--drop);
+  --tile-bg: #fffdf6;
+  --tile-ink: #2a1e1a;
+  --tile-border: 0;
+  --tile-radius: 22px;
+  --tile-shadow: 0 0 0 6px #ffffff, var(--drop);
+  --hero-bg: #ff8fb1;
+  --hero-ink: #2a1e1a;
+  --hero-border: 0;
+  --rank-bg: #7cc8ff;
+  --rank-border: 0;
+  --streak-bg: #ffe27a;
+  --streak-ink: #2a1e1a;
+  --rewind-bg: #c8a8ff;
+  --rewind-ink: #2a1e1a;
+  --moment-bg: #fffdf6;
+  --moment-ink: #2a1e1a;
+}
+
+:root[data-style='stickers'][data-theme='dark'] {
+  --dot: rgba(255, 255, 255, 0.1);
+  --drop: 0 14px 16px -4px rgba(0, 0, 0, 0.6), 0 3px 4px rgba(0, 0, 0, 0.4);
+  --bg: #1b1a2e;
+  --surface: #2a2945;
+  --board: #2a2945;
+  --ink: #f4effa;
+  --ink-soft: #b9b4d6;
+  --line: #3b3a5c;
+  --marker-blue: #f4effa;
+  --error: #ff9d8a;
+  --focus: #ffe27a;
+}
+
+/* Inside a sticker the page's night colours do not apply: it is the same pastel paper in both
+   modes, so these tokens are declared on the stickers themselves. */
+:root[data-style='stickers'] :is(.tile, .panel, .dialog, .deck) {
+  --bg: #f6f1e7;
+  --surface: #fffdf6;
+  --board: #fffdf6;
+  --ink: #2a1e1a;
+  --ink-soft: #5a4a42;
+  --line: #e2d9c8;
+  --marker-blue: #2a1e1a;
+  --error: #b3200c;
+  --focus: #2a1e1a;
+  --bar-fill: #7cc8ff;
+  color: var(--ink);
+  color-scheme: light;
+}
+
+/* Dotted notebook paper: a fixed pseudo-element, so the page background stays a flat colour. */
+:root[data-style='stickers'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1.3px, transparent 1.8px);
+  background-size: 18px 18px;
+}
+
+:root[data-style='stickers'] .hand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Washi tape: a striped strip with torn ends, stuck on a corner. */
+:root[data-style='stickers'] :is(.tile, .panel, .postit)::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: -14px;
+  left: 28px;
+  width: 62px;
+  height: 20px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.78) 0 6px,
+    rgba(255, 226, 122, 0.7) 6px 12px
+  );
+  box-shadow: 0 1px 2px rgba(42, 30, 26, 0.2);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    96% 25%,
+    100% 50%,
+    96% 75%,
+    100% 100%,
+    0 100%,
+    4% 75%,
+    0 50%,
+    4% 25%
+  );
+  transform: rotate(-4deg);
+}
+
+:root[data-style='stickers'] .tile-ranking::before,
+:root[data-style='stickers'] .tile-streak::before,
+:root[data-style='stickers'] .tile-recent::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(124, 200, 255, 0.85) 0 6px,
+    rgba(255, 255, 255, 0.7) 6px 12px
+  );
+}
+
+:root[data-style='stickers'] .tile-rate::before,
+:root[data-style='stickers'] .panel::before,
+:root[data-style='stickers'] .postit::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 143, 177, 0.85) 0 6px,
+    rgba(255, 255, 255, 0.7) 6px 12px
+  );
+}
+
+:root[data-style='stickers'] .tile-ranking::before {
+  left: auto;
+  right: 36px;
+  transform: rotate(5deg);
+}
+
+:root[data-style='stickers'] .tile-streak::before {
+  left: 50%;
+  margin-left: -31px;
+  transform: rotate(-3deg);
+}
+
+:root[data-style='stickers'] .tile-rewind::before {
+  left: auto;
+  right: 22px;
+  transform: rotate(4deg);
+}
+
+:root[data-style='stickers'] .tile-rate::before {
+  left: 46%;
+  transform: rotate(3deg);
+}
+
+:root[data-style='stickers'] .tile-recent::before {
+  left: 32%;
+}
+
+:root[data-style='stickers'] .panel::before {
+  left: 36px;
+  transform: rotate(-3deg);
+}
+
+:root[data-style='stickers'] .postit::before {
+  left: 50%;
+  margin-left: -31px;
+  transform: rotate(2deg);
+}
+
+/* Top bar: the logo is a butter sticker with a tally on it, the menu a row of pills. */
+:root[data-style='stickers'] .topbar {
+  gap: 14px 16px;
+  padding: 18px 0 12px;
+}
+
+:root[data-style='stickers'] .logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 14px;
+  background: var(--butter);
+  box-shadow:
+    0 0 0 4px #ffffff,
+    var(--drop);
+  color: #2a1e1a;
+  font: 400 1.55rem/1 var(--display-font);
+  letter-spacing: 0;
+  transform: rotate(-3deg);
+}
+
+:root[data-style='stickers'] .logo::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background:
+    linear-gradient(
+        to top right,
+        transparent calc(50% - 1.5px),
+        var(--tomato) calc(50% - 1.5px) calc(50% + 1.5px),
+        transparent calc(50% + 1.5px)
+      )
+      0 0 / 100% 100% no-repeat,
+    linear-gradient(#2a1e1a, #2a1e1a) 1px 1px / 3px 20px no-repeat,
+    linear-gradient(#2a1e1a, #2a1e1a) 7px 1px / 3px 20px no-repeat,
+    linear-gradient(#2a1e1a, #2a1e1a) 13px 1px / 3px 20px no-repeat,
+    linear-gradient(#2a1e1a, #2a1e1a) 19px 1px / 3px 20px no-repeat;
+}
+
+:root[data-style='stickers'] .nav {
+  gap: 6px;
+  padding: 6px 4px 8px;
+}
+
+:root[data-style='stickers'] .nav a {
+  padding: 0 14px;
+  border-bottom: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  font-weight: 700;
+}
+
+:root[data-style='stickers'][data-theme='dark'] .nav a {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-style='stickers'] .nav a[aria-current='page'] {
+  background: var(--bubblegum);
+  color: #2a1e1a;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 6px 8px -3px rgba(42, 30, 26, 0.3);
+  transform: rotate(-2deg);
+}
+
+:root[data-style='stickers'] .chip-me {
+  background: var(--lilac);
+  color: #2a1e1a;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 5px 7px -2px rgba(42, 30, 26, 0.35);
+}
+
+:root[data-style='stickers'] .theme-toggle {
+  border: 0;
+  background: var(--butter);
+  color: #2a1e1a;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 5px 7px -2px rgba(42, 30, 26, 0.35);
+}
+
+:root[data-style='stickers'] .avatar {
+  box-shadow:
+    0 0 0 2.5px #ffffff,
+    0 3px 5px -1px rgba(42, 30, 26, 0.35);
+}
+
+:root[data-style='stickers'] .avatar-s {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 3px 4px -1px rgba(42, 30, 26, 0.35);
+}
+
+/* Buttons: the primary one is a tomato sticker. */
+:root[data-style='stickers'] .btn {
+  background: #2a1e1a;
+  color: #fffdf6;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 6px 8px -3px rgba(42, 30, 26, 0.35);
+}
+
+:root[data-style='stickers'] .btn-red {
+  background: var(--tomato);
+  color: #2a1e1a;
+  font-weight: 800;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 8px 12px -2px rgba(42, 30, 26, 0.4);
+  transform: rotate(-2deg);
+}
+
+:root[data-style='stickers'] .btn-ghost {
+  background: rgba(255, 255, 255, 0.75);
+  color: #2a1e1a;
+  border: 0;
+  box-shadow: inset 0 0 0 2px #2a1e1a;
+}
+
+:root[data-style='stickers'] .chip {
+  border: 0;
+  background: #ffffff;
+  color: #2a1e1a;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 2px rgba(42, 30, 26, 0.08),
+    0 2px 0 rgba(42, 30, 26, 0.18);
+}
+
+:root[data-style='stickers'] .chip[aria-pressed='true'] {
+  background: var(--butter);
+  color: #2a1e1a;
+  box-shadow: 0 0 0 2px #2a1e1a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='stickers'] .btn,
+  :root[data-style='stickers'] .to-rate-value,
+  :root[data-style='stickers'] .rating-option {
+    transition: transform 0.15s ease-out;
+  }
+
+  :root[data-style='stickers'] .btn-red:hover:not(:disabled) {
+    transform: rotate(0deg) translateY(-2px);
+  }
+}
+
+/* The home page: stickers need room for their outline, and the hero spans two rows. */
+:root[data-style='stickers'] .bento {
+  gap: 28px 24px;
+  padding: 10px 6px 6px;
+}
+
+@media (max-width: 900px) {
+  :root[data-style='stickers'] .bento {
+    gap: 28px 22px;
+  }
+}
+
+:root[data-style='stickers'] .tile {
+  position: relative;
+  isolation: isolate;
+}
+
+:root[data-style='stickers'] .tile-title {
+  font: 800 0.95rem/1.2 var(--title-font);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:root[data-style='stickers'] .tile-kicker {
+  opacity: 1;
+}
+
+:root[data-style='stickers'] .tile-note {
+  font-weight: 600;
+}
+
+/* The leader: bubblegum, a crown label, a huge name, the count as a stuck badge. */
+:root[data-style='stickers'] .tile-hero {
+  transform: rotate(-1deg);
+  padding: 20px 24px 18px;
+}
+
+:root[data-style='stickers'] .tile-hero .tile-kicker {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 14px 6px 10px;
+  border-radius: 999px;
+  background: #2a1e1a;
+  color: var(--butter);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+:root[data-style='stickers'] .tile-hero .tile-kicker::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 14'%3E%3Cpath d='M1 12 0 3l5 4 4-7 4 7 5-4-1 9z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 14'%3E%3Cpath d='M1 12 0 3l5 4 4-7 4 7 5-4-1 9z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+:root[data-style='stickers'] .hero-head {
+  align-items: center;
+}
+
+:root[data-style='stickers'] .hero-name {
+  font: 400 clamp(3rem, 6.4vw, 5.2rem) / 1.05 var(--display-font);
+  text-shadow: 3px 3px 0 #ffffff;
+}
+
+:root[data-style='stickers'] .hero-empty {
+  font: 800 1.6rem/1.2 var(--hand);
+}
+
+:root[data-style='stickers'] .hero-count {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 6px 6px 0;
+  padding: 6px 16px 8px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #2a1e1a;
+  font: 800 1rem/1 var(--sans);
+  box-shadow:
+    0 0 0 3px #2a1e1a,
+    0 6px 0 3px #2a1e1a;
+  transform: rotate(5deg);
+}
+
+:root[data-style='stickers'] .hero-count strong {
+  font: 800 2.9rem/1 var(--hand);
+  letter-spacing: -0.04em;
+}
+
+/* The tally sheet: a white patch, marker strokes, and the rubber stamp on it. */
+:root[data-style='stickers'] .hero-tally {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  margin: 6px 0 4px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px rgba(42, 30, 26, 0.08);
+  transform: rotate(0.8deg);
+}
+
+:root[data-style='stickers'] .hero-tally::after {
+  content: 'POURRI';
+  content: 'POURRI' / '';
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  padding: 2px 9px;
+  border: 3px solid var(--stamp);
+  border-radius: 8px;
+  outline: 1.5px dashed var(--stamp);
+  outline-offset: 2px;
+  color: var(--stamp);
+  font: 800 1.1rem/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  background: rgba(255, 255, 255, 0.88);
+  opacity: 0.92;
+  pointer-events: none;
+  transform: rotate(-8deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0.9px, #000 1.2px);
+  -webkit-mask-size: 5px 5px;
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0.9px, #000 1.2px);
+  mask-size: 5px 5px;
+}
+
+:root[data-style='stickers'] .tally-stroke {
+  stroke: #2a1e1a;
+  stroke-width: 3.2;
+}
+
+:root[data-style='stickers'] .hero-tally .tally-stroke {
+  stroke-width: 4;
+}
+
+:root[data-style='stickers'] .hero-tally .tally {
+  height: 160px;
+}
+
+:root[data-style='stickers'] .tally-cross {
+  stroke: var(--tomato);
+}
+
+:root[data-style='stickers'] .hero-pack {
+  font-weight: 700;
+}
+
+:root[data-style='stickers'] .pack-dots {
+  gap: 6px;
+}
+
+:root[data-style='stickers'] .pack-dots span {
+  width: 9px;
+  height: 24px;
+  border: 2px dashed #2a1e1a;
+  border-radius: 5px;
+  opacity: 0.7;
+  transform: rotate(-3deg);
+}
+
+:root[data-style='stickers'] .pack-dots span:nth-child(even) {
+  transform: rotate(3deg);
+}
+
+:root[data-style='stickers'] .pack-dots .on {
+  background: #2a1e1a;
+  opacity: 1;
+}
+
+/* The ranking: sky blue, white rows for you, a star stuck on the corner. */
+:root[data-style='stickers'] .tile-ranking {
+  transform: rotate(1.1deg);
+}
+
+:root[data-style='stickers'] .tile-ranking::after,
+:root[data-style='stickers'] .tile-rewind::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  background: var(--bubblegum);
+  clip-path: polygon(
+    50% 0%,
+    62.9% 32.2%,
+    97.6% 34.5%,
+    70.9% 56.8%,
+    79.4% 90.5%,
+    50% 72%,
+    20.6% 90.5%,
+    29.1% 56.8%,
+    2.4% 34.5%,
+    37.1% 32.2%
+  );
+  pointer-events: none;
+}
+
+:root[data-style='stickers'] .tile-ranking::after {
+  top: -24px;
+  left: -22px;
+  transform: rotate(-12deg);
+}
+
+:root[data-style='stickers'] .tile-rewind::after {
+  top: 10px;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  background: var(--sky);
+  transform: rotate(10deg);
+}
+
+:root[data-style='stickers'] .board-row {
+  border-top: 1px dashed rgba(42, 30, 26, 0.35);
+}
+
+:root[data-style='stickers'] .board-row.is-me {
+  border-left: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+
+:root[data-style='stickers'] .me-tag {
+  border-radius: 6px;
+  background: #2a1e1a;
+  color: #ffffff;
+  font-weight: 800;
+}
+
+:root[data-style='stickers'] .board-name {
+  font: 800 1.25rem/1.1 var(--title-font);
+  letter-spacing: -0.01em;
+}
+
+:root[data-style='stickers'] .board-count {
+  font: 800 1.35rem/1 var(--hand);
+  color: #2a1e1a;
+}
+
+:root[data-style='stickers'] .board-give {
+  border: 2px dashed #2a1e1a;
+  background: #ffffff;
+  color: #2a1e1a;
+}
+
+:root[data-style='stickers'] .board-give:hover {
+  border-style: solid;
+  background: var(--tomato);
+}
+
+/* The streak: butter, a row of tomato dots stuck on. */
+:root[data-style='stickers'] .tile-streak {
+  transform: rotate(-1.4deg);
+}
+
+:root[data-style='stickers'] .streak-value {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+:root[data-style='stickers'] .streak-value strong {
+  font: 800 3.6rem/1 var(--hand);
+  letter-spacing: -0.05em;
+}
+
+:root[data-style='stickers'] .streak-dots {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+:root[data-style='stickers'] .streak-dots span {
+  width: 17px;
+  height: 17px;
+  border: 2px dashed #2a1e1a;
+  border-radius: 50%;
+  opacity: 1;
+}
+
+:root[data-style='stickers'] .streak-dots .on {
+  border: 0;
+  background: var(--tomato);
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 2px 3px rgba(42, 30, 26, 0.3);
+}
+
+/* Rewind: lilac, a white pill to open it. */
+:root[data-style='stickers'] .tile-rewind {
+  transform: rotate(1.6deg);
+}
+
+:root[data-style='stickers'] .rewind-text {
+  font: 800 1.25rem/1.15 var(--hand);
+  letter-spacing: -0.02em;
+}
+
+:root[data-style='stickers'] .tile-cta {
+  gap: 4px;
+  background: #ffffff;
+  color: #2a1e1a;
+  box-shadow: 0 2px 0 rgba(42, 30, 26, 0.18);
+}
+
+/* « À noter »: a sheet of ruled notebook paper, five candy stickers to rate with. */
+:root[data-style='stickers'] .tile-rate {
+  padding-left: 38px;
+  transform: rotate(-0.6deg);
+}
+
+:root[data-style='stickers'] .tile-rate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 24px, rgba(255, 90, 60, 0.5) 24px 26px, transparent 26px) 0
+      0 / 100% 100% no-repeat,
+    repeating-linear-gradient(transparent 0 27px, rgba(124, 200, 255, 0.32) 27px 28px) 0 40px;
+}
+
+:root[data-style='stickers'] .to-rate-quote {
+  font: 700 1.05rem/1.25 var(--hand);
+  letter-spacing: -0.01em;
+}
+
+:root[data-style='stickers'] .to-rate-value {
+  border: 0;
+  border-radius: 13px;
+  color: #2a1e1a;
+  font: 800 1.15rem/1 var(--hand);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 4px 5px -1px rgba(42, 30, 26, 0.3);
+}
+
+:root[data-style='stickers'] .to-rate-value:nth-child(1),
+:root[data-style='stickers'] .rating-option:nth-child(1) {
+  background: var(--sky);
+}
+
+:root[data-style='stickers'] .to-rate-value:nth-child(2),
+:root[data-style='stickers'] .rating-option:nth-child(2) {
+  background: var(--butter);
+}
+
+:root[data-style='stickers'] .to-rate-value:nth-child(3),
+:root[data-style='stickers'] .rating-option:nth-child(3) {
+  background: var(--bubblegum);
+}
+
+:root[data-style='stickers'] .to-rate-value:nth-child(4),
+:root[data-style='stickers'] .rating-option:nth-child(4) {
+  background: var(--tomato);
+}
+
+:root[data-style='stickers'] .to-rate-value:nth-child(5),
+:root[data-style='stickers'] .rating-option:nth-child(5) {
+  background: var(--lilac);
+}
+
+:root[data-style='stickers'] .to-rate-value:nth-child(odd),
+:root[data-style='stickers'] .rating-option:nth-child(odd) {
+  transform: rotate(-3deg);
+}
+
+:root[data-style='stickers'] .to-rate-value:nth-child(even),
+:root[data-style='stickers'] .rating-option:nth-child(even) {
+  transform: rotate(2.5deg);
+}
+
+:root[data-style='stickers'] .to-rate-value:hover:not(:disabled) {
+  border: 0;
+  transform: rotate(0deg) scale(1.06);
+}
+
+/* Latest bâtons: a paper sticker, a pill for the votes. */
+:root[data-style='stickers'] .tile-recent {
+  transform: rotate(0.7deg);
+}
+
+:root[data-style='stickers'] .feed-item > span:last-child {
+  justify-self: start;
+  padding: 1px 9px;
+  border-radius: 999px;
+  color: #2a1e1a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px #2a1e1a;
+}
+
+/* Panels (Top 10, stats, profile, joke…): paper stickers, no tilt, taped on a corner. */
+:root[data-style='stickers'] .panel {
+  position: relative;
+  border: 0;
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow:
+    0 0 0 6px #ffffff,
+    var(--drop);
+}
+
+:root[data-style='stickers'] .panel h1:not(.sr-only) {
+  display: inline-block;
+  margin: 0 0 14px;
+  font: 400 2.3rem/1.15 var(--display-font);
+  letter-spacing: 0;
+  text-shadow: 3px 3px 0 var(--bubblegum);
+  transform: rotate(-1deg);
+}
+
+:root[data-style='stickers'] .panel h1 .avatar {
+  text-shadow: none;
+}
+
+:root[data-style='stickers'] .panel h2 {
+  font-family: var(--hand);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+:root[data-style='stickers'] .tab {
+  border: 0;
+  background: var(--bg);
+  color: #2a1e1a;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px rgba(42, 30, 26, 0.12);
+}
+
+:root[data-style='stickers'] .tab-on {
+  background: var(--bubblegum);
+  color: #2a1e1a;
+  box-shadow: 0 0 0 2.5px #2a1e1a;
+  transform: rotate(-2deg);
+}
+
+:root[data-style='stickers'] .top-entry {
+  border: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 2px rgba(42, 30, 26, 0.08),
+    0 3px 0 rgba(42, 30, 26, 0.12);
+}
+
+:root[data-style='stickers'] .top-rank {
+  font-weight: 800;
+}
+
+:root[data-style='stickers'] .postit {
+  position: relative;
+  border-radius: 6px;
+  font-size: 1.8rem;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    var(--drop);
+}
+
+:root[data-style='stickers'] .podium-note {
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    var(--drop);
+}
+
+:root[data-style='stickers'] .podium-quote {
+  font-size: 1.25rem;
+}
+
+:root[data-style='stickers'] .podium-plinth {
+  border-radius: 10px 10px 0 0;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+:root[data-style='stickers'] .rating-option {
+  border: 0;
+  color: #2a1e1a;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 4px 5px -1px rgba(42, 30, 26, 0.3);
+}
+
+:root[data-style='stickers'] .rating-option:hover:not(:disabled) {
+  transform: rotate(0deg) scale(1.03);
+}
+
+:root[data-style='stickers'] .rating-option.is-chosen {
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 6px #2a1e1a,
+    0 8px 10px -2px rgba(42, 30, 26, 0.4);
+  transform: rotate(0deg) scale(1.03);
+}
+
+:root[data-style='stickers'] .rating-num {
+  font-weight: 800;
+}
+
+:root[data-style='stickers'] .rating-gauge span {
+  background: rgba(42, 30, 26, 0.2);
+}
+
+:root[data-style='stickers'] .rating-gauge span.on {
+  background: #2a1e1a;
+}
+
+:root[data-style='stickers'] .bar-fill {
+  box-shadow: inset 0 0 0 2px #2a1e1a;
+}
+
+:root[data-style='stickers'] .member-joke {
+  border: 0;
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 2px rgba(42, 30, 26, 0.12),
+    0 3px 0 rgba(42, 30, 26, 0.1);
+}
+
+:root[data-style='stickers'] .member-joke:hover {
+  box-shadow:
+    inset 0 0 0 2px var(--tomato),
+    0 3px 0 rgba(42, 30, 26, 0.1);
+}
+
+:root[data-style='stickers'] .badge {
+  background: var(--butter);
+  color: #2a1e1a;
+}
+
+/* Forms: marker outlines, ruled paper for the joke. */
+:root[data-style='stickers'] input,
+:root[data-style='stickers'] select,
+:root[data-style='stickers'] textarea {
+  border: 2px solid #2a1e1a;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #2a1e1a;
+}
+
+:root[data-style='stickers'] .give textarea {
+  background: #ffffff
+    repeating-linear-gradient(transparent 0 27px, rgba(124, 200, 255, 0.55) 27px 28px) local;
+  line-height: 28px;
+}
+
+:root[data-style='stickers'] .dialog {
+  overflow: visible;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 6px #ffffff,
+    var(--drop);
+}
+
+:root[data-style='stickers'] .dialog::backdrop {
+  background: rgba(42, 30, 26, 0.5);
+}
+
+:root[data-style='stickers'][data-theme='dark'] .dialog::backdrop {
+  background: rgba(8, 7, 20, 0.7);
+}
+
+:root[data-style='stickers'] .give h2 {
+  justify-self: start;
+  margin: 0 0 8px;
+  font: 400 2.2rem/1.15 var(--display-font);
+  letter-spacing: 0;
+  text-shadow: 3px 3px 0 var(--bubblegum);
+  transform: rotate(-1.5deg);
+}
+
+:root[data-style='stickers'] .who-option {
+  border: 0;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px rgba(42, 30, 26, 0.12);
+}
+
+:root[data-style='stickers'] .who-option:has(input:checked) {
+  background: #2a1e1a;
+  color: #fffdf6;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 4px 6px -1px rgba(42, 30, 26, 0.3);
+  transform: rotate(-2deg);
+}
+
+/* Rewind player: each slide is a full pastel sticker. */
+:root[data-style='stickers'] .deck {
+  --ink-soft: #3a2b25;
+  border: 0;
+  border-radius: 22px;
+  background: var(--tone);
+  color: #2a1e1a;
+  box-shadow:
+    0 0 0 6px #ffffff,
+    var(--drop);
+}
+
+:root[data-style='stickers'] .deck,
+:root[data-style='stickers'] .deck.tone-0 {
+  --tone: var(--sky);
+}
+
+:root[data-style='stickers'] .deck.tone-1 {
+  --tone: var(--bubblegum);
+}
+
+:root[data-style='stickers'] .deck.tone-2 {
+  --tone: var(--mint);
+}
+
+:root[data-style='stickers'] .deck.tone-3 {
+  --tone: var(--butter);
+}
+
+:root[data-style='stickers'] .deck.tone-4 {
+  --tone: var(--lilac);
+}
+
+:root[data-style='stickers'] .deck-progress li {
+  background: rgba(42, 30, 26, 0.2);
+}
+
+:root[data-style='stickers'] .deck-progress li.done {
+  background: #2a1e1a;
+}
+
+:root[data-style='stickers'] .slide-big {
+  color: #2a1e1a;
+  font-weight: 800;
+  text-shadow: 5px 5px 0 #ffffff;
+}
+
+:root[data-style='stickers'] .slide-quote blockquote {
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 4px #ffffff,
+    var(--drop);
+}
+
+/* Toast: an ink sticker with a white outline, on both pages. */
+:root[data-style='stickers'] .toast {
+  border-radius: 16px;
+  background: #2a1e1a;
+  color: #fffdf6;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    var(--drop);
+}
+
+:root[data-style='stickers'] .toast .btn {
+  background: #fffdf6;
+  color: #2a1e1a;
+  box-shadow: none;
+}
+
+:root[data-style='stickers'] .toast .error {
+  color: #ffb3a6;
+}
+
+:root[data-style='stickers'] .toast :focus-visible {
+  outline-color: var(--butter);
+}
+
+/* « Paquet complet ! »: an album page, a sunburst behind the tally, the committee's stamp. */
+:root[data-style='stickers'] .moment {
+  overflow: hidden;
+  border: 0;
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 6px #ffffff,
+    var(--drop);
+}
+
+:root[data-style='stickers'] .moment-body {
+  gap: 14px;
+  padding: 36px 24px 26px;
+}
+
+:root[data-style='stickers'] .moment-body > * {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-style='stickers'] .moment-body::before {
+  content: '';
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  width: 330px;
+  height: 330px;
+  margin-left: -165px;
+  background: var(--butter);
+  clip-path: polygon(
+    50% 0%,
+    58.5% 13%,
+    71.7% 5%,
+    73.7% 20.3%,
+    89.1% 18.8%,
+    84.2% 33.5%,
+    98.7% 38.9%,
+    88% 50%,
+    98.7% 61.1%,
+    84.2% 66.5%,
+    89.1% 81.2%,
+    73.7% 79.7%,
+    71.7% 95%,
+    58.5% 87%,
+    50% 100%,
+    41.5% 87%,
+    28.3% 95%,
+    26.3% 79.7%,
+    10.9% 81.2%,
+    15.8% 66.5%,
+    1.3% 61.1%,
+    12% 50%,
+    1.3% 38.9%,
+    15.8% 33.5%,
+    10.9% 18.8%,
+    26.3% 20.3%,
+    28.3% 5%,
+    41.5% 13%
+  );
+}
+
+:root[data-style='stickers'] .moment-kicker {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #2a1e1a;
+  color: var(--butter);
+  letter-spacing: 0.06em;
+}
+
+:root[data-style='stickers'] .moment-title {
+  font: 400 clamp(2.6rem, 9vw, 3.6rem) / 1.05 var(--display-font);
+  text-shadow: 3px 3px 0 var(--bubblegum);
+  transform: rotate(-3deg);
+}
+
+:root[data-style='stickers'] .moment-tally {
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 3px #2a1e1a,
+    0 6px 0 3px #2a1e1a;
+  margin-bottom: 14px;
+  transform: rotate(1.2deg);
+}
+
+:root[data-style='stickers'] .moment-tally::after {
+  content: 'Validé par le comité';
+  content: 'Validé par le comité' / '';
+  position: absolute;
+  z-index: 2;
+  bottom: -10px;
+  right: -22px;
+  width: 128px;
+  padding: 5px 10px;
+  border: 3px solid var(--stamp);
+  border-radius: 8px;
+  outline: 1.5px dashed var(--stamp);
+  outline-offset: 2px;
+  color: var(--stamp);
+  font: 800 0.8rem/1.15 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transform: rotate(-8deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0.9px, #000 1.2px);
+  -webkit-mask-size: 5px 5px;
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0.9px, #000 1.2px);
+  mask-size: 5px 5px;
+}
+
+:root[data-style='stickers'] .moment-confetti span {
+  border-radius: 50%;
+  background: var(--bubblegum);
+  opacity: 1;
+}
+
+:root[data-style='stickers'] .moment-confetti span:nth-child(5n + 1) {
+  background: var(--sky);
+}
+
+:root[data-style='stickers'] .moment-confetti span:nth-child(5n + 2) {
+  background: var(--tomato);
+  border-radius: 2px;
+}
+
+:root[data-style='stickers'] .moment-confetti span:nth-child(5n + 3) {
+  background: var(--lilac);
+}
+
+:root[data-style='stickers'] .moment-confetti span:nth-child(5n + 4) {
+  background: var(--mint);
+  border-radius: 2px;
+}
+
+@media (max-width: 560px) {
+  :root[data-style='stickers'] .logo {
+    gap: 6px;
+    padding: 6px 12px 6px 8px;
+    font-size: 1.2rem;
+  }
+
+  :root[data-style='stickers'] .nav a {
+    padding: 0 12px;
+  }
+
+  :root[data-style='stickers'] .chip-me {
+    padding-right: 10px;
+  }
+
+  :root[data-style='stickers'] .streak-dots {
+    gap: 4px;
+  }
+
+  :root[data-style='stickers'] .streak-dots span {
+    width: 13px;
+    height: 13px;
+  }
+
+  :root[data-style='stickers'] .hero-tally .tally {
+    height: 110px;
+  }
+
+  :root[data-style='stickers'] .dialog {
+    overflow: auto;
+    border-radius: 22px 22px 0 0;
+  }
+
+  :root[data-style='stickers'] .moment {
+    overflow: hidden;
+  }
+
+  :root[data-style='stickers'] .moment-title {
+    font-size: 2.3rem;
+  }
+
+  :root[data-style='stickers'] .panel h1:not(.sr-only) {
+    font-size: 2rem;
+  }
+}

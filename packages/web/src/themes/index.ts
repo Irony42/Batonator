@@ -22,6 +22,28 @@ export const THEMES: readonly ThemeDef[] = [
     label: 'Shortways',
     logo: { src: '/brands/shortways/logo-blanc.png', alt: 'Shortways' },
   },
+  {
+    id: 'stickers',
+    label: 'Album de stickers',
+    words: {
+      heroKicker: 'La vedette de l’album',
+      heroEmpty: 'Album vide : aucun bâton collé. Ça ne va pas durer.',
+      rankingTitle: 'L’album de l’équipe',
+      streakUnit: (days) => (days > 1 ? 'jours' : 'jour'),
+      streakRecord: (days) => `Record de l’album : ${days} ${days > 1 ? 'jours' : 'jour'}`,
+      rewindTitle: 'Souvenirs',
+      rewindReady: (period) => `Ton album de ${period} est prêt`,
+      rewindIdle: 'Tes plus beaux souvenirs pourris, collés en diapos.',
+      rewindCta: 'Feuilleter',
+      toRateEmpty: 'Rien à noter : l’album est à jour.',
+      recentTitle: 'Derniers collés',
+      giveKicker: 'Colle un bâton',
+      packCompleteTitle: 'Paquet complet !',
+      packCompleteLine: (name, count) =>
+        `${name} vient de coller son ${count}e bâton. Validé par le comité.`,
+      packCompleteClose: 'Coller dans l’album',
+    },
+  },
 ];
 
 const DEFAULT = THEMES[0]!;

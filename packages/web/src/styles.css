@@ -623,6 +623,10 @@ a {
   vertical-align: -2px;
 }
 
+.feed-who .star-icon {
+  margin-left: 4px;
+}
+
 .star-count {
   display: inline-flex;
   align-items: center;

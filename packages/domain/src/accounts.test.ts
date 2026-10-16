@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { joinMember, joinWithAccount, linkAccount } from './commands.ts';
 import type { MemberJoined } from './events.ts';
-import { claimableMembers, memberIdForAccount } from './queries.ts';
+import { claimableMembers, memberIdForAccount } from './members.ts';
 import { replay } from './state.ts';
 import { harness } from './testing.ts';
 

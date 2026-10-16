@@ -1,5 +1,6 @@
 import type { BatonId, MemberId } from './events.ts';
-import { canSeeRatingsOf, memberView, ratingSummary } from './queries.ts';
+import { memberView } from './members.ts';
+import { canSeeRatingsOf, ratingSummary } from './ratings.ts';
 import type { State } from './state.ts';
 import { localDateTime } from './time.ts';
 

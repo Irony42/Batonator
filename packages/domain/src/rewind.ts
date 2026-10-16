@@ -3,7 +3,8 @@
 // (docs/adr/0004-rewind-reveals-ratings.md).
 import { longestStreak } from './calendar.ts';
 import type { BatonId, MemberId } from './events.ts';
-import { bayesianScore, memberView, ratingSummary, type MemberView } from './queries.ts';
+import { memberView, type MemberView } from './members.ts';
+import { bayesianScore, ratingSummary } from './ratings.ts';
 import { addDays } from './rules.ts';
 import type { Baton, State } from './state.ts';
 import { localTime, weekdayOf } from './time.ts';

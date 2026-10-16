@@ -1,5 +1,5 @@
 import type { MemberId } from './events.ts';
-import { memberView, type MemberView } from './queries.ts';
+import { memberView, type MemberView } from './members.ts';
 import type { State } from './state.ts';
 import { localTime, weekdayOf } from './time.ts';
 

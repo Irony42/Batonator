@@ -44,9 +44,10 @@ The one promise of this app: **never lose the count.** Read the invariants befor
 
 ```
 packages/domain   pure TS: events.ts (event types), commands.ts (rules → events),
-                  state.ts (projection, apply/replay), queries.ts (read models, scoring), rules.ts
+                  state.ts (projection, apply/replay), members/queries/ratings/starViews.ts (read models,
+                  scoring), rules.ts
 packages/api      Hono server: sqlEventStore.ts (portable, append-only), service.ts (decide→persist→apply),
-                  app.ts (routes), identity.ts (local identity), cli/ (seed, backup, restore)
+                  app.ts + routes/ (one file per group), identity.ts (local identity), cli/ (seed, backup, restore)
 packages/web      React 19 + Vite + TanStack Query: components/, api.ts, router.ts (hash routes)
 packages/worker   Cloudflare: Worker + Durable Object (SQLite) running the same api, behind Access
 e2e/              Playwright specs, run against the built app on a fresh database

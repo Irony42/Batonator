@@ -9,7 +9,7 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   (Cloudflare Access): the linked member, or `WelcomeScreen` on first sign-in ("C'est moi" or
   join). No identity switch and a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
 - `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
-- Home page (`Board.tsx`): a bento of tiles (leader, ranking, streak, Rewind, « À noter », recent
+- Home page (`Board.tsx`, one file per tile in `components/board/`): a bento of tiles (leader, ranking, streak, Rewind, « À noter », recent
   bâtons), same areas in every theme. `bento.ts` computes the streak and the pack progress.
 - Light / dark: `colorMode.ts` (stored choice, else the system preference) sets `data-theme` on
   `<html>`; `index.html` sets it before the first paint. Toggle: `ModeToggle` (« Mode sombre »).

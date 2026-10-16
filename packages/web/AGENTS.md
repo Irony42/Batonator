@@ -8,6 +8,7 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   (stored by `identity.ts` in `localStorage`, try/catch: storage can be blocked). Signed-in mode
   (Cloudflare Access): the linked member, or `WelcomeScreen` on first sign-in ("C'est moi" or
   join). No identity switch and a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
+- `styles.css` imports `styles/*.css`, one file per screen, in cascade order: keep that order.
 - `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
 - Home page (`Board.tsx`, one file per tile in `components/board/`): a bento of tiles (leader, ranking, streak, Rewind, « À noter », recent
   bâtons), same areas in every theme. `bento.ts` computes the streak and the pack progress.
@@ -15,7 +16,7 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   `<html>`; `index.html` sets it before the first paint. Toggle: `ModeToggle` (« Mode sombre »).
 - Themes (« Thème » in the footer, `ThemePicker`): `themes/index.ts` lists them and sets
   `data-style` on `<html>`. A theme is a skin over the same screens:
-  - a CSS file `themes/<id>.css` that redefines the tokens of `styles.css` (colours, fonts, tiles)
+  - a CSS file `themes/<id>.css` that redefines the tokens of `styles/tokens.css` (colours, fonts, tiles)
     under `[data-style='<id>']` and `[data-style='<id>'][data-theme='dark']`, plus its decorations;
   - its words (`themes/words.ts`): tile titles, taglines, the « Paquet complet ! » moment. Only
     decorative text. Functional labels (« Mettre un bâton », rating labels, navigation) never change.

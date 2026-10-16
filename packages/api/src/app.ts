@@ -6,6 +6,7 @@ import {
   board,
   feed,
   giveBaton,
+  giveStar,
   joinMember,
   joinWithAccount,
   jokeCalendar,
@@ -20,10 +21,13 @@ import {
   parseRewindKey,
   rateJoke,
   rewind,
+  starFeed,
+  starView,
   timeStats,
   TOP_PERIODS,
   top,
   undoBaton,
+  undoStar,
   exportRows,
   utcDay,
   EVENT_TYPES,
@@ -64,6 +68,8 @@ export interface AppOptions {
    * the bâton is already saved, a notification problem never fails the request.
    */
   onBatonGiven?: (batonId: string) => void;
+  /** Same as onBatonGiven, for a star (#56). */
+  onStarGiven?: (starId: string) => void;
 }
 
 const STATUS: Record<
@@ -89,9 +95,10 @@ const giveBody = z.object({
   witnesses: z.array(z.string()).optional(),
 });
 const rateBody = z.object({ value: z.number() });
+const starBody = z.object({ targetId: z.string().min(1), reason: z.string() });
 const linkBody = z.object({ memberId: z.string().min(1) });
 
-export function createApp({ service, account, onBatonGiven }: AppOptions) {
+export function createApp({ service, account, onBatonGiven, onStarGiven }: AppOptions) {
   const app = new Hono();
   const api = new Hono();
 
@@ -245,6 +252,45 @@ export function createApp({ service, account, onBatonGiven }: AppOptions) {
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
     return c.json(jokeView(service.state, batonId, raterId, service.now()));
+  });
+
+  api.get('/stars', (c) => {
+    const limit = Math.min(100, Math.max(1, Number(c.req.query('limit') ?? 20) || 20));
+    return c.json(starFeed(service.state, limit));
+  });
+
+  api.post('/stars', async (c) => {
+    const giverId = whoAmI(c);
+    if (!giverId)
+      return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es avant de donner une étoile.');
+    const input = await body(c, starBody);
+    if (!input) return fail(c, 'VALIDATION', 'Requête invalide.');
+    const result = service.execute(
+      (state, ctx) => giveStar(state, giverId, input, ctx),
+      idempotencyKey(c),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    const event = result.value[0];
+    // An idempotency key already used by another kind of request.
+    if (event?.type !== 'StarGiven') return fail(c, 'CONFLICT', 'Clé d’idempotence déjà utilisée.');
+    try {
+      onStarGiven?.(event.data.starId);
+    } catch (error) {
+      console.error('onStarGiven failed', error);
+    }
+    return c.json(starView(service.state, event.data.starId, giverId, service.now()), 201);
+  });
+
+  api.post('/stars/:id/undo', (c) => {
+    const actorId = whoAmI(c);
+    if (!actorId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es.');
+    const starId = c.req.param('id');
+    const result = service.execute(
+      (state, ctx) => undoStar(state, actorId, starId, ctx),
+      idempotencyKey(c),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json(starView(service.state, starId, actorId, service.now()));
   });
 
   api.get('/calendar', (c) => {

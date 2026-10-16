@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RULES, type State } from '@batonator/domain';
-import { TeamsNotifier, teamsMessage, type NotifyStorage } from './teams.ts';
+import { starMessage, TeamsNotifier, teamsMessage, type NotifyStorage } from './teams.ts';
 
 const GIVEN_AT = Date.parse('2026-10-15T09:00:00.000Z');
 
@@ -21,7 +21,23 @@ function fakeStorage(): NotifyStorage & { data: Map<string, unknown>; alarm: num
 
 function setup(status: 'active' | 'undone' = 'active') {
   const state = {
-    members: new Map([['m-pierre', { id: 'm-pierre', displayName: 'Pierre' }]]),
+    members: new Map([
+      ['m-pierre', { id: 'm-pierre', displayName: 'Pierre' }],
+      ['m-olivier', { id: 'm-olivier', displayName: 'Olivier' }],
+    ]),
+    stars: new Map([
+      [
+        's-1',
+        {
+          id: 's-1',
+          targetId: 'm-olivier',
+          giverId: 'm-pierre',
+          reason: 'Cluster oublié tout le week-end',
+          givenAt: new Date(GIVEN_AT).toISOString(),
+          status,
+        },
+      ],
+    ]),
     batons: new Map([
       [
         'b-1',
@@ -110,6 +126,38 @@ describe('TeamsNotifier (#50)', () => {
     expect(card.type).toBe('AdaptiveCard');
     expect(card.actions).toEqual([
       { type: 'Action.OpenUrl', title: 'Voir la blague', url: 'https://x/#/blague/b-2' },
+    ]);
+  });
+
+  it('announces a star after the undo window, without the reason (#56)', async () => {
+    const { notifier, send, later } = setup();
+    await notifier.schedule('b-1');
+    await notifier.scheduleStar('s-1');
+    later(RULES.undoWindowMs);
+    await notifier.sendDue();
+    expect(send).toHaveBeenCalledTimes(2);
+    const bodies = send.mock.calls.map((call) =>
+      String((call as unknown as [string, RequestInit])[1].body),
+    );
+    const star = bodies.find((b) => b.includes('étoile'))!;
+    expect(star).toContain('Olivier s’est pris une étoile !');
+    expect(star).toContain('https://batonator.example/#/membre/m-olivier');
+    expect(star).not.toContain('Cluster');
+  });
+
+  it('never announces an undone star', async () => {
+    const { notifier, send, state, later } = setup();
+    await notifier.scheduleStar('s-1');
+    (state.stars.get('s-1') as { status: string }).status = 'undone';
+    later(RULES.undoWindowMs);
+    await notifier.sendDue();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('builds the star card with a button to the member page', () => {
+    const card = starMessage('Lou', 'https://x/#/membre/m-2').attachments[0]!.content;
+    expect(card.actions).toEqual([
+      { type: 'Action.OpenUrl', title: 'Voir pourquoi', url: 'https://x/#/membre/m-2' },
     ]);
   });
 });

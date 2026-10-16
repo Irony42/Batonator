@@ -1,7 +1,7 @@
 import { cannotRateReason } from './commands.ts';
-import { RATING_LABELS, type BatonId, type MemberId, type Rating } from './events.ts';
+import { RATING_LABELS, type BatonId, type MemberId, type Rating, type StarId } from './events.ts';
 import { addDays, RULES, utcDay } from './rules.ts';
-import type { Baton, State } from './state.ts';
+import type { Baton, Star, State } from './state.ts';
 
 // Read models returned by the API. Plain JSON, no Map.
 
@@ -18,6 +18,19 @@ export interface BoardRow {
   given: number;
   /** Self-reported bâtons ("auto-bâtons"). */
   selfReported: number;
+  /** Active stars received: blunders, not jokes (#56). */
+  stars: number;
+}
+
+export interface StarView {
+  id: StarId;
+  target: MemberView;
+  giver: MemberView;
+  reason: string;
+  givenAt: string;
+  status: 'active' | 'undone';
+  /** Milliseconds left to undo, for the giver only. */
+  undoMsLeft: number;
 }
 
 export interface RatingSummary {
@@ -62,6 +75,8 @@ export interface MemberJoke extends FeedItem {
 export interface MemberProfile extends BoardRow {
   /** Active jokes this member told, newest first. */
   jokes: MemberJoke[];
+  /** Active stars this member got, newest first. */
+  starsReceived: StarView[];
 }
 
 export type TopPeriod = 'week' | 'month' | 'year' | 'all';
@@ -104,7 +119,7 @@ export function listMembers(state: State): MemberView[] {
 export function board(state: State): BoardRow[] {
   const rows = new Map<MemberId, BoardRow>();
   for (const member of listMembers(state)) {
-    rows.set(member.id, { member, received: 0, given: 0, selfReported: 0 });
+    rows.set(member.id, { member, received: 0, given: 0, selfReported: 0, stars: 0 });
   }
   for (const baton of state.batons.values()) {
     if (baton.status !== 'active') continue;
@@ -116,6 +131,10 @@ export function board(state: State): BoardRow[] {
       const giver = rows.get(baton.giverId);
       if (giver) giver.given += 1;
     }
+  }
+  for (const star of state.stars.values()) {
+    const target = rows.get(star.targetId);
+    if (target && star.status === 'active') target.stars += 1;
   }
   return [...rows.values()].sort(
     (a, b) =>
@@ -185,7 +204,52 @@ export function memberProfile(
       myRating: viewerId ? (baton.ratings.get(viewerId) ?? null) : null,
       average: canSeeRatingsOf(baton, viewerId) ? ratingSummary(baton).average : null,
     }));
-  return { ...row, jokes };
+  const starsReceived = [...state.stars.values()]
+    .filter((s) => s.status === 'active' && s.targetId === memberId)
+    .sort((a, b) => b.givenAt.localeCompare(a.givenAt))
+    .map((star) => toStarView(state, star, viewerId, null));
+  return { ...row, jokes, starsReceived };
+}
+
+/** The newest active stars, for the board. */
+export function starFeed(state: State, limit = 20): StarView[] {
+  return [...state.stars.values()]
+    .filter((s) => s.status === 'active')
+    .sort((a, b) => b.givenAt.localeCompare(a.givenAt) || a.id.localeCompare(b.id))
+    .slice(0, limit)
+    .map((star) => toStarView(state, star, null, null));
+}
+
+export function starView(
+  state: State,
+  starId: StarId,
+  viewerId: MemberId | null,
+  now: Date,
+): StarView | null {
+  const star = state.stars.get(starId);
+  return star ? toStarView(state, star, viewerId, now) : null;
+}
+
+/** `now` is only needed to tell the giver how long they can still undo. */
+function toStarView(
+  state: State,
+  star: Star,
+  viewerId: MemberId | null,
+  now: Date | null,
+): StarView {
+  const undoMsLeft =
+    now && viewerId === star.giverId && star.status === 'active'
+      ? Math.max(0, RULES.undoWindowMs - (now.getTime() - Date.parse(star.givenAt)))
+      : 0;
+  return {
+    id: star.id,
+    target: memberView(state, star.targetId),
+    giver: memberView(state, star.giverId),
+    reason: star.reason,
+    givenAt: star.givenAt,
+    status: star.status,
+    undoMsLeft,
+  };
 }
 
 /** Ratings stay hidden until you voted, so nobody follows the crowd; the two parties always see them. */

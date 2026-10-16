@@ -4,15 +4,27 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Board } from './Board';
 
-const row = (id: string, displayName: string, received: number) => ({
+const row = (id: string, displayName: string, received: number, stars = 0) => ({
   member: { id, displayName },
   received,
   given: 0,
   selfReported: 0,
+  stars,
 });
 
 const responses: Record<string, unknown> = {
-  '/api/board': [row('m-vincent', 'Vincent', 3), row('m-olivier', 'Olivier', 1)],
+  '/api/board': [row('m-vincent', 'Vincent', 3), row('m-olivier', 'Olivier', 1, 2)],
+  '/api/stars?limit=5': [
+    {
+      id: 's-1',
+      target: { id: 'm-olivier', displayName: 'Olivier' },
+      giver: { id: 'm-pierre', displayName: 'Pierre' },
+      reason: 'Le cluster de test a tourné tout le week-end',
+      givenAt: '2026-10-15T08:00:00.000Z',
+      status: 'active',
+      undoMsLeft: 0,
+    },
+  ],
   '/api/batons?limit=6': [
     {
       id: 'b-1',
@@ -68,7 +80,7 @@ describe('Board', () => {
     );
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <Board memberId="m-vincent" onGive={onGive} />
+        <Board memberId="m-vincent" onGive={onGive} onStar={() => {}} />
       </QueryClientProvider>,
     );
 
@@ -91,7 +103,7 @@ describe('Board', () => {
     vi.stubGlobal('fetch', fetchMock);
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <Board memberId="m-vincent" onGive={() => {}} />
+        <Board memberId="m-vincent" onGive={() => {}} onStar={() => {}} />
       </QueryClientProvider>,
     );
 
@@ -118,7 +130,7 @@ describe('Board', () => {
     );
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <Board memberId="m-olivier" onGive={() => {}} />
+        <Board memberId="m-olivier" onGive={() => {}} onStar={() => {}} />
       </QueryClientProvider>,
     );
 
@@ -137,7 +149,7 @@ describe('Board', () => {
     );
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <Board memberId="m-vincent" onGive={() => {}} />
+        <Board memberId="m-vincent" onGive={() => {}} onStar={() => {}} />
       </QueryClientProvider>,
     );
     const recent = screen.getByRole('region', { name: 'Derniers bâtons' });
@@ -145,5 +157,26 @@ describe('Board', () => {
     expect(item.textContent).toMatch(/^O?Olivier · /);
     expect(item).toHaveTextContent('bâton de Pierre');
     expect(item).not.toHaveTextContent('→');
+  });
+
+  it('shows stars apart from bâtons: a count on the row, the reasons in their tile (#56)', async () => {
+    const onStar = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => Response.json(responses[url])),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Board memberId="m-vincent" onGive={() => {}} onStar={onStar} />
+      </QueryClientProvider>,
+    );
+    const ranking = screen.getByRole('region', { name: 'Le classement' });
+    const olivier = (await within(ranking).findByRole('link', { name: /Olivier/ })).closest('li')!;
+    expect(within(olivier).getByText('2 étoiles')).toBeInTheDocument();
+    const stars = screen.getByRole('region', { name: 'Dernières étoiles' });
+    const item = await within(stars).findByRole('link', { name: /cluster de test/ });
+    expect(item).toHaveTextContent('étoile de Pierre');
+    await userEvent.click(within(stars).getByRole('button', { name: '+ Donner une étoile' }));
+    expect(onStar).toHaveBeenCalled();
   });
 });

@@ -189,7 +189,9 @@ Quand quelqu'un se prend un bâton, Batonator peut poster dans un canal Teams :
 « Pierre s'est pris un bâton sur Batonator ! Viens vite découvrir sa blague, et pense à la
 noter ! », avec un bouton vers la blague. La blague elle-même n'est jamais postée. Le message part
 une minute après le bâton, une fois le délai d'annulation passé : un bâton annulé n'est jamais
-annoncé. Si Teams ne répond pas, le message est perdu, le bâton ne l'est pas.
+annoncé. Si Teams ne répond pas, le message est perdu, le bâton ne l'est pas. Une étoile est
+annoncée de la même façon : « Olivier s'est pris une étoile ! », avec un bouton vers sa page, sans
+le pourquoi.
 
 Sans le secret ci-dessous, rien n'est envoyé.
 

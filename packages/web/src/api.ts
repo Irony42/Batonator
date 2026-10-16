@@ -3,11 +3,13 @@ import type {
   FeedItem,
   JokeCalendar,
   GiveBatonInput,
+  GiveStarInput,
   JokeView,
   MemberProfile,
   MemberView,
   Rewind,
   RewindPeriodInfo,
+  StarView,
   TimeStats,
   TopEntry,
   TopPeriod,
@@ -84,6 +86,11 @@ export const api = {
       body: { value },
       memberId,
     }),
+  stars: (limit = 5) => request<StarView[]>('GET', `/stars?limit=${limit}`),
+  giveStar: (memberId: string, input: GiveStarInput, idempotencyKey: string) =>
+    request<StarView>('POST', '/stars', { body: input, memberId, idempotencyKey }),
+  undoStar: (memberId: string, id: string) =>
+    request<StarView>('POST', `/stars/${encodeURIComponent(id)}/undo`, { memberId }),
   top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
   rewinds: () =>
     request<{ months: RewindPeriodInfo[]; years: RewindPeriodInfo[] }>('GET', '/rewinds'),

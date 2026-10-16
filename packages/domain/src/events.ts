@@ -3,6 +3,7 @@
 
 export type MemberId = string;
 export type BatonId = string;
+export type StarId = string;
 
 interface Envelope<TType extends string, TData> {
   eventId: string;
@@ -42,6 +43,18 @@ export type RatingChanged = Envelope<
 >;
 
 /**
+ * A star: a blunder, often technical (a big bug left in prod, an expensive service left running).
+ * No vote on stars, just why it was given (#56).
+ */
+export type StarGiven = Envelope<
+  'StarGiven',
+  { starId: StarId; targetId: MemberId; giverId: MemberId; reason: string }
+>;
+
+/** Cancels a star within the undo window, like BatonUndone. */
+export type StarUndone = Envelope<'StarUndone', { starId: StarId; givenEventId: string }>;
+
+/**
  * Ties a member to a sign-in account (Cloudflare Access, Entra ID…), for good.
  * `accountId` is the provider's stable id: emails can change, it does not.
  */
@@ -51,7 +64,14 @@ export type MemberLinked = Envelope<
 >;
 
 export type DomainEvent =
-  MemberJoined | MemberLinked | BatonGiven | BatonUndone | JokeRated | RatingChanged;
+  | MemberJoined
+  | MemberLinked
+  | BatonGiven
+  | BatonUndone
+  | JokeRated
+  | RatingChanged
+  | StarGiven
+  | StarUndone;
 export type EventType = DomainEvent['type'];
 
 export const EVENT_TYPES: readonly EventType[] = [
@@ -61,6 +81,8 @@ export const EVENT_TYPES: readonly EventType[] = [
   'JokeRated',
   'RatingChanged',
   'MemberLinked',
+  'StarGiven',
+  'StarUndone',
 ];
 
 export type Rating = 1 | 2 | 3 | 4 | 5;

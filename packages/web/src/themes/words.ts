@@ -18,6 +18,8 @@ export interface Words {
   rewindIdle: string;
   rewindCta: string;
   recentTitle: string;
+  /** The tile of the latest stars, for blunders (#56). */
+  starsTitle: string;
   /** Small line above the give form's title. */
   giveKicker: string;
   /** The moment a teammate's fifth bâton (tenth, fifteenth…) crosses the pack. */
@@ -39,6 +41,7 @@ export const TABLEAU_WORDS: Words = {
   rewindIdle: 'Tes mois de blagues pourries, en diapos.',
   rewindCta: 'Découvrir',
   recentTitle: 'Derniers bâtons',
+  starsTitle: 'Dernières étoiles',
   giveKicker: 'Qui a encore frappé ?',
   packCompleteTitle: 'Paquet complet !',
   packCompleteLine: (name, count) => `${name} vient de recevoir son ${count}e bâton. On barre !`,

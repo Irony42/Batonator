@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { JokeView, MemberView } from '@batonator/domain';
+import type { MemberView } from '@batonator/domain';
 import { api } from './api';
 import { packProgress } from './bento';
 import { useTheme } from './themes';
@@ -9,6 +9,7 @@ import { href, useRoute } from './router';
 import { Avatar } from './components/Avatar';
 import { Board } from './components/Board';
 import { GiveBaton } from './components/GiveBaton';
+import { GiveStar } from './components/GiveStar';
 import { IdentityPicker } from './components/IdentityPicker';
 import { JokeDetail } from './components/JokeDetail';
 import { MemberPage } from './components/MemberPage';
@@ -19,7 +20,7 @@ import { StatsPage } from './components/StatsPage';
 import { ModeToggle } from './components/ModeToggle';
 import { ThemePicker } from './components/ThemePicker';
 import { Top10 } from './components/Top10';
-import { UndoToast } from './components/UndoToast';
+import { UndoToast, type Given } from './components/UndoToast';
 import { WelcomeScreen } from './components/WelcomeScreen';
 
 export function App() {
@@ -31,10 +32,12 @@ export function App() {
   // The give form, open with an author already chosen when it starts from a teammate.
   const [giving, setGiving] = useState<{ targetId?: string } | null>(null);
   const [litRow, setLitRow] = useState<string | null>(null);
-  const [planted, setPlanted] = useState<JokeView | null>(null);
+  // The star form (#56), same idea.
+  const [starring, setStarring] = useState<{ targetId?: string } | null>(null);
+  const [given, setGiven] = useState<Given | null>(null);
   const [moment, setMoment] = useState<{ member: MemberView; count: number } | null>(null);
   const queryClient = useQueryClient();
-  const clearPlanted = useCallback(() => setPlanted(null), []);
+  const clearGiven = useCallback(() => setGiven(null), []);
   useEffect(() => {
     if (!litRow) return;
     const timer = setTimeout(() => setLitRow(null), 4000);
@@ -155,12 +158,14 @@ export function App() {
             id={route.id}
             memberId={memberId}
             onGive={(targetId) => setGiving({ targetId })}
+            onStar={(targetId) => setStarring({ targetId })}
           />
         ) : (
           <Board
             memberId={memberId}
             litRow={litRow}
             onGive={(targetId) => setGiving({ targetId })}
+            onStar={() => setStarring({})}
           />
         )}
       </main>
@@ -172,7 +177,7 @@ export function App() {
           onClose={() => setGiving(null)}
           onGiven={(baton) => {
             setGiving(null);
-            setPlanted(baton);
+            setGiven({ kind: 'baton', item: baton });
             // Back to the board, where the new bâton shows, its row lit up for a moment.
             setLitRow(baton.target.id);
             window.location.hash = href.board;
@@ -191,8 +196,19 @@ export function App() {
       {moment && (
         <PackComplete member={moment.member} count={moment.count} onClose={() => setMoment(null)} />
       )}
-      {planted && memberId && (
-        <UndoToast memberId={memberId} baton={planted} onDone={clearPlanted} />
+      {starring && memberId && (
+        <GiveStar
+          memberId={memberId}
+          initialTargetId={starring.targetId}
+          onClose={() => setStarring(null)}
+          onGiven={(star) => {
+            setStarring(null);
+            setGiven({ kind: 'star', item: star });
+          }}
+        />
+      )}
+      {given && memberId && (
+        <UndoToast key={given.item.id} memberId={memberId} given={given} onDone={clearGiven} />
       )}
 
       <footer className="footer muted small">

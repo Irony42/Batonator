@@ -1,7 +1,14 @@
 // Fills an empty database with a fictional team and five weeks of jokes, through the real
 // commands (rules and limits apply). Refuses to touch a database that already has events.
 import { randomUUID } from 'node:crypto';
-import { giveBaton, joinMember, rateJoke, type DomainEvent, type Rating } from '@batonator/domain';
+import {
+  giveBaton,
+  giveStar,
+  joinMember,
+  rateJoke,
+  type DomainEvent,
+  type Rating,
+} from '@batonator/domain';
 import { loadConfig } from '../config.ts';
 import { SqliteEventStore } from '../eventStore.ts';
 import { BatonatorService } from '../service.ts';
@@ -118,7 +125,23 @@ for (let day = 0; day <= 35; day += 1) {
   }
 }
 
+// A few stars (#56): blunders, not jokes.
+const BLUNDERS = [
+  'Laissé le cluster de test tourner tout le week-end',
+  'Mis en prod un vendredi à 17 h 58',
+  'Supprimé la mauvaise branche',
+  'Oublié le WHERE dans un UPDATE',
+];
+let stars = 0;
+for (const [i, reason] of BLUNDERS.entries()) {
+  now = start.getTime() - (BLUNDERS.length - i) * 3 * DAY;
+  const giver = pick(ids);
+  const target = pick(ids.filter((id) => id !== giver));
+  if (service.execute((state, ctx) => giveStar(state, giver, { targetId: target, reason }, ctx)).ok)
+    stars += 1;
+}
+
 store.close();
 console.log(
-  `Seeded ${TEAM.length} members, ${jokes} bâtons, ${ratings} ratings into ${config.databasePath}`,
+  `Seeded ${TEAM.length} members, ${jokes} bâtons, ${ratings} ratings, ${stars} stars into ${config.databasePath}`,
 );

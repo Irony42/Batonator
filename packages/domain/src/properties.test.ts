@@ -1,7 +1,15 @@
 // Property-based tests: the guarantees behind "never lose the count".
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { giveBaton, joinMember, linkAccount, rateJoke, undoBaton } from './commands.ts';
+import {
+  giveBaton,
+  giveStar,
+  joinMember,
+  linkAccount,
+  rateJoke,
+  undoBaton,
+  undoStar,
+} from './commands.ts';
 import type { DomainEvent } from './events.ts';
 import { board } from './queries.ts';
 import { replay, type State } from './state.ts';
@@ -12,6 +20,8 @@ type Op =
   | { kind: 'undo'; actor: number; pick: number }
   | { kind: 'rate'; rater: number; pick: number; value: number }
   | { kind: 'link'; member: number; account: number }
+  | { kind: 'star'; giver: number; target: number; reason: string }
+  | { kind: 'unstar'; actor: number; pick: number }
   | { kind: 'wait'; ms: number };
 
 const TEAM = 6;
@@ -50,6 +60,19 @@ const op: fc.Arbitrary<Op> = fc.oneof(
   {
     weight: 2,
     arbitrary: fc.record({
+      kind: fc.constant('star' as const),
+      giver: member,
+      target: member,
+      reason: fc.string({ minLength: 0, maxLength: 12 }),
+    }),
+  },
+  {
+    weight: 1,
+    arbitrary: fc.record({ kind: fc.constant('unstar' as const), actor: member, pick: fc.nat() }),
+  },
+  {
+    weight: 2,
+    arbitrary: fc.record({
       kind: fc.constant('wait' as const),
       ms: fc.integer({ min: 0, max: 36 * 3_600_000 }),
     }),
@@ -69,6 +92,8 @@ function simulate(ops: Op[]) {
   for (const o of ops) {
     const batons = [...h.state.batons.keys()];
     const pick = (n: number) => batons[n % Math.max(1, batons.length)] ?? 'none';
+    const stars = [...h.state.stars.keys()];
+    const pickStar = (n: number) => stars[n % Math.max(1, stars.length)] ?? 'none';
     const result =
       o.kind === 'give'
         ? giveBaton(h.state, ids[o.giver]!, { targetId: ids[o.target]!, quote: o.quote }, h.ctx)
@@ -76,14 +101,23 @@ function simulate(ops: Op[]) {
           ? undoBaton(h.state, ids[o.actor]!, pick(o.pick), h.ctx)
           : o.kind === 'rate'
             ? rateJoke(h.state, ids[o.rater]!, pick(o.pick), o.value, h.ctx)
-            : o.kind === 'link'
-              ? linkAccount(
+            : o.kind === 'star'
+              ? giveStar(
                   h.state,
-                  { accountId: `acc-${o.account}`, email: `m${o.account}@shortways.com` },
-                  ids[o.member]!,
+                  ids[o.giver]!,
+                  { targetId: ids[o.target]!, reason: o.reason },
                   h.ctx,
                 )
-              : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
+              : o.kind === 'unstar'
+                ? undoStar(h.state, ids[o.actor]!, pickStar(o.pick), h.ctx)
+                : o.kind === 'link'
+                  ? linkAccount(
+                      h.state,
+                      { accountId: `acc-${o.account}`, email: `m${o.account}@shortways.com` },
+                      ids[o.member]!,
+                      h.ctx,
+                    )
+                  : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
     if (result.ok) h.run(result);
     snapshots.push({ events: h.log.length, received: receivedByMember(h.state) });
   }
@@ -101,6 +135,7 @@ function comparable(state: State) {
       id,
       { ...b, ratings: [...b.ratings.entries()] },
     ]),
+    stars: [...state.stars.entries()],
     accounts: [...state.accounts.entries()],
     eventCount: state.eventCount,
   };
@@ -136,6 +171,18 @@ describe('event log properties', () => {
             }
           }
         }
+      }),
+      { numRuns: 300 },
+    );
+  });
+
+  it('a star count only goes down through a recorded StarUndone', () => {
+    fc.assert(
+      fc.property(fc.array(op, { maxLength: 80 }), (ops) => {
+        const { state, log } = simulate(ops);
+        const given = log.filter((e) => e.type === 'StarGiven').length;
+        const undone = log.filter((e) => e.type === 'StarUndone').length;
+        expect(board(state).reduce((sum, row) => sum + row.stars, 0)).toBe(given - undone);
       }),
       { numRuns: 300 },
     );

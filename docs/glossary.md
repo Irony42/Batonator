@@ -11,6 +11,7 @@
 | Noter                         | `rateJoke`, `JokeRated`, `RatingChanged` | One rating per person and joke, changeable for 30 days. The author and the giver cannot rate.                                          |
 | Score de classement           | `bayesianScore`                          | Bayesian average `(v/(v+3))·R + (3/(v+3))·3`, so one vote of 5 does not beat many votes of 4.                                          |
 | Top 10                        | `top()`                                  | The ten worst jokes by score, at least 4 votes, by period (7 jours, mois, année, depuis le début).                                     |
+| Étoile                        | `Star`, `StarGiven`, `giveStar`          | A blunder, often technical: a big bug left in prod, an expensive service left running. Who and why, no vote. Undoable for 60 seconds.  |
 | Tableau                       | `board()`                                | Home screen: one row of bâtons per member.                                                                                             |
 | Compte relié                  | `MemberLinked`, `linkAccount`            | The sign-in account (Cloudflare Access) tied to a member, for good. « C'est moi » claims an existing member.                           |
 | Tonnage _(planned)_           | —                                        | Sum of the scores of the jokes a member received.                                                                                      |

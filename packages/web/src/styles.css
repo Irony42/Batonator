@@ -403,7 +403,8 @@ a {
   grid-template-areas:
     'hero hero rank rank'
     'recent recent rank rank'
-    'recent recent streak rewind';
+    'recent recent streak rewind'
+    'recent recent stars stars';
   gap: 16px;
   align-items: start;
 }
@@ -609,6 +610,32 @@ a {
 
 .tile-recent {
   grid-area: recent;
+}
+
+/* Stars: blunders, not jokes (#56). Gold, whatever the theme. */
+.tile-stars {
+  grid-area: stars;
+}
+
+.star-icon {
+  flex: none;
+  color: var(--star, #e3a008);
+  vertical-align: -2px;
+}
+
+.feed-who .star-icon {
+  margin-left: 4px;
+}
+
+.star-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: 700 var(--fs-s) / 1 var(--sans);
+}
+
+.star-reason {
+  overflow-wrap: anywhere;
 }
 
 .board {
@@ -1728,7 +1755,16 @@ label {
 
 /* Member page */
 .member-give {
+  flex-wrap: wrap;
   margin: 4px 0 12px;
+}
+
+.member-stars h2 {
+  margin: 0 0 8px;
+}
+
+.member-stars {
+  margin-bottom: 16px;
 }
 
 .member-tally {
@@ -1822,7 +1858,8 @@ label {
       'hero hero'
       'recent recent'
       'rank rank'
-      'streak rewind';
+      'streak rewind'
+      'stars stars';
     gap: 12px;
   }
 }

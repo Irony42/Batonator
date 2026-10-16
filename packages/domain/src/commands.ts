@@ -9,6 +9,9 @@ import {
   type MemberJoined,
   type MemberLinked,
   type RatingChanged,
+  type StarGiven,
+  type StarId,
+  type StarUndone,
 } from './events.ts';
 import { addDays, isValidDay, RULES, utcDay } from './rules.ts';
 import type { Baton, State } from './state.ts';
@@ -268,6 +271,62 @@ export function undoBaton(
     ...envelope(ctx, actorId),
     type: 'BatonUndone',
     data: { batonId, givenEventId: baton.givenEventId },
+  };
+  return ok([event]);
+}
+
+// ---------------------------------------------------------------- stars
+
+export interface GiveStarInput {
+  targetId: MemberId;
+  /** Why: the blunder, e.g. "Laissé tourner le cluster de test tout le week-end". */
+  reason: string;
+}
+
+/** A star for a blunder (#56). No vote and no quota: owning up is allowed, like for bâtons. */
+export function giveStar(
+  state: State,
+  giverId: MemberId,
+  input: GiveStarInput,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  if (!state.members.has(giverId)) return fail('UNKNOWN_MEMBER', 'Membre inconnu.');
+  if (!state.members.has(input.targetId)) {
+    return fail('NOT_FOUND', 'La personne visée ne fait pas partie de l’équipe.');
+  }
+  const reason = input.reason.trim();
+  if (reason.length < RULES.starReasonMin || reason.length > RULES.starReasonMax) {
+    return fail(
+      'VALIDATION',
+      `Le pourquoi doit faire entre ${RULES.starReasonMin} et ${RULES.starReasonMax} caractères.`,
+    );
+  }
+  const event: StarGiven = {
+    ...envelope(ctx, giverId),
+    type: 'StarGiven',
+    data: { starId: ctx.newId(), targetId: input.targetId, giverId, reason },
+  };
+  return ok([event]);
+}
+
+export function undoStar(
+  state: State,
+  actorId: MemberId,
+  starId: StarId,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const star = state.stars.get(starId);
+  if (!star || star.status !== 'active') return fail('NOT_FOUND', 'Étoile introuvable.');
+  if (star.giverId !== actorId) {
+    return fail('FORBIDDEN', 'Seule la personne qui a donné l’étoile peut l’annuler.');
+  }
+  if (ctx.now.getTime() - Date.parse(star.givenAt) > RULES.undoWindowMs) {
+    return fail('EXPIRED', 'Trop tard pour annuler : l’étoile brille déjà.');
+  }
+  const event: StarUndone = {
+    ...envelope(ctx, actorId),
+    type: 'StarUndone',
+    data: { starId, givenEventId: star.givenEventId },
   };
   return ok([event]);
 }

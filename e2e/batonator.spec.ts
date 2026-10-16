@@ -98,7 +98,7 @@ test('rates a joke, then sees the average and the Top 10', async ({ page, team }
   await expect(page.getByText(`« ${quote} »`)).toBeVisible();
 });
 
-test('rates the jokes waiting for my vote right from the board', async ({ page, team }) => {
+test('rates the recent jokes waiting for my vote right from the list', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');
   const lou = await team.join('Lou');
@@ -107,15 +107,14 @@ test('rates the jokes waiting for my vote right from the board', async ({ page, 
   await openAs(page, lou.id);
 
   // Other tests share the database: aim at this joke's own scale.
-  const panel = page.getByRole('region', { name: 'À noter' });
+  const panel = page.getByRole('region', { name: 'Derniers bâtons' });
   const joke = panel.getByText(`« ${quote} »`);
   await expect(joke).toBeVisible();
-  await panel
-    .getByRole('group', { name: `Noter « ${quote} »` })
-    .getByRole('button', { name: '5 sur 5 : Légendaire, à encadrer' })
-    .click();
-  // Rated: it leaves the list.
-  await expect(joke).toBeHidden();
+  const scale = panel.getByRole('group', { name: `Noter « ${quote} »` });
+  await scale.getByRole('button', { name: '5 sur 5 : Légendaire, à encadrer' }).click();
+  // Rated: the joke stays in the list, its scale goes.
+  await expect(scale).toBeHidden();
+  await expect(joke).toBeVisible();
 });
 
 test('explains each rating value before voting', async ({ page, team }) => {

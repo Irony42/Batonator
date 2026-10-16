@@ -15,6 +15,15 @@ const responses: Record<string, unknown> = {
   '/api/board': [row('m-vincent', 'Vincent', 3), row('m-olivier', 'Olivier', 1)],
   '/api/batons?limit=6': [
     {
+      id: 'b-1',
+      target: { id: 'm-olivier', displayName: 'Olivier' },
+      giver: { id: 'm-pierre', displayName: 'Pierre' },
+      quote: 'Le rHAMAS miettes !',
+      jokeDate: '2026-10-14',
+      givenAt: '2026-10-14T09:00:00.000Z',
+      ratingCount: 1,
+    },
+    {
       id: 'b-2',
       target: { id: 'm-olivier', displayName: 'Olivier' },
       giver: { id: 'm-pierre', displayName: 'Pierre' },
@@ -35,7 +44,7 @@ const responses: Record<string, unknown> = {
     longestStreak: 4,
   },
   '/api/rewinds': { months: [], years: [] },
-  '/api/batons/to-rate': [
+  '/api/batons/to-rate?limit=20': [
     {
       id: 'b-1',
       target: { id: 'm-olivier', displayName: 'Olivier' },
@@ -75,7 +84,7 @@ describe('Board', () => {
     expect(onGive).toHaveBeenCalledWith('m-olivier');
   });
 
-  it('puts the jokes waiting for my vote on the board, one tap to rate', async () => {
+  it('lets me rate the recent bâtons I have not rated, right in the list (#49)', async () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
       init?.method === 'PUT' ? Response.json({}) : Response.json(responses[url]),
     );
@@ -86,9 +95,16 @@ describe('Board', () => {
       </QueryClientProvider>,
     );
 
-    const panel = await screen.findByRole('region', { name: 'À noter' });
-    expect(await within(panel).findByText('« Le rHAMAS miettes ! »')).toBeInTheDocument();
-    await userEvent.click(within(panel).getByRole('button', { name: '4 sur 5 : Infect' }));
+    expect(screen.queryByRole('region', { name: 'À noter' })).not.toBeInTheDocument();
+    const recent = screen.getByRole('region', { name: 'Derniers bâtons' });
+    const scale = await within(recent).findByRole('group', {
+      name: 'Noter « Le rHAMAS miettes ! »',
+    });
+    expect(within(recent).getByText('1 à noter')).toBeInTheDocument();
+    expect(
+      within(recent).queryByRole('group', { name: 'Noter « C’est un must. Elon MUST »' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(within(scale).getByRole('button', { name: '4 sur 5 : Infect' }));
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/batons/b-1/rating',
       expect.objectContaining({ method: 'PUT', body: JSON.stringify({ value: 4 }) }),

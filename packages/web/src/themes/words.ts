@@ -17,8 +17,6 @@ export interface Words {
   rewindReady: (period: string) => string;
   rewindIdle: string;
   rewindCta: string;
-  toRateTitle: string;
-  toRateEmpty: string;
   recentTitle: string;
   /** Small line above the give form's title. */
   giveKicker: string;
@@ -40,8 +38,6 @@ export const TABLEAU_WORDS: Words = {
   rewindReady: (period) => `Ton Rewind de ${period} est prêt`,
   rewindIdle: 'Tes mois de blagues pourries, en diapos.',
   rewindCta: 'Découvrir',
-  toRateTitle: 'À noter',
-  toRateEmpty: 'Rien à noter : tu es à jour.',
   recentTitle: 'Derniers bâtons',
   giveKicker: 'Qui a encore frappé ?',
   packCompleteTitle: 'Paquet complet !',

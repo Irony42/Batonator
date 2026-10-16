@@ -171,10 +171,7 @@ export function jokeView(
   const reason = viewerId ? cannotRateReason(baton, viewerId, now) : null;
   const summary = ratingSummary(baton);
   const canSeeRatings = canSeeRatingsOf(baton, viewerId);
-  const undoMsLeft =
-    viewerId === baton.giverId && baton.status === 'active'
-      ? Math.max(0, RULES.undoWindowMs - (now.getTime() - Date.parse(baton.givenAt)))
-      : 0;
+  const undoMsLeft = undoMsLeftFor(baton, viewerId, now);
 
   return {
     ...feedItem(state, baton),
@@ -237,10 +234,7 @@ function toStarView(
   viewerId: MemberId | null,
   now: Date | null,
 ): StarView {
-  const undoMsLeft =
-    now && viewerId === star.giverId && star.status === 'active'
-      ? Math.max(0, RULES.undoWindowMs - (now.getTime() - Date.parse(star.givenAt)))
-      : 0;
+  const undoMsLeft = now ? undoMsLeftFor(star, viewerId, now) : 0;
   return {
     id: star.id,
     target: memberView(state, star.targetId),
@@ -338,4 +332,14 @@ function feedItem(state: State, baton: Baton): FeedItem {
     givenAt: baton.givenAt,
     ratingCount: baton.ratings.size,
   };
+}
+
+/** How long the giver can still take a bâton or a star back; 0 for anyone else. */
+function undoMsLeftFor(
+  given: { giverId: MemberId; givenAt: string; status: 'active' | 'undone' },
+  viewerId: MemberId | null,
+  now: Date,
+): number {
+  if (viewerId !== given.giverId || given.status !== 'active') return 0;
+  return Math.max(0, RULES.undoWindowMs - (now.getTime() - Date.parse(given.givenAt)));
 }

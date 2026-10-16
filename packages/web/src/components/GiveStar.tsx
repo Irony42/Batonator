@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RULES, type StarView } from '@batonator/domain';
 import { api } from '../api';
-import { Avatar } from './Avatar';
+import { focusFirst, FormFooter, MemberChoice, TextAreaField, useModal } from './GiveForm';
 
 interface Props {
   memberId: string;
@@ -16,17 +16,12 @@ interface Props {
 export function GiveStar({ memberId, onClose, onGiven, initialTargetId = '' }: Props) {
   const queryClient = useQueryClient();
   const members = useQuery({ queryKey: ['members'], queryFn: api.members });
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useModal();
   // One key per opened form: a double click or a network retry gives one star only.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [targetId, setTargetId] = useState(initialTargetId);
   const [reason, setReason] = useState('');
   const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = dialog.current;
-    if (el && !el.open) el.showModal?.();
-  }, []);
 
   const give = useMutation({
     mutationFn: () => api.giveStar(memberId, { targetId, reason }, idempotencyKey),
@@ -48,10 +43,10 @@ export function GiveStar({ memberId, onClose, onGiven, initialTargetId = '' }: P
     event.preventDefault();
     setShown(true);
     if (errors.target || errors.reason) {
-      const first = errors.target
-        ? dialog.current?.querySelector<HTMLInputElement>('input[name="star-target"]')
-        : dialog.current?.querySelector<HTMLTextAreaElement>('#star-reason');
-      first?.focus();
+      focusFirst(dialog.current, [
+        !!errors.target && 'input[name="star-target"]',
+        !!errors.reason && '#star-reason',
+      ]);
       return;
     }
     give.mutate();
@@ -67,67 +62,32 @@ export function GiveStar({ memberId, onClose, onGiven, initialTargetId = '' }: P
           Donner une étoile
         </h2>
 
-        <fieldset
-          className="who"
-          aria-describedby={shown && errors.target ? 'star-target-error' : undefined}
-        >
-          <legend>Qui a fait la boulette ?</legend>
-          <div className="who-list">
-            {members.data?.map((m) => (
-              <label key={m.id} className="who-option">
-                <input
-                  type="radio"
-                  name="star-target"
-                  value={m.id}
-                  checked={targetId === m.id}
-                  onChange={() => setTargetId(m.id)}
-                />
-                <Avatar member={m} size="s" />
-                {m.id === memberId ? `${m.displayName} (auto-dénonciation)` : m.displayName}
-              </label>
-            ))}
-          </div>
-          {shown && errors.target && (
-            <p id="star-target-error" className="field-error">
-              {errors.target}
-            </p>
-          )}
-        </fieldset>
-
-        <label htmlFor="star-reason">Pourquoi ?</label>
-        <textarea
-          id="star-reason"
-          rows={3}
-          maxLength={RULES.starReasonMax}
-          placeholder="Un gros bug laissé en prod, un service oublié qui coûte cher…"
-          value={reason}
-          aria-invalid={shown && errors.reason ? true : undefined}
-          aria-describedby={`star-reason-count${shown && errors.reason ? ' star-reason-error' : ''}`}
-          onChange={(e) => setReason(e.target.value)}
+        <MemberChoice
+          name="star-target"
+          legend="Qui a fait la boulette ?"
+          members={members.data}
+          memberId={memberId}
+          value={targetId}
+          onChange={setTargetId}
+          error={shown ? errors.target : null}
         />
-        <p id="star-reason-count" className="muted small counter">
-          {reason.length} / {RULES.starReasonMax}
-        </p>
-        {shown && errors.reason && (
-          <p id="star-reason-error" className="field-error">
-            {errors.reason}
-          </p>
-        )}
 
-        {give.isError && (
-          <p className="error" role="alert">
-            {give.error.message}
-          </p>
-        )}
+        <TextAreaField
+          id="star-reason"
+          label="Pourquoi ?"
+          value={reason}
+          max={RULES.starReasonMax}
+          placeholder="Un gros bug laissé en prod, un service oublié qui coûte cher…"
+          onChange={setReason}
+          error={shown ? errors.reason : null}
+        />
 
-        <div className="row end">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Annuler
-          </button>
-          <button type="submit" className="btn btn-red" disabled={give.isPending}>
-            Donner l’étoile
-          </button>
-        </div>
+        <FormFooter
+          error={give.error}
+          pending={give.isPending}
+          submitLabel="Donner l’étoile"
+          onClose={onClose}
+        />
       </form>
     </dialog>
   );

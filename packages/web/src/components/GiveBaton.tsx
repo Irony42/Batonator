@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, RULES, type JokeView } from '@batonator/domain';
 import { api } from '../api';
 import { todayUtc } from '../format';
 import { useWords } from '../themes';
-import { Avatar } from './Avatar';
+import { focusFirst, FormFooter, MemberChoice, TextAreaField, useModal } from './GiveForm';
 
 interface Props {
   memberId: string;
@@ -18,7 +18,7 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
   const words = useWords();
   const queryClient = useQueryClient();
   const members = useQuery({ queryKey: ['members'], queryFn: api.members });
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dialog = useModal();
   // One key per opened form: a double click or a network retry plants one bâton only.
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const today = todayUtc();
@@ -27,11 +27,6 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
   const [context, setContext] = useState('');
   const [jokeDate, setJokeDate] = useState(today);
   const [witnesses, setWitnesses] = useState<string[]>([]);
-
-  useEffect(() => {
-    const el = dialog.current;
-    if (el && !el.open) el.showModal?.();
-  }, []);
 
   const give = useMutation({
     mutationFn: () =>
@@ -56,10 +51,10 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
     event.preventDefault();
     setShown(true);
     if (errors.target || errors.quote) {
-      const first = errors.target
-        ? dialog.current?.querySelector<HTMLInputElement>('input[name="give-target"]')
-        : dialog.current?.querySelector<HTMLTextAreaElement>('#give-quote');
-      first?.focus();
+      focusFirst(dialog.current, [
+        !!errors.target && 'input[name="give-target"]',
+        !!errors.quote && '#give-quote',
+      ]);
       return;
     }
     give.mutate();
@@ -78,54 +73,27 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
           Mettre un bâton
         </h2>
 
-        <fieldset
-          className="who"
-          aria-describedby={shown && errors.target ? 'give-target-error' : undefined}
-        >
-          <legend>Qui a fait la blague ?</legend>
-          <div className="who-list">
-            {members.data?.map((m) => (
-              <label key={m.id} className="who-option">
-                <input
-                  type="radio"
-                  name="give-target"
-                  value={m.id}
-                  checked={targetId === m.id}
-                  onChange={() => {
-                    setTargetId(m.id);
-                    setWitnesses((current) => current.filter((id) => id !== m.id));
-                  }}
-                />
-                <Avatar member={m} size="s" />
-                {m.id === memberId ? `${m.displayName} (auto-dénonciation)` : m.displayName}
-              </label>
-            ))}
-          </div>
-          {shown && errors.target && (
-            <p id="give-target-error" className="field-error">
-              {errors.target}
-            </p>
-          )}
-        </fieldset>
-
-        <label htmlFor="give-quote">La blague, mot pour mot</label>
-        <textarea
-          id="give-quote"
-          rows={3}
-          maxLength={RULES.quoteMax}
-          value={quote}
-          aria-invalid={shown && errors.quote ? true : undefined}
-          aria-describedby={`give-quote-count${shown && errors.quote ? ' give-quote-error' : ''}`}
-          onChange={(e) => setQuote(e.target.value)}
+        <MemberChoice
+          name="give-target"
+          legend="Qui a fait la blague ?"
+          members={members.data}
+          memberId={memberId}
+          value={targetId}
+          onChange={(id) => {
+            setTargetId(id);
+            setWitnesses((current) => current.filter((w) => w !== id));
+          }}
+          error={shown ? errors.target : null}
         />
-        <p id="give-quote-count" className="muted small counter">
-          {quote.length} / {RULES.quoteMax}
-        </p>
-        {shown && errors.quote && (
-          <p id="give-quote-error" className="field-error">
-            {errors.quote}
-          </p>
-        )}
+
+        <TextAreaField
+          id="give-quote"
+          label="La blague, mot pour mot"
+          value={quote}
+          max={RULES.quoteMax}
+          onChange={setQuote}
+          error={shown ? errors.quote : null}
+        />
 
         <details className="more">
           <summary>Plus de détails</summary>
@@ -175,20 +143,12 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
           )}
         </details>
 
-        {give.isError && (
-          <p className="error" role="alert">
-            {give.error.message}
-          </p>
-        )}
-
-        <div className="row end">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Annuler
-          </button>
-          <button type="submit" className="btn btn-red" disabled={give.isPending}>
-            Mettre le bâton
-          </button>
-        </div>
+        <FormFooter
+          error={give.error}
+          pending={give.isPending}
+          submitLabel="Mettre le bâton"
+          onClose={onClose}
+        />
       </form>
     </dialog>
   );

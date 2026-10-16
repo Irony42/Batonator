@@ -1,0 +1,157 @@
+/* Top bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 16px 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+/* A white logo on its brand colour (charter: never a blue logo on a busy background). */
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+  background: var(--brand, #52c5f7);
+}
+
+.brand-badge img {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
+.logo {
+  font-size: 2.4rem;
+  line-height: 1;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.nav {
+  display: flex;
+  gap: 16px;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0;
+  border-bottom: 3px solid transparent;
+}
+
+.nav a[aria-current='page'] {
+  border-bottom-color: var(--marker-red);
+}
+
+.me {
+  margin-left: auto;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--fs-l);
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Sign out: an icon the size of the light / dark toggle, so a signed-in header stays on one line. */
+.signout {
+  flex: 0 0 auto;
+  text-decoration: none;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--avatar-0);
+  color: var(--avatar-ink);
+  font: 700 0.85rem/1 var(--sans);
+  letter-spacing: 0.02em;
+}
+
+.avatar-c0 {
+  background: var(--avatar-0);
+}
+
+.avatar-c1 {
+  background: var(--avatar-1);
+}
+
+.avatar-c2 {
+  background: var(--avatar-2);
+}
+
+.avatar-c3 {
+  background: var(--avatar-3);
+}
+
+.avatar-c4 {
+  background: var(--avatar-4);
+}
+
+.avatar-c5 {
+  background: var(--avatar-5);
+}
+
+.avatar-m {
+  width: 32px;
+  height: 32px;
+}
+
+.avatar-s {
+  width: 22px;
+  height: 22px;
+  font-size: 0.65rem;
+  vertical-align: middle;
+}
+
+.feed-who .avatar {
+  margin-right: 4px;
+}
+
+.chip-me {
+  gap: 6px;
+  padding-left: 8px;
+  min-width: 0;
+}
+
+/* A long name ends with an ellipsis instead of pushing the header onto a second line. */
+.chip-name {
+  min-width: 0;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

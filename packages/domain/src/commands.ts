@@ -261,12 +261,11 @@ export function undoBaton(
   const found = findActiveBaton(state, batonId);
   if (!found.ok) return found;
   const baton = found.value;
-  if (baton.giverId !== actorId) {
-    return fail('FORBIDDEN', 'Seule la personne qui a mis le bâton peut l’annuler.');
-  }
-  if (ctx.now.getTime() - Date.parse(baton.givenAt) > RULES.undoWindowMs) {
-    return fail('EXPIRED', 'Trop tard pour annuler : le bâton est planté.');
-  }
+  const refused = checkUndo(baton, actorId, ctx, {
+    notGiver: 'Seule la personne qui a mis le bâton peut l’annuler.',
+    tooLate: 'Trop tard pour annuler : le bâton est planté.',
+  });
+  if (refused) return refused;
   const event: BatonUndone = {
     ...envelope(ctx, actorId),
     type: 'BatonUndone',
@@ -317,18 +316,31 @@ export function undoStar(
 ): Result<DomainEvent[]> {
   const star = state.stars.get(starId);
   if (!star || star.status !== 'active') return fail('NOT_FOUND', 'Étoile introuvable.');
-  if (star.giverId !== actorId) {
-    return fail('FORBIDDEN', 'Seule la personne qui a donné l’étoile peut l’annuler.');
-  }
-  if (ctx.now.getTime() - Date.parse(star.givenAt) > RULES.undoWindowMs) {
-    return fail('EXPIRED', 'Trop tard pour annuler : l’étoile brille déjà.');
-  }
+  const refused = checkUndo(star, actorId, ctx, {
+    notGiver: 'Seule la personne qui a donné l’étoile peut l’annuler.',
+    tooLate: 'Trop tard pour annuler : l’étoile brille déjà.',
+  });
+  if (refused) return refused;
   const event: StarUndone = {
     ...envelope(ctx, actorId),
     type: 'StarUndone',
     data: { starId, givenEventId: star.givenEventId },
   };
   return ok([event]);
+}
+
+/** Only the giver takes a bâton or a star back, and only within the undo window. */
+function checkUndo(
+  given: { giverId: MemberId; givenAt: string },
+  actorId: MemberId,
+  ctx: CommandContext,
+  messages: { notGiver: string; tooLate: string },
+): Result<never> | null {
+  if (given.giverId !== actorId) return fail('FORBIDDEN', messages.notGiver);
+  if (ctx.now.getTime() - Date.parse(given.givenAt) > RULES.undoWindowMs) {
+    return fail('EXPIRED', messages.tooLate);
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------- ratings

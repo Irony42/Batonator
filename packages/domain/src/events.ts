@@ -74,16 +74,22 @@ export type DomainEvent =
   | StarUndone;
 export type EventType = DomainEvent['type'];
 
-export const EVENT_TYPES: readonly EventType[] = [
-  'MemberJoined',
-  'BatonGiven',
-  'BatonUndone',
-  'JokeRated',
-  'RatingChanged',
-  'MemberLinked',
-  'StarGiven',
-  'StarUndone',
-];
+/**
+ * Every event type, exactly once. A type missing here could not be read back from the database,
+ * so the compiler refuses a missing or misspelt one.
+ */
+const EVENT_TYPE_NAMES: { [T in EventType]: T } = {
+  MemberJoined: 'MemberJoined',
+  BatonGiven: 'BatonGiven',
+  BatonUndone: 'BatonUndone',
+  JokeRated: 'JokeRated',
+  RatingChanged: 'RatingChanged',
+  MemberLinked: 'MemberLinked',
+  StarGiven: 'StarGiven',
+  StarUndone: 'StarUndone',
+};
+
+export const EVENT_TYPES: readonly EventType[] = Object.values(EVENT_TYPE_NAMES);
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 

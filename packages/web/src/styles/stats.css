@@ -1,0 +1,73 @@
+/* Stats */
+.stats-summary {
+  margin: 16px 0 8px;
+}
+
+.charts {
+  display: grid;
+  gap: 24px;
+}
+
+.chart {
+  margin: 0;
+  min-width: 0;
+}
+
+.chart-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  align-items: end;
+}
+
+.bar {
+  display: grid;
+  grid-template-rows: 120px auto;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bar-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  background: var(--bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  background: var(--bar-fill, var(--marker-blue));
+  border-radius: 4px 4px 0 0;
+}
+
+.bar.is-max .bar-fill {
+  background: var(--marker-red);
+}
+
+/* The highest bar is always full height: its word sits on the red fill. */
+.bar-peak {
+  position: absolute;
+  inset: 4px 0 auto;
+  text-align: center;
+  font: 700 0.7rem/1 var(--sans);
+  color: var(--on-red);
+}
+
+.bar-label {
+  /* Fixed height: empty labels (dense charts) must not shift their bar. */
+  height: 1rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-align: center;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}

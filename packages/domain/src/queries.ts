@@ -1,14 +1,12 @@
 import { cannotRateReason } from './commands.ts';
-import { RATING_LABELS, type BatonId, type MemberId, type Rating, type StarId } from './events.ts';
-import { addDays, RULES, utcDay } from './rules.ts';
-import type { Baton, Star, State } from './state.ts';
+import type { BatonId, MemberId, Rating } from './events.ts';
+import { listMembers, memberView, type MemberView } from './members.ts';
+import { bayesianScore, canSeeRatingsOf, ratingSummary, type RatingSummary } from './ratings.ts';
+import { toStarView, type StarView } from './starViews.ts';
+import type { Baton, State } from './state.ts';
+import { undoMsLeftFor } from './undo.ts';
 
-// Read models returned by the API. Plain JSON, no Map.
-
-export interface MemberView {
-  id: MemberId;
-  displayName: string;
-}
+// Read models of the board: the ranking, the feed, a joke, a member. Plain JSON, no Map.
 
 export interface BoardRow {
   member: MemberView;
@@ -20,24 +18,6 @@ export interface BoardRow {
   selfReported: number;
   /** Active stars received: blunders, not jokes (#56). */
   stars: number;
-}
-
-export interface StarView {
-  id: StarId;
-  target: MemberView;
-  giver: MemberView;
-  reason: string;
-  givenAt: string;
-  status: 'active' | 'undone';
-  /** Milliseconds left to undo, for the giver only. */
-  undoMsLeft: number;
-}
-
-export interface RatingSummary {
-  count: number;
-  average: number | null;
-  /** Number of votes per value, index 0 = rating 1. */
-  histogram: [number, number, number, number, number];
 }
 
 export interface FeedItem {
@@ -77,43 +57,6 @@ export interface MemberProfile extends BoardRow {
   jokes: MemberJoke[];
   /** Active stars this member got, newest first. */
   starsReceived: StarView[];
-}
-
-export type TopPeriod = 'week' | 'month' | 'year' | 'all';
-export const TOP_PERIODS: readonly TopPeriod[] = ['week', 'month', 'year', 'all'];
-
-export interface TopEntry {
-  rank: number;
-  id: BatonId;
-  target: MemberView;
-  giver: MemberView;
-  quote: string;
-  jokeDate: string;
-  average: number;
-  votes: number;
-  score: number;
-  label: string;
-}
-
-export function memberView(state: State, id: MemberId): MemberView {
-  const member = state.members.get(id);
-  return { id, displayName: member?.displayName ?? 'Inconnu' };
-}
-
-/** The member a sign-in account belongs to, or null if not linked yet. */
-export function memberIdForAccount(state: State, accountId: string): MemberId | null {
-  return state.accounts.get(accountId) ?? null;
-}
-
-/** Members nobody has signed in as yet: what a newcomer can claim ("C'est moi"). */
-export function claimableMembers(state: State): MemberView[] {
-  return listMembers(state).filter((m) => !state.members.get(m.id)?.accountId);
-}
-
-export function listMembers(state: State): MemberView[] {
-  return [...state.members.values()]
-    .map((m) => ({ id: m.id, displayName: m.displayName }))
-    .sort((a, b) => a.displayName.localeCompare(b.displayName, 'fr'));
 }
 
 export function board(state: State): BoardRow[] {
@@ -171,10 +114,7 @@ export function jokeView(
   const reason = viewerId ? cannotRateReason(baton, viewerId, now) : null;
   const summary = ratingSummary(baton);
   const canSeeRatings = canSeeRatingsOf(baton, viewerId);
-  const undoMsLeft =
-    viewerId === baton.giverId && baton.status === 'active'
-      ? Math.max(0, RULES.undoWindowMs - (now.getTime() - Date.parse(baton.givenAt)))
-      : 0;
+  const undoMsLeft = undoMsLeftFor(baton, viewerId, now);
 
   return {
     ...feedItem(state, baton),
@@ -209,123 +149,6 @@ export function memberProfile(
     .sort((a, b) => b.givenAt.localeCompare(a.givenAt))
     .map((star) => toStarView(state, star, viewerId, null));
   return { ...row, jokes, starsReceived };
-}
-
-/** The newest active stars, for the board. */
-export function starFeed(state: State, limit = 20): StarView[] {
-  return [...state.stars.values()]
-    .filter((s) => s.status === 'active')
-    .sort((a, b) => b.givenAt.localeCompare(a.givenAt) || a.id.localeCompare(b.id))
-    .slice(0, limit)
-    .map((star) => toStarView(state, star, null, null));
-}
-
-export function starView(
-  state: State,
-  starId: StarId,
-  viewerId: MemberId | null,
-  now: Date,
-): StarView | null {
-  const star = state.stars.get(starId);
-  return star ? toStarView(state, star, viewerId, now) : null;
-}
-
-/** `now` is only needed to tell the giver how long they can still undo. */
-function toStarView(
-  state: State,
-  star: Star,
-  viewerId: MemberId | null,
-  now: Date | null,
-): StarView {
-  const undoMsLeft =
-    now && viewerId === star.giverId && star.status === 'active'
-      ? Math.max(0, RULES.undoWindowMs - (now.getTime() - Date.parse(star.givenAt)))
-      : 0;
-  return {
-    id: star.id,
-    target: memberView(state, star.targetId),
-    giver: memberView(state, star.giverId),
-    reason: star.reason,
-    givenAt: star.givenAt,
-    status: star.status,
-    undoMsLeft,
-  };
-}
-
-/** Ratings stay hidden until you voted, so nobody follows the crowd; the two parties always see them. */
-export function canSeeRatingsOf(baton: Baton, viewerId: MemberId | null): boolean {
-  if (!viewerId) return false;
-  return baton.ratings.has(viewerId) || viewerId === baton.targetId || viewerId === baton.giverId;
-}
-
-export function ratingSummary(baton: Baton): RatingSummary {
-  const histogram: RatingSummary['histogram'] = [0, 0, 0, 0, 0];
-  let sum = 0;
-  for (const value of baton.ratings.values()) {
-    histogram[value - 1] = (histogram[value - 1] ?? 0) + 1;
-    sum += value;
-  }
-  const count = baton.ratings.size;
-  return { count, average: count ? sum / count : null, histogram };
-}
-
-/**
- * Bayesian average: a joke with one vote of 5 does not beat a joke at 3.9 with 12 votes.
- * score = (v / (v + m)) * R + (m / (v + m)) * C
- */
-export function bayesianScore(
-  summary: Pick<RatingSummary, 'count' | 'average'>,
-  m: number = RULES.bayesM,
-  c: number = RULES.bayesC,
-): number {
-  const v = summary.count;
-  const r = summary.average ?? c;
-  return (v / (v + m)) * r + (m / (v + m)) * c;
-}
-
-export function top(state: State, period: TopPeriod, now: Date): TopEntry[] {
-  const inPeriod = periodFilter(period, now);
-  return [...state.batons.values()]
-    .filter((b) => b.status === 'active' && inPeriod(b.jokeDate))
-    .map((b) => ({ baton: b, summary: ratingSummary(b) }))
-    .filter(({ summary }) => summary.count >= RULES.minVotesForRanking)
-    .map(({ baton, summary }) => ({ baton, summary, score: bayesianScore(summary) }))
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        b.summary.count - a.summary.count ||
-        b.baton.jokeDate.localeCompare(a.baton.jokeDate) ||
-        b.baton.givenAt.localeCompare(a.baton.givenAt),
-    )
-    .slice(0, RULES.topSize)
-    .map(({ baton, summary, score }, index) => ({
-      rank: index + 1,
-      id: baton.id,
-      target: memberView(state, baton.targetId),
-      giver: memberView(state, baton.giverId),
-      quote: baton.quote,
-      jokeDate: baton.jokeDate,
-      average: summary.average ?? 0,
-      votes: summary.count,
-      score,
-      label: RATING_LABELS[Math.min(5, Math.max(1, Math.round(score))) as Rating],
-    }));
-}
-
-function periodFilter(period: TopPeriod, now: Date): (day: string) => boolean {
-  const today = utcDay(now);
-  switch (period) {
-    case 'week': {
-      const from = addDays(today, -6);
-      return (day) => day >= from && day <= today;
-    }
-    case 'month':
-      return (day) => day.slice(0, 7) === today.slice(0, 7);
-    case 'year':
-      return (day) => day.slice(0, 4) === today.slice(0, 4);
-    case 'all':
-      return () => true;
-  }
 }
 
 function feedItem(state: State, baton: Baton): FeedItem {

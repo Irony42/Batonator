@@ -13,7 +13,7 @@ the month.
 
 The Rewind is a deliberate end-of-period reveal: it shows averages and scores of the jokes in
 the period, whoever is viewing. Everywhere else the "hidden until you voted" rule stays
-(`canSeeRatingsOf` in `queries.ts`).
+(`canSeeRatingsOf` in `ratings.ts`).
 
 A Rewind is computed on read from the log, for any month or year that has bâtons. The current
 period is marked "en cours"; the board announces last month's Rewind during the first 7 days.

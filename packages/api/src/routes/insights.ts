@@ -1,0 +1,47 @@
+import {
+  availableRewinds,
+  jokeCalendar,
+  localTime,
+  parseRewindKey,
+  rewind,
+  timeStats,
+  TOP_PERIODS,
+  top,
+  type TopPeriod,
+} from '@batonator/domain';
+import type { Routes } from './context.ts';
+
+/** One year of bâtons, like a GitHub contribution graph. */
+const CALENDAR_WEEKS = 53;
+
+/** Read-only views computed from the log: calendar, Rewind, stats, Top 10. */
+export function insightRoutes({ api, service, whoAmI, fail }: Routes) {
+  api.get('/calendar', (c) => {
+    const member = c.req.query('member') || null;
+    const today = localTime(service.now().toISOString()).day;
+    const calendar = jokeCalendar(service.state, member, today, CALENDAR_WEEKS);
+    return calendar ? c.json(calendar) : fail(c, 'NOT_FOUND', 'Membre introuvable.');
+  });
+
+  api.get('/rewinds', (c) => c.json(availableRewinds(service.state, service.now())));
+
+  api.get('/rewinds/:key', (c) => {
+    const memberId = whoAmI(c);
+    if (!memberId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour voir ton Rewind.');
+    const period = parseRewindKey(c.req.param('key'));
+    if (!period) return fail(c, 'VALIDATION', 'Période inconnue.');
+    return c.json(rewind(service.state, memberId, period, service.now()));
+  });
+
+  api.get('/stats', (c) => {
+    const member = c.req.query('member') || null;
+    const stats = timeStats(service.state, member);
+    return stats ? c.json(stats) : fail(c, 'NOT_FOUND', 'Membre introuvable.');
+  });
+
+  api.get('/top', (c) => {
+    const period = (c.req.query('period') ?? 'all') as TopPeriod;
+    if (!TOP_PERIODS.includes(period)) return fail(c, 'VALIDATION', 'Période inconnue.');
+    return c.json(top(service.state, period, service.now()));
+  });
+}

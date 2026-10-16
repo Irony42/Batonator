@@ -15,13 +15,15 @@ The log is forever: old events must still replay after your change. Work in this
      rule violation with the right `DomainErrorCode` and a French message.
    - `packages/domain/src/queries.test.ts`: the read model shows the effect.
    - `packages/domain/src/properties.test.ts`: add the new command to the random `op` generator so
-     replay = live state keeps being checked with it.
+     replay = live state keeps being checked with it. A test fails until every event type shows up.
 3. **Domain**:
-   - `events.ts`: add the type to the `DomainEvent` union and to `EVENT_TYPES`.
+   - `events.ts`: add the type to the `DomainEvent` union and to `EVENT_TYPE_NAMES` (the
+     compiler refuses to build until it is there: the store could not read it back otherwise).
    - `commands.ts`: a function `(state, actorId, input, ctx) → Result<DomainEvent[]>`. Use
      `ctx.now` and `ctx.newId`, nothing else impure. Put limits in `rules.ts`.
    - `state.ts`: a `case` in `apply()`. It must never throw for an event a command produced.
-   - `queries.ts`: expose the effect in a read model (plain JSON, no `Map`).
+   - `queries.ts` (or `ratings.ts`, `starViews.ts`, `members.ts`): expose the effect in a read
+     model (plain JSON, no `Map`).
 4. **API** (`packages/api/src/app.ts`): a route that resolves the identity, parses the body with
    zod, calls `service.execute(...)` with the request's `Idempotency-Key` for creations, and returns
    a read model. Add the case to `app.int.test.ts`, including the error statuses.

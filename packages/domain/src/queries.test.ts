@@ -1,18 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { giveBaton, giveStar, joinMember, rateJoke, undoBaton, undoStar } from './commands.ts';
 import type { BatonGiven, MemberJoined, Rating, StarGiven } from './events.ts';
-import {
-  bayesianScore,
-  board,
-  feed,
-  jokesToRate,
-  jokeView,
-  listMembers,
-  memberProfile,
-  starFeed,
-  starView,
-  top,
-} from './queries.ts';
+import { listMembers } from './members.ts';
+import { board, feed, jokesToRate, jokeView, memberProfile } from './queries.ts';
+import { bayesianScore, top } from './ratings.ts';
+import { starFeed, starView } from './starViews.ts';
 import { DAY, RULES } from './rules.ts';
 import { harness } from './testing.ts';
 

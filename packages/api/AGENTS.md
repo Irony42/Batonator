@@ -10,8 +10,10 @@ Hono on Node 24, run directly from TypeScript (no build). Storage: `node:sqlite`
 - `durableSqlite.ts` — adapter for a Cloudflare Durable Object's storage (`transactionSync`).
 - `service.ts` — `execute()`: idempotency check → decide → append → apply. Synchronous on purpose:
   commands never interleave. A failed append never reaches the in-memory state.
-- `app.ts` — routes under `/api`, domain error codes mapped to HTTP statuses. No Node API: it
-  also runs in the Cloudflare Worker. `server.ts` adds the static web app when `WEB_DIST` is set.
+- `app.ts` — mounts the routes under `/api`. No Node API: it also runs in the Cloudflare Worker.
+  `routes/` holds one group per file (members, batons, stars, insights, exports); `context.ts` gives
+  them identity, body parsing, domain error codes → HTTP statuses and `created()`, which refuses an
+  idempotency key replayed by another kind of request. `server.ts` adds the static web app when `WEB_DIST` is set.
 - `identity.ts` — two modes. Local: `x-member-id` header, no authentication (`devIdentity`).
   Signed-in: an `AccountReader` gives `{ accountId, email }` (behind Cloudflare Access the Worker
   sets `x-batonator-account`); `MemberLinked` events map accounts to members (ADR 0005).

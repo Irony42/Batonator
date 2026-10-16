@@ -1,0 +1,459 @@
+/* The home page: a bento of tiles. Areas stay the same in every theme. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    'hero hero rank rank'
+    'recent recent rank rank'
+    'recent recent streak rewind'
+    'recent recent stars stars';
+  gap: 16px;
+  align-items: start;
+}
+
+.tile {
+  min-width: 0;
+  padding: 18px 20px;
+  border: var(--tile-border);
+  border-radius: var(--tile-radius);
+  background: var(--tile-bg);
+  color: var(--tile-ink);
+  box-shadow: var(--tile-shadow);
+}
+
+.tile-title {
+  margin: 0 0 10px;
+  font: var(--title-weight, 700) 1.6rem/1.1 var(--title-font);
+}
+
+.tile-kicker {
+  margin: 0 0 6px;
+  font: 700 0.8rem/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.tile-note {
+  margin: 8px 0 0;
+  font-size: var(--fs-s);
+}
+
+.tile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tile-head .tile-title {
+  margin: 0;
+}
+
+.tile-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  margin-top: 8px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--rewind-ink);
+  color: var(--rewind-bg);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* The leader. */
+.tile-hero {
+  grid-area: hero;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  border: var(--hero-border);
+}
+
+.hero-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.hero-name {
+  font: 700 clamp(3rem, 8vw, 5.5rem) / 1 var(--display-font);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.hero-count {
+  margin: 0;
+  font-size: var(--fs-l);
+}
+
+.hero-count strong {
+  font: 700 2.6rem/1 var(--display-font);
+}
+
+/* The tally takes the room the ranking gives the tile, centred, instead of leaving a hole. */
+.hero-tally {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+}
+
+.hero-tally .tally {
+  width: auto;
+  max-width: 100%;
+  height: clamp(110px, 14vw, 170px);
+}
+
+.hero-tally .tally-stroke {
+  stroke-width: 3.5;
+}
+
+.hero-pack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  font-size: var(--fs-s);
+  font-weight: 600;
+}
+
+.pack-dots,
+.streak-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pack-dots span,
+.streak-dots span {
+  width: 18px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  border: 2px solid currentColor;
+  opacity: 0.6;
+}
+
+.pack-dots .on,
+.streak-dots .on {
+  background: currentColor;
+  opacity: 1;
+}
+
+.hero-empty {
+  margin: auto 0;
+  font: 700 1.8rem/1.2 var(--display-font);
+}
+
+/* The full ranking. */
+.tile-ranking {
+  grid-area: rank;
+  align-self: stretch;
+  background: var(--rank-bg);
+  border: var(--rank-border);
+}
+
+.tile-streak {
+  grid-area: streak;
+  align-self: stretch;
+  background: var(--streak-bg);
+  color: var(--streak-ink);
+}
+
+.streak-value {
+  margin: 0 0 8px;
+}
+
+.streak-value strong {
+  font: 700 3.2rem/1 var(--display-font);
+}
+
+.tile-rewind {
+  grid-area: rewind;
+  align-self: stretch;
+  background: var(--rewind-bg);
+  color: var(--rewind-ink);
+}
+
+.rewind-text {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--fs-l);
+}
+
+.tile-rate {
+  grid-area: rate;
+  align-self: stretch;
+}
+
+.to-rate-count {
+  margin-right: auto;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--marker-red);
+  color: var(--on-red);
+  font: 700 var(--fs-s) / 1.6 var(--sans);
+}
+
+.feed li.is-votable {
+  display: grid;
+  gap: 6px;
+}
+
+.tile-recent {
+  grid-area: recent;
+}
+
+/* Stars: blunders, not jokes (#56). Gold, whatever the theme. */
+.tile-stars {
+  grid-area: stars;
+}
+
+.star-icon {
+  flex: none;
+  color: var(--star, #e3a008);
+  vertical-align: -2px;
+}
+
+.feed-who .star-icon {
+  margin-left: 4px;
+}
+
+.star-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: 700 var(--fs-s) / 1 var(--sans);
+}
+
+.star-reason {
+  overflow-wrap: anywhere;
+}
+
+.board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr 3ch var(--target);
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px dashed var(--line);
+}
+
+/* The current member's row: a highlighter stroke and a "toi" tag, not a wavy underline
+   (it read as a spelling mistake, issue #18). */
+.board-row.is-me {
+  margin: 0 -10px;
+  padding: 6px 10px 6px 6px;
+  border-left: 4px solid var(--marker-red);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--marker-red) 12%, transparent);
+}
+
+.board-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.me-tag {
+  font: 600 0.75rem/1 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--marker-red);
+  color: var(--on-red);
+}
+
+.board-name {
+  font: 700 1.8rem/1.1 var(--title-font);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.board-name:hover {
+  text-decoration: underline;
+}
+
+/* Give a bâton to this teammate, without choosing them in the form. */
+.board-give {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target);
+  height: var(--target);
+  border: 2px dashed color-mix(in srgb, var(--marker-red) 70%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--marker-red);
+  font: 700 1.3rem/1 var(--sans);
+  cursor: pointer;
+}
+
+.board-give:hover {
+  border-style: solid;
+  background: color-mix(in srgb, var(--marker-red) 10%, transparent);
+}
+
+/* The row that just received a bâton lights up for a moment. */
+.board-row.is-new {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: var(--radius-s);
+  box-shadow: 0 0 0 3px var(--focus);
+  animation: lit 1.2s ease-out 2;
+}
+
+@keyframes lit {
+  50% {
+    background: color-mix(in srgb, var(--postit) 70%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-row.is-new {
+    animation: none;
+  }
+}
+
+.board-tally {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.board-count {
+  font: 700 1.6rem/1 var(--display-font);
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.tally {
+  display: block;
+  overflow: visible;
+}
+
+.tally-stroke {
+  stroke: var(--marker-blue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 0;
+  animation: draw 0.5s ease-out;
+}
+
+.tally-cross {
+  stroke: var(--marker-red);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tally-stroke {
+    animation: none;
+  }
+}
+
+/* Feed */
+/* « À noter » */
+.to-rate h2 {
+  margin: 0 0 4px;
+}
+
+.to-rate-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.to-rate-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.to-rate-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.to-rate-quote {
+  text-decoration: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.to-rate-scale {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(var(--target), 1fr));
+  gap: 6px;
+  max-width: 22rem;
+  margin-top: 4px;
+}
+
+.to-rate-value {
+  min-height: var(--target);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.to-rate-value:hover:not(:disabled) {
+  border-color: var(--marker-red);
+  background: color-mix(in srgb, var(--marker-red) 10%, var(--surface));
+}
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.feed-item {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-s);
+  text-decoration: none;
+}
+
+.feed-item:hover {
+  background: var(--bg);
+}
+
+.feed-quote {
+  font-style: italic;
+  overflow-wrap: anywhere;
+}

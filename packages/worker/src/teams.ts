@@ -16,6 +16,13 @@ export interface NotifyStorage {
   setAlarm(time: number): Promise<void>;
 }
 
+/** A bâton or a star waiting for its undo window to end. */
+interface Announced {
+  givenAt: string;
+  status: 'active' | 'undone';
+  message: () => object;
+}
+
 export interface TeamsOptions {
   /** URL of the Teams workflow "when a webhook request is received" (a secret). */
   webhookUrl: string;
@@ -79,27 +86,28 @@ export class TeamsNotifier {
 
   /** Called right after a bâton is given. Replays of an old request are ignored. */
   async schedule(batonId: string): Promise<void> {
-    const baton = this.options.state().batons.get(batonId);
-    if (baton) await this.wait(PREFIX + batonId, baton.givenAt);
+    await this.wait(batonId);
   }
 
   /** Called right after a star is given (#56). */
   async scheduleStar(starId: string): Promise<void> {
-    const star = this.options.state().stars.get(starId);
-    if (star) await this.wait(PREFIX + STAR + starId, star.givenAt);
+    await this.wait(STAR + starId);
   }
 
-  private async wait(key: string, givenAt: string): Promise<void> {
-    const due = Date.parse(givenAt) + RULES.undoWindowMs;
+  /** `id` is what follows the prefix in the storage key: a bâton id, or `star:<starId>`. */
+  private async wait(id: string): Promise<void> {
+    const given = this.find(id);
+    if (!given) return;
+    const due = Date.parse(given.givenAt) + RULES.undoWindowMs;
     if (due <= this.options.now()) return;
-    await this.options.storage.put(key, due);
+    await this.options.storage.put(PREFIX + id, due);
     const alarm = await this.options.storage.getAlarm();
     if (alarm === null || due < alarm) await this.options.storage.setAlarm(due);
   }
 
   /** Alarm handler: posts what is due, then waits for the next one. */
   async sendDue(): Promise<void> {
-    const { storage, state, now } = this.options;
+    const { storage, now } = this.options;
     const pending = await storage.list({ prefix: PREFIX });
     let next: number | null = null;
     for (const [key, value] of pending) {
@@ -109,20 +117,28 @@ export class TeamsNotifier {
         continue;
       }
       await storage.delete(key);
-      const id = key.slice(PREFIX.length);
-      if (id.startsWith(STAR)) {
-        const star = state().stars.get(id.slice(STAR.length));
-        if (star?.status !== 'active') continue;
-        const member = memberView(state(), star.targetId);
-        await this.post(starMessage(member.displayName, this.link('membre', member.id)));
-      } else {
-        const baton = state().batons.get(id);
-        if (baton?.status !== 'active') continue;
-        const teller = memberView(state(), baton.targetId).displayName;
-        await this.post(teamsMessage(teller, this.link('blague', baton.id)));
-      }
+      const given = this.find(key.slice(PREFIX.length));
+      if (given?.status === 'active') await this.post(given.message());
     }
     if (next !== null) await storage.setAlarm(next);
+  }
+
+  /** The only place that tells a bâton from a star. */
+  private find(id: string): Announced | undefined {
+    const state = this.options.state();
+    if (id.startsWith(STAR)) {
+      const star = state.stars.get(id.slice(STAR.length));
+      if (!star) return undefined;
+      const member = memberView(state, star.targetId);
+      return {
+        ...star,
+        message: () => starMessage(member.displayName, this.link('membre', member.id)),
+      };
+    }
+    const baton = state.batons.get(id);
+    if (!baton) return undefined;
+    const teller = memberView(state, baton.targetId).displayName;
+    return { ...baton, message: () => teamsMessage(teller, this.link('blague', baton.id)) };
   }
 
   private link(page: 'blague' | 'membre', id: string): string {

@@ -10,7 +10,7 @@ import {
   undoBaton,
   undoStar,
 } from './commands.ts';
-import type { DomainEvent } from './events.ts';
+import { EVENT_TYPES, type DomainEvent } from './events.ts';
 import { board } from './queries.ts';
 import { replay, type State } from './state.ts';
 import { harness } from './testing.ts';
@@ -142,6 +142,18 @@ function comparable(state: State) {
 }
 
 describe('event log properties', () => {
+  it('the random operations produce every event type, so the properties cover them all', () => {
+    // A new event type needs its command in `op` above: otherwise replay is never checked with it.
+    const seen = new Set<string>();
+    fc.assert(
+      fc.property(fc.array(op, { minLength: 40, maxLength: 80 }), (ops) => {
+        for (const event of simulate(ops).log) seen.add(event.type);
+      }),
+      { numRuns: 200, seed: 56 },
+    );
+    expect([...seen].sort()).toEqual([...EVENT_TYPES].sort());
+  });
+
   it('replaying the log rebuilds exactly the live state', () => {
     fc.assert(
       fc.property(fc.array(op, { maxLength: 80 }), (ops) => {

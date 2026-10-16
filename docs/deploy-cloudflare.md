@@ -183,6 +183,43 @@ npm run restore -- events.ndjson --to data/exercice.sqlite
 (restauration à un instant donné). L'appli n'a pas encore de bouton pour l'utiliser : cette
 fonction ne se teste pas en local.
 
+## 7. Annoncer les bâtons sur Teams (facultatif)
+
+Quand quelqu'un se prend un bâton, Batonator peut poster dans un canal Teams :
+« Pierre s'est pris un bâton sur Batonator ! Viens vite découvrir sa blague, et pense à la
+noter ! », avec un bouton vers la blague. La blague elle-même n'est jamais postée. Le message part
+une minute après le bâton, une fois le délai d'annulation passé : un bâton annulé n'est jamais
+annoncé. Si Teams ne répond pas, le message est perdu, le bâton ne l'est pas.
+
+Sans le secret ci-dessous, rien n'est envoyé.
+
+1. **Créer le workflow dans Teams** (les « connecteurs » Incoming Webhook sont retirés par
+   Microsoft, c'est l'application Workflows qui les remplace) :
+   - dans le canal, menu **⋯** → **Workflows** ;
+   - choisir le modèle **« Publier dans un canal lorsqu'une requête webhook est reçue »** ;
+   - lui donner un nom (par exemple « Batonator »), vérifier l'équipe et le canal, **Ajouter un
+     workflow** ;
+   - copier l'URL affichée à la fin. Elle donne le droit de poster dans le canal : c'est un
+     secret, ne la colle ni dans le dépôt, ni dans un ticket, ni dans une conversation.
+
+2. **La donner au Worker** comme secret Cloudflare. Deux possibilités :
+   - tableau de bord : _Workers & Pages → batonator → Settings → Variables and Secrets → Add_,
+     type **Secret**, nom `TEAMS_WEBHOOK_URL`, valeur : l'URL, puis **Deploy** ;
+   - ou en ligne de commande, connecté comme en section 1 (la commande demande la valeur) :
+
+     ```bash
+     npx wrangler secret put TEAMS_WEBHOOK_URL -c packages/worker/wrangler.jsonc
+     ```
+
+   Le secret reste en place d'un déploiement à l'autre.
+
+3. **Tester** : mettre un bâton, attendre une minute. Le message arrive au nom du compte qui a
+   créé le workflow. En cas de souci, les erreurs (`Teams answered …`, `Teams unreachable`) sont
+   dans les logs du Worker (_batonator → Observability_).
+
+Pour arrêter : supprimer le secret (ou désactiver le workflow dans Teams). L'adresse des liens
+vient de `APP_URL` dans `packages/worker/wrangler.jsonc`.
+
 ## Coûts et limites (plan gratuit)
 
 | Élément                           | Gratuit                  | Au-delà                                 |
@@ -199,3 +236,5 @@ fonction ne se teste pas en local.
   d'identité envoyés par le navigateur.
 - Le jeton de service sert à la sauvegarde et à l'import. En cas de fuite : le révoquer dans
   Zero Trust, en créer un autre, et mettre à jour les secrets GitHub.
+- L'URL du workflow Teams (`TEAMS_WEBHOOK_URL`) permet de poster dans le canal. En cas de fuite :
+  supprimer le workflow dans Teams, en créer un autre, et remplacer le secret.

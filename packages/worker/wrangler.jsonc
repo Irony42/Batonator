@@ -17,6 +17,8 @@
   "vars": {
     // Change only to restore into a new, empty board (see docs/deploy-cloudflare.md).
     "BOARD_NAME": "shortways",
+    // Links in the Teams messages. The webhook itself is a secret (TEAMS_WEBHOOK_URL).
+    "APP_URL": "https://batonator.shortways.workers.dev",
   },
   // Preview URLs would be extra doors to keep closed: none.
   "preview_urls": false,

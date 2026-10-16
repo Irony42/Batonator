@@ -1,0 +1,115 @@
+import { describe, expect, it, vi } from 'vitest';
+import { RULES, type State } from '@batonator/domain';
+import { TeamsNotifier, teamsMessage, type NotifyStorage } from './teams.ts';
+
+const GIVEN_AT = Date.parse('2026-10-15T09:00:00.000Z');
+
+function fakeStorage(): NotifyStorage & { data: Map<string, unknown>; alarm: number | null } {
+  const data = new Map<string, unknown>();
+  const storage = {
+    data,
+    alarm: null as number | null,
+    put: async (key: string, value: number) => void data.set(key, value),
+    delete: async (key: string) => data.delete(key),
+    list: async ({ prefix }: { prefix: string }) =>
+      new Map([...data].filter(([key]) => key.startsWith(prefix))),
+    getAlarm: async () => storage.alarm,
+    setAlarm: async (time: number) => void (storage.alarm = time),
+  };
+  return storage;
+}
+
+function setup(status: 'active' | 'undone' = 'active') {
+  const state = {
+    members: new Map([['m-pierre', { id: 'm-pierre', displayName: 'Pierre' }]]),
+    batons: new Map([
+      [
+        'b-1',
+        {
+          id: 'b-1',
+          targetId: 'm-pierre',
+          giverId: 'm-sam',
+          quote: 'Le rHAMAS miettes !',
+          givenAt: new Date(GIVEN_AT).toISOString(),
+          status,
+        },
+      ],
+    ]),
+  } as unknown as State;
+  let now = GIVEN_AT + 1_000;
+  const storage = fakeStorage();
+  const send = vi.fn(async () => new Response(null, { status: 202 }));
+  const notifier = new TeamsNotifier({
+    webhookUrl: 'https://teams.example/hook',
+    appUrl: 'https://batonator.example/',
+    storage,
+    state: () => state,
+    now: () => now,
+    fetch: send as unknown as typeof fetch,
+  });
+  return { notifier, storage, send, state, later: (ms: number) => (now += ms) };
+}
+
+describe('TeamsNotifier (#50)', () => {
+  it('waits for the undo window, then posts who got a bâton, without the joke', async () => {
+    const { notifier, storage, send, later } = setup();
+    await notifier.schedule('b-1');
+    expect(storage.alarm).toBe(GIVEN_AT + RULES.undoWindowMs);
+    expect(send).not.toHaveBeenCalled();
+
+    later(RULES.undoWindowMs);
+    await notifier.sendDue();
+    expect(send).toHaveBeenCalledOnce();
+    const [url, init] = send.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://teams.example/hook');
+    const body = String(init.body);
+    expect(body).toContain('Pierre s’est pris un bâton sur Batonator !');
+    expect(body).toContain('https://batonator.example/#/blague/b-1');
+    expect(body).not.toContain('rHAMAS');
+    expect(storage.data.size).toBe(0);
+  });
+
+  it('never announces an undone bâton', async () => {
+    const { notifier, send, state, later } = setup();
+    await notifier.schedule('b-1');
+    (state.batons.get('b-1') as { status: string }).status = 'undone';
+    later(RULES.undoWindowMs);
+    await notifier.sendDue();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('ignores a replayed request for an old bâton', async () => {
+    const { notifier, storage, later } = setup();
+    later(RULES.undoWindowMs);
+    await notifier.schedule('b-1');
+    expect(storage.data.size).toBe(0);
+  });
+
+  it('keeps the bâtons not yet due for the next alarm', async () => {
+    const { notifier, storage, send } = setup();
+    await notifier.schedule('b-1');
+    await notifier.sendDue();
+    expect(send).not.toHaveBeenCalled();
+    expect(storage.data.size).toBe(1);
+    expect(storage.alarm).toBe(GIVEN_AT + RULES.undoWindowMs);
+  });
+
+  it('survives Teams being down: one try, no throw', async () => {
+    const { notifier, send, later } = setup();
+    send.mockRejectedValueOnce(new Error('offline'));
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await notifier.schedule('b-1');
+    later(RULES.undoWindowMs);
+    await expect(notifier.sendDue()).resolves.toBeUndefined();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('builds an Adaptive Card with a button to the joke', () => {
+    const card = teamsMessage('Lou', 'https://x/#/blague/b-2').attachments[0]!.content;
+    expect(card.type).toBe('AdaptiveCard');
+    expect(card.actions).toEqual([
+      { type: 'Action.OpenUrl', title: 'Voir la blague', url: 'https://x/#/blague/b-2' },
+    ]);
+  });
+});

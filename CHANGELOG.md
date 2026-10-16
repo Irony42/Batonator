@@ -3,6 +3,42 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.3.0] — 2026-10-16
+
+La version « Étoiles » : les boulettes ont leur compteur, et Teams annonce bâtons et étoiles.
+
+### Ajouté
+
+- **Étoiles** : une étoile pour une boulette, souvent technique (un gros bug laissé en prod, un
+  service oublié qui coûte cher). On choisit qui et on dit pourquoi, sans vote ; annulable pendant
+  une minute, comme un bâton. Le classement affiche le nombre d’étoiles à côté du nom, une tuile
+  « Dernières étoiles » montre les plus récentes, et la page d’un membre liste « Ses étoiles » (#56).
+- **Annonces sur Teams** : « Pierre s’est pris un bâton sur Batonator ! » et « Olivier s’est pris une
+  étoile ! », une minute après, une fois le délai d’annulation passé, avec un bouton vers la blague
+  ou la page du membre. La blague et le pourquoi ne sont jamais postés (#50, #56).
+
+### Modifié
+
+- « Derniers bâtons » et « À noter » ne font plus qu’un : les bâtons que tu n’as pas encore notés
+  portent l’échelle de 1 à 5 directement dans la liste, placée sous le roi du moment (#49).
+- Les derniers bâtons commencent par l’auteur de la blague ; qui a mis le bâton passe en petit (#38).
+- Thème **Shortways** refait d’après la charte et les rapports HTML Shortways, en clair et en
+  sombre (#46).
+- La page s’élargit à 1 120 px sur grand écran.
+
+### Corrigé
+
+- Connecté, l’en-tête passait à la ligne dans tous les thèmes, et la bascule clair / sombre était
+  rognée en Arcade néon ; « Se déconnecter » devient une icône (#47, #48).
+
+### Qualité
+
+- Nouveaux tests : étoiles de bout en bout (donner, voir, annuler), propriétés du journal étendues
+  aux étoiles, notifications Teams, en-tête connecté dans chaque thème.
+
+> **Attention** : une fois une étoile donnée, une version antérieure à 1.3.0 ne sait plus relire le
+> journal. Ne pas revenir en arrière en dessous de 1.3.0.
+
 ## [1.2.0] — 2026-10-15
 
 La version « Bento ludique » : nouvel accueil, quatre thèmes au choix, et on fête chaque paquet de cinq.
@@ -67,6 +103,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.3.0]: https://github.com/Irony42/Batonator/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Irony42/Batonator/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Irony42/Batonator/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Irony42/Batonator/releases/tag/v1.0.0

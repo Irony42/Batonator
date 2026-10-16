@@ -34,6 +34,7 @@ import {
   type Account,
   type DomainError,
   type DomainEvent,
+  type EventType,
   type TopPeriod,
 } from '@batonator/domain';
 import type { BatonatorService } from './service.ts';
@@ -85,6 +86,20 @@ const STATUS: Record<
   EXPIRED: 409,
   CONFLICT: 409,
 };
+
+const REUSED_KEY = 'Clé d’idempotence déjà utilisée pour une autre action.';
+
+/**
+ * The event a creation produced. A replayed idempotency key gives back the events of the request
+ * that first used it: if that was another kind of request, the key is refused, not misread.
+ */
+function created<T extends EventType>(
+  events: DomainEvent[],
+  type: T,
+): Extract<DomainEvent, { type: T }> | null {
+  const event = events[0];
+  return event?.type === type ? (event as Extract<DomainEvent, { type: T }>) : null;
+}
 
 const joinBody = z.object({ displayName: z.string() });
 const giveBody = z.object({
@@ -186,7 +201,8 @@ export function createApp({ service, account, onBatonGiven, onStarGiven }: AppOp
       idempotencyKey(c),
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
-    const event = result.value[0] as Extract<DomainEvent, { type: 'MemberJoined' }>;
+    const event = created(result.value, 'MemberJoined');
+    if (!event) return fail(c, 'CONFLICT', REUSED_KEY);
     return c.json({ id: event.data.memberId, displayName: event.data.displayName }, 201);
   });
 
@@ -215,7 +231,8 @@ export function createApp({ service, account, onBatonGiven, onStarGiven }: AppOp
       idempotencyKey(c),
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
-    const event = result.value[0] as Extract<DomainEvent, { type: 'BatonGiven' }>;
+    const event = created(result.value, 'BatonGiven');
+    if (!event) return fail(c, 'CONFLICT', REUSED_KEY);
     try {
       onBatonGiven?.(event.data.batonId);
     } catch (error) {
@@ -270,9 +287,8 @@ export function createApp({ service, account, onBatonGiven, onStarGiven }: AppOp
       idempotencyKey(c),
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
-    const event = result.value[0];
-    // An idempotency key already used by another kind of request.
-    if (event?.type !== 'StarGiven') return fail(c, 'CONFLICT', 'Clé d’idempotence déjà utilisée.');
+    const event = created(result.value, 'StarGiven');
+    if (!event) return fail(c, 'CONFLICT', REUSED_KEY);
     try {
       onStarGiven?.(event.data.starId);
     } catch (error) {

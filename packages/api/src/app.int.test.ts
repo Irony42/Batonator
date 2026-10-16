@@ -303,6 +303,28 @@ describe('API', () => {
     expect((await call('POST', '/stars/nope/undo', { as: alex })).status).toBe(404);
   });
 
+  it('refuses an idempotency key that another kind of request used, instead of misreading it', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    await call('POST', '/stars', {
+      as: alex,
+      body: { targetId: sam, reason: 'Bug en prod' },
+      key: 'k-1',
+    });
+    const baton = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'Hop' },
+      key: 'k-1',
+    });
+    expect(baton.status).toBe(409);
+    expect(baton.json).toMatchObject({ error: { code: 'CONFLICT' } });
+    const member = await call('POST', '/members', { body: { displayName: 'Lou' }, key: 'k-1' });
+    expect(member.status).toBe(409);
+    const rows = (await call('GET', '/board')).json as BoardRow[];
+    expect(rows.find((r) => r.member.id === sam)?.received).toBe(0);
+  });
+
   it('undoes within 60 seconds only', async () => {
     const { call, join } = boot();
     const alex = await join('Alex');

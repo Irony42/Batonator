@@ -41,6 +41,12 @@ export class Board extends DurableObject<Env> {
               teams.schedule(batonId).catch((error) => console.error('Teams schedule', error)),
             )
         : undefined,
+      onStarGiven: teams
+        ? (starId) =>
+            ctx.waitUntil(
+              teams.scheduleStar(starId).catch((error) => console.error('Teams schedule', error)),
+            )
+        : undefined,
     });
   }
 

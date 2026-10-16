@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { giveBaton, joinMember, rateJoke, undoBaton } from './commands.ts';
-import type { BatonGiven, DomainEvent } from './events.ts';
+import { giveBaton, giveStar, joinMember, rateJoke, undoBaton, undoStar } from './commands.ts';
+import type { BatonGiven, DomainEvent, StarGiven } from './events.ts';
 import { DAY, RULES } from './rules.ts';
 import { harness } from './testing.ts';
 
@@ -277,5 +277,81 @@ describe('rateJoke', () => {
     expect(rateJoke(h.state, camille, old, 3, h.ctx)).toMatchObject({
       error: { code: 'EXPIRED' },
     });
+  });
+});
+
+describe('giveStar (#56)', () => {
+  it('records who got the star, who gave it and why', () => {
+    const h = team('Alex', 'Olivier');
+    const [alex, olivier] = h.ids as [string, string];
+    const result = giveStar(
+      h.state,
+      alex,
+      { targetId: olivier, reason: '  Le cluster de test a tourné tout le week-end  ' },
+      h.ctx,
+    );
+    expect(result.ok && result.value[0]).toMatchObject({
+      type: 'StarGiven',
+      actorId: alex,
+      data: {
+        targetId: olivier,
+        giverId: alex,
+        reason: 'Le cluster de test a tourné tout le week-end',
+      },
+    });
+  });
+
+  it('lets a member own up to their own blunder', () => {
+    const h = team('Alex');
+    const [alex] = h.ids as [string];
+    expect(giveStar(h.state, alex, { targetId: alex, reason: 'Bug en prod' }, h.ctx).ok).toBe(true);
+  });
+
+  it('refuses an unknown giver or target, and a reason too short or too long', () => {
+    const h = team('Alex', 'Olivier');
+    const [alex, olivier] = h.ids as [string, string];
+    const star = (giver: string, targetId: string, reason: string) =>
+      giveStar(h.state, giver, { targetId, reason }, h.ctx);
+    expect(star('nobody', olivier, 'Bug en prod')).toMatchObject({
+      error: { code: 'UNKNOWN_MEMBER' },
+    });
+    expect(star(alex, 'nobody', 'Bug en prod')).toMatchObject({ error: { code: 'NOT_FOUND' } });
+    expect(star(alex, olivier, ' a ')).toMatchObject({ error: { code: 'VALIDATION' } });
+    expect(star(alex, olivier, 'x'.repeat(RULES.starReasonMax + 1))).toMatchObject({
+      error: { code: 'VALIDATION' },
+    });
+  });
+});
+
+describe('undoStar', () => {
+  function starred() {
+    const h = team('Alex', 'Olivier', 'Sam');
+    const [alex, olivier] = h.ids as [string, string, string];
+    const [event] = h.run(
+      giveStar(h.state, alex, { targetId: olivier, reason: 'Bug en prod' }, h.ctx),
+    );
+    return { ...h, starId: (event as StarGiven).data.starId };
+  }
+
+  it('lets the giver take it back within the undo window', () => {
+    const h = starred();
+    const [alex] = h.ids as [string];
+    h.ctx.advance(RULES.undoWindowMs);
+    h.run(undoStar(h.state, alex, h.starId, h.ctx));
+    expect(h.state.stars.get(h.starId)?.status).toBe('undone');
+    expect(undoStar(h.state, alex, h.starId, h.ctx)).toMatchObject({
+      error: { code: 'NOT_FOUND' },
+    });
+  });
+
+  it('refuses anyone else, and after the window', () => {
+    const h = starred();
+    const [alex, olivier] = h.ids as [string, string];
+    expect(undoStar(h.state, olivier, h.starId, h.ctx)).toMatchObject({
+      error: { code: 'FORBIDDEN' },
+    });
+    h.ctx.advance(RULES.undoWindowMs + 1);
+    expect(undoStar(h.state, alex, h.starId, h.ctx)).toMatchObject({ error: { code: 'EXPIRED' } });
+    expect(undoStar(h.state, alex, 'nope', h.ctx)).toMatchObject({ error: { code: 'NOT_FOUND' } });
   });
 });

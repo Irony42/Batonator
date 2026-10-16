@@ -8,6 +8,8 @@ export const RULES = {
   quoteMax: 280,
   contextMax: 500,
   maxWitnesses: 5,
+  starReasonMin: 3,
+  starReasonMax: 280,
   /** A joke can be reported up to this many days after it was told. */
   backdateDays: 7,
   undoWindowMs: MINUTE_MS,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { giveBaton, joinMember, rateJoke, undoBaton } from './commands.ts';
-import type { BatonGiven, MemberJoined, Rating } from './events.ts';
+import { giveBaton, giveStar, joinMember, rateJoke, undoBaton, undoStar } from './commands.ts';
+import type { BatonGiven, MemberJoined, Rating, StarGiven } from './events.ts';
 import {
   bayesianScore,
   board,
@@ -9,6 +9,8 @@ import {
   jokeView,
   listMembers,
   memberProfile,
+  starFeed,
+  starView,
   top,
 } from './queries.ts';
 import { DAY, RULES } from './rules.ts';
@@ -269,5 +271,54 @@ describe('top', () => {
       s.ctx.advance(DAY);
     }
     expect(top(s.state, 'all', s.ctx.now)).toHaveLength(RULES.topSize);
+  });
+});
+
+describe('stars (#56)', () => {
+  function starred() {
+    const s = setup(['Alex', 'Sam', 'Olivier']);
+    const star = (giver: string, target: string, reason: string) => {
+      const [e] = s.run(giveStar(s.state, s.id(giver), { targetId: s.id(target), reason }, s.ctx));
+      s.ctx.advance(1_000);
+      return (e as StarGiven).data.starId;
+    };
+    return { ...s, star };
+  }
+
+  it('counts active stars on the board, apart from bâtons', () => {
+    const s = starred();
+    s.star('Alex', 'Olivier', 'Bug en prod');
+    s.star('Sam', 'Olivier', 'Cluster oublié');
+    const undone = s.star('Alex', 'Sam', 'Mauvaise branche');
+    s.run(undoStar(s.state, s.id('Alex'), undone, s.ctx));
+    const row = (name: string) => board(s.state).find((r) => r.member.displayName === name)!;
+    expect(row('Olivier')).toMatchObject({ stars: 2, received: 0 });
+    expect(row('Sam')).toMatchObject({ stars: 0 });
+  });
+
+  it('lists the newest active stars with their reason', () => {
+    const s = starred();
+    s.star('Alex', 'Olivier', 'Bug en prod');
+    s.star('Sam', 'Alex', 'Cluster oublié');
+    expect(
+      starFeed(s.state).map((x) => [x.target.displayName, x.reason, x.giver.displayName]),
+    ).toEqual([
+      ['Alex', 'Cluster oublié', 'Sam'],
+      ['Olivier', 'Bug en prod', 'Alex'],
+    ]);
+    expect(starFeed(s.state, 1)).toHaveLength(1);
+  });
+
+  it('shows a member their stars, and the giver how long they can undo', () => {
+    const s = starred();
+    const id = s.star('Alex', 'Olivier', 'Bug en prod');
+    expect(memberProfile(s.state, s.id('Olivier'), null)!.starsReceived).toMatchObject([
+      { id, reason: 'Bug en prod', giver: { displayName: 'Alex' } },
+    ]);
+    expect(starView(s.state, id, s.id('Alex'), s.ctx.now)!.undoMsLeft).toBe(
+      RULES.undoWindowMs - 1_000,
+    );
+    expect(starView(s.state, id, s.id('Sam'), s.ctx.now)!.undoMsLeft).toBe(0);
+    expect(starView(s.state, 'nope', null, s.ctx.now)).toBeNull();
   });
 });

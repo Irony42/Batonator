@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { giveBaton, joinMember, rateJoke } from './commands.ts';
+import { giveBaton, giveStar, joinMember, rateJoke, undoStar } from './commands.ts';
 import type { DomainEvent, MemberJoined } from './events.ts';
 import { verifyLog } from './integrity.ts';
 import { harness } from './testing.ts';
@@ -14,6 +14,9 @@ function history() {
   const [given] = h.run(giveBaton(h.state, alex, { targetId: sam, quote: 'une blague' }, h.ctx));
   const batonId = (given as Extract<DomainEvent, { type: 'BatonGiven' }>).data.batonId;
   h.run(rateJoke(h.state, camille, batonId, 4, h.ctx));
+  const [star] = h.run(giveStar(h.state, alex, { targetId: sam, reason: 'Bug en prod' }, h.ctx));
+  const starId = (star as Extract<DomainEvent, { type: 'StarGiven' }>).data.starId;
+  h.run(undoStar(h.state, alex, starId, h.ctx));
   return h.log;
 }
 
@@ -39,5 +42,12 @@ describe('verifyLog', () => {
       data: { batonId: 'nope', givenEventId: 'nope' },
     };
     expect(verifyLog([...log, orphanUndo])).toEqual([expect.stringMatching(/unknown baton/)]);
+    const orphanStarUndo: DomainEvent = {
+      ...log[0]!,
+      eventId: 'y',
+      type: 'StarUndone',
+      data: { starId: 'nope', givenEventId: 'nope' },
+    };
+    expect(verifyLog([...log, orphanStarUndo])).toEqual([expect.stringMatching(/unknown star/)]);
   });
 });

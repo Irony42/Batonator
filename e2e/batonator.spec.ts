@@ -58,6 +58,38 @@ test('gives a bâton straight from a teammate’s row, then shows it on the boar
   await expect(dialog.getByRole('radio', { name: sam.displayName })).toBeChecked();
 });
 
+test('gives a star for a blunder, shows why on the member page, then undoes it (#56)', async ({
+  page,
+  team,
+}) => {
+  const alex = await team.join('Alex');
+  const olivier = await team.join('Olivier');
+  await openAs(page, alex.id, `/#/membre/${olivier.id}`);
+
+  await page.getByRole('button', { name: `Donner une étoile à ${olivier.displayName}` }).click();
+  const dialog = page.getByRole('dialog', { name: 'Donner une étoile' });
+  await expect(dialog.getByRole('radio', { name: olivier.displayName })).toBeChecked();
+  await dialog.getByLabel('Pourquoi ?').fill('Le cluster de test a tourné tout le week-end');
+  await dialog.getByRole('button', { name: 'Donner l’étoile' }).click();
+
+  await expect(page.getByRole('status')).toContainText(`Étoile donnée à ${olivier.displayName}`);
+  const stars = page.getByRole('region', { name: 'Ses étoiles' });
+  await expect(stars).toContainText('Le cluster de test a tourné tout le week-end');
+  await expect(stars).toContainText(`étoile de ${alex.displayName}`);
+  // A star is not a bâton.
+  await expect(page.getByRole('img', { name: '0 bâtons' })).toBeVisible();
+
+  await page.goto('/#/');
+  const row = page.locator('.board-row', { hasText: olivier.displayName });
+  await expect(row.getByText('1 étoile')).toBeAttached();
+  await expect(page.getByRole('region', { name: 'Dernières étoiles' })).toContainText(
+    'Le cluster de test a tourné tout le week-end',
+  );
+
+  await page.getByRole('button', { name: /Annuler \(\d+ s\)/ }).click();
+  await expect(row.getByText('1 étoile')).not.toBeAttached();
+});
+
 test('shows the server message when a rule is broken', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

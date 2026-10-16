@@ -1,4 +1,4 @@
-import type { BatonId, DomainEvent, MemberId, Rating } from './events.ts';
+import type { BatonId, DomainEvent, MemberId, Rating, StarId } from './events.ts';
 
 export interface Member {
   id: MemberId;
@@ -24,17 +24,34 @@ export interface Baton {
   ratings: Map<MemberId, Rating>;
 }
 
+export interface Star {
+  id: StarId;
+  givenEventId: string;
+  targetId: MemberId;
+  giverId: MemberId;
+  reason: string;
+  givenAt: string;
+  status: 'active' | 'undone';
+}
+
 /** Projection of the event log. Always rebuildable with replay(). */
 export interface State {
   members: Map<MemberId, Member>;
   batons: Map<BatonId, Baton>;
+  stars: Map<StarId, Star>;
   /** Sign-in account id → member. */
   accounts: Map<string, MemberId>;
   eventCount: number;
 }
 
 export function emptyState(): State {
-  return { members: new Map(), batons: new Map(), accounts: new Map(), eventCount: 0 };
+  return {
+    members: new Map(),
+    batons: new Map(),
+    stars: new Map(),
+    accounts: new Map(),
+    eventCount: 0,
+  };
 }
 
 /**
@@ -82,6 +99,23 @@ export function apply(state: State, event: DomainEvent): void {
     case 'RatingChanged': {
       const baton = mustGetBaton(state, event.data.batonId, event.type);
       baton.ratings.set(event.data.raterId, event.data.value);
+      break;
+    }
+    case 'StarGiven':
+      state.stars.set(event.data.starId, {
+        id: event.data.starId,
+        givenEventId: event.eventId,
+        targetId: event.data.targetId,
+        giverId: event.data.giverId,
+        reason: event.data.reason,
+        givenAt: event.occurredAt,
+        status: 'active',
+      });
+      break;
+    case 'StarUndone': {
+      const star = state.stars.get(event.data.starId);
+      if (!star) throw new Error(`StarUndone references unknown star ${event.data.starId}`);
+      star.status = 'undone';
       break;
     }
     default: {

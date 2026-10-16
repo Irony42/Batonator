@@ -14,6 +14,7 @@ import {
   type Rewind,
   type RewindPeriodInfo,
   type MemberProfile,
+  type StarView,
   type TimeStats,
   type TopEntry,
 } from '@batonator/domain';
@@ -27,7 +28,12 @@ let dbPath: string;
 let now: number;
 let stores: SqliteEventStore[];
 
-function boot(options: { onBatonGiven?: (batonId: string) => void } = {}) {
+function boot(
+  options: {
+    onBatonGiven?: (batonId: string) => void;
+    onStarGiven?: (starId: string) => void;
+  } = {},
+) {
   const store = new SqliteEventStore(dbPath);
   stores.push(store);
   const service = new BatonatorService(store, { now: () => new Date(now) }, randomUUID);
@@ -232,6 +238,69 @@ describe('API', () => {
     });
     expect(refused.status).toBeGreaterThanOrEqual(400);
     expect(reported).toHaveLength(1);
+  });
+
+  it('gives a star with its reason, once per key, and reports it (#56)', async () => {
+    const reported: string[] = [];
+    const { call, join } = boot({ onStarGiven: (id) => void reported.push(id) });
+    const alex = await join('Alex');
+    const olivier = await join('Olivier');
+
+    expect(
+      (await call('POST', '/stars', { body: { targetId: olivier, reason: 'x' } })).status,
+    ).toBe(401);
+    const body = { targetId: olivier, reason: 'Bug en prod un vendredi' };
+    const given = await call('POST', '/stars', { as: alex, body, key: 'k-star' });
+    expect(given.status).toBe(201);
+    const star = given.json as StarView;
+    expect(star).toMatchObject({
+      reason: 'Bug en prod un vendredi',
+      target: { displayName: 'Olivier' },
+      giver: { displayName: 'Alex' },
+      undoMsLeft: RULES.undoWindowMs,
+    });
+    // A retry gives the same star back; the Teams notifier keys on its id, so no second message.
+    const retried = await call('POST', '/stars', { as: alex, body, key: 'k-star' });
+    expect((retried.json as StarView).id).toBe(star.id);
+    expect(new Set(reported)).toEqual(new Set([star.id]));
+    expect((await call('GET', '/stars')).json).toMatchObject([{ id: star.id }]);
+    const rows = (await call('GET', '/board')).json as BoardRow[];
+    expect(rows.find((r) => r.member.id === olivier)).toMatchObject({ stars: 1, received: 0 });
+    const profile = (await call('GET', `/members/${olivier}`)).json as MemberProfile;
+    expect(profile.starsReceived).toMatchObject([{ id: star.id }]);
+
+    expect(
+      (await call('POST', '/stars', { as: alex, body: { targetId: olivier, reason: '' } })).status,
+    ).toBe(422);
+    expect((await call('POST', '/stars', { as: alex, body: {} })).status).toBe(422);
+    await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: olivier, quote: 'Hop' },
+      key: 'k-b',
+    });
+    expect((await call('POST', '/stars', { as: alex, body, key: 'k-b' })).status).toBe(409);
+  });
+
+  it('undoes a star within 60 seconds only, by its giver', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const olivier = await join('Olivier');
+    const give = async () =>
+      (
+        (await call('POST', '/stars', { as: alex, body: { targetId: olivier, reason: 'oups' } }))
+          .json as StarView
+      ).id;
+    const quick = await give();
+    expect((await call('POST', `/stars/${quick}/undo`)).status).toBe(401);
+    expect((await call('POST', `/stars/${quick}/undo`, { as: olivier })).status).toBe(403);
+    const undone = await call('POST', `/stars/${quick}/undo`, { as: alex });
+    expect(undone.status).toBe(200);
+    expect((undone.json as StarView).status).toBe('undone');
+
+    const late = await give();
+    now += RULES.undoWindowMs + 1;
+    expect((await call('POST', `/stars/${late}/undo`, { as: alex })).status).toBe(409);
+    expect((await call('POST', '/stars/nope/undo', { as: alex })).status).toBe(404);
   });
 
   it('undoes within 60 seconds only', async () => {

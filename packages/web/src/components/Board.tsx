@@ -7,6 +7,7 @@ import { href } from '../router';
 import { featuredRewind } from '../rewindSlides';
 import { useWords } from '../themes';
 import { Avatar } from './Avatar';
+import { StarIcon, StarsTile } from './Stars';
 import { Tally } from './Tally';
 
 interface Props {
@@ -14,13 +15,15 @@ interface Props {
   /** Row that just received a bâton: lit up for a moment. */
   litRow?: string | null;
   onGive: (targetId: string) => void;
+  /** Opens the star form (#56). */
+  onStar: () => void;
 }
 
 const scrollIntoView = (el: HTMLLIElement | null) =>
   el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 
 /** The home page: a bento of tiles, each theme dresses them its own way. */
-export function Board({ memberId, litRow = null, onGive }: Props) {
+export function Board({ memberId, litRow = null, onGive, onStar }: Props) {
   const words = useWords();
   const board = useQuery({ queryKey: ['board'], queryFn: api.board, refetchInterval: 15_000 });
   const leader = board.data?.[0]?.received ? board.data[0] : null;
@@ -55,6 +58,7 @@ export function Board({ memberId, litRow = null, onGive }: Props) {
 
       <Streak />
       <RewindTile />
+      <StarsTile onGive={onStar} />
     </div>
   );
 }
@@ -123,6 +127,13 @@ function Row({
           {row.member.displayName}
         </a>
         {isMe && <span className="me-tag">toi</span>}
+        {row.stars > 0 && (
+          <span className="star-count" title={plural(row.stars, 'étoile', 'étoiles')}>
+            <StarIcon />
+            <span className="sr-only">{plural(row.stars, 'étoile', 'étoiles')}</span>
+            <span aria-hidden="true">{row.stars}</span>
+          </span>
+        )}
       </span>
       <span className="board-tally">
         <Tally count={row.received} />

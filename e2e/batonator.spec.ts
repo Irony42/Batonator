@@ -272,6 +272,8 @@ test('has no detectable accessibility violations on the main screens', async ({ 
     `/#/rewind/${new Date().toISOString().slice(0, 7)}`,
     `/#/blague/${baton.id}`,
     `/#/membre/${sam.id}`,
+    // My own page: « Changer ma photo » (#72).
+    `/#/membre/${alex.id}`,
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
@@ -336,7 +338,13 @@ for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Alb
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ['/#/', '/#/top', '/#/stats', `/#/blague/${baton.id}`]) {
+      for (const path of [
+        '/#/',
+        '/#/top',
+        '/#/stats',
+        `/#/blague/${baton.id}`,
+        `/#/membre/${alex.id}`,
+      ]) {
         await page.goto(path);
         await page.waitForLoadState('networkidle');
         const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();

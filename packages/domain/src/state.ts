@@ -7,6 +7,8 @@ export interface Member {
   /** Set once the member signed in with an account (MemberLinked). */
   accountId?: string;
   email?: string;
+  /** SHA-256 of the profile photo (AvatarChanged), unset for the initials. */
+  avatarHash?: string;
 }
 
 export interface Baton {
@@ -75,6 +77,12 @@ export function apply(state: State, event: DomainEvent): void {
       state.accounts.set(event.data.accountId, event.data.memberId);
       break;
     }
+    case 'AvatarChanged':
+      mustGetMember(state, event.data.memberId, event.type).avatarHash = event.data.avatarHash;
+      break;
+    case 'AvatarRemoved':
+      delete mustGetMember(state, event.data.memberId, event.type).avatarHash;
+      break;
     case 'BatonGiven':
       state.batons.set(event.data.batonId, {
         id: event.data.batonId,
@@ -130,6 +138,12 @@ export function replay(events: Iterable<DomainEvent>): State {
   const state = emptyState();
   for (const event of events) apply(state, event);
   return state;
+}
+
+function mustGetMember(state: State, memberId: MemberId, type: string): Member {
+  const member = state.members.get(memberId);
+  if (!member) throw new Error(`${type} references unknown member ${memberId}`);
+  return member;
 }
 
 function mustGetBaton(state: State, batonId: BatonId, type: string): Baton {

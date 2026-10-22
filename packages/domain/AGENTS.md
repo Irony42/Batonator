@@ -7,7 +7,8 @@ Pure TypeScript: the game rules. No I/O, no clock, no randomness (ESLint enforce
   Error messages are French and shown to users as is.
 - `state.ts` — `apply()` is the only place state changes; `replay()` rebuilds from the log.
   `apply` must accept every event a command produced, forever.
-- Read models, plain JSON: `members.ts` (the team), `queries.ts` (board, feed, joke view, member
+- Read models, plain JSON: `members.ts` (the team; `MemberView.avatar` is the photo hash or
+  null), `queries.ts` (board, feed, joke view, member
   profile), `ratings.ts` (rating summary, visibility, Bayesian score, Top 10), `starViews.ts` (stars).
   Ratings stay hidden until the viewer voted (`canSeeRatingsOf`): keep that rule in every new read model.
   Only exception: the Rewind (`rewind.ts`), a deliberate reveal (docs/adr/0004).

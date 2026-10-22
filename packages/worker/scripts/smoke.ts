@@ -1,5 +1,6 @@
 // Smoke test on the real Workers runtime (wrangler dev, local, no Cloudflare account):
-// Durable Object + SQLite schema (triggers included), identity, persistence across a restart.
+// Durable Object + SQLite schema (triggers included), identity, persistence across a restart,
+// profile photos stored as BLOBs.
 // Usage: npm run build && npm run smoke -w @batonator/worker
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -99,6 +100,14 @@ try {
   const given = await call('POST', '/api/batons', { targetId: memberId, quote: 'blague de fumée' });
   check('plants a bâton', given.status === 201, given.json);
 
+  const photo = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 1, 2, 3, 255]);
+  const uploaded = await fetch(`${BASE}/api/members/${memberId}/avatar`, {
+    method: 'POST',
+    headers: { 'content-type': 'image/jpeg' },
+    body: photo,
+  });
+  check('uploads a profile photo', uploaded.status === 200, uploaded.status);
+
   await stop(child);
   child = start();
   await ready();
@@ -107,7 +116,14 @@ try {
   const row = board.json?.find((r: { member: { id: string } }) => r.member.id === memberId);
   check('the count survives a restart', row?.received === 1, board.json);
   const health = await call('GET', '/api/health');
-  check('every event is still there', health.json?.events === 3, health.json);
+  check('every event is still there', health.json?.events === 4, health.json);
+  const served = await fetch(`${BASE}/api/members/${memberId}/avatar`);
+  const bytes = new Uint8Array(await served.arrayBuffer());
+  check(
+    'the photo survives a restart, byte for byte',
+    served.status === 200 && bytes.join() === photo.join(),
+    { status: served.status, bytes: bytes.join() },
+  );
   console.log('Worker smoke test passed.');
 } finally {
   await stop(child);

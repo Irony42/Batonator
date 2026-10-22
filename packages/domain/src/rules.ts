@@ -10,6 +10,10 @@ export const RULES = {
   maxWitnesses: 5,
   starReasonMin: 3,
   starReasonMax: 280,
+  /** Profile photo (#72): the browser crops it square and reduces it to this side, in pixels. */
+  avatarSide: 256,
+  /** Largest photo the API accepts, in bytes. A 256 px JPEG weighs a few tens of KB. */
+  avatarMaxBytes: 256 * 1024,
   /** A joke can be reported up to this many days after it was told. */
   backdateDays: 7,
   undoWindowMs: MINUTE_MS,

@@ -24,7 +24,7 @@ function bootAccounts() {
     { now: () => new Date('2026-10-13T09:00:00.000Z') },
     randomUUID,
   );
-  const app = createApp({ service, account: trustedHeaderAccount });
+  const app = createApp({ service, avatars: store.avatars, account: trustedHeaderAccount });
   const call = async (
     method: string,
     path: string,
@@ -125,7 +125,7 @@ describe('local mode', () => {
   it('reports the dev mode and the member chosen in the picker', async () => {
     const store = new SqliteEventStore(':memory:');
     const service = new BatonatorService(store, { now: () => new Date() }, randomUUID);
-    const app = createApp({ service });
+    const app = createApp({ service, avatars: store.avatars });
     const res = await app.request('/api/members', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -133,7 +133,7 @@ describe('local mode', () => {
     });
     const sam = ((await res.json()) as MemberView).id;
     const me = await (await app.request('/api/me', { headers: { [MEMBER_HEADER]: sam } })).json();
-    expect(me).toEqual({ mode: 'dev', member: { id: sam, displayName: 'Sam' } });
+    expect(me).toEqual({ mode: 'dev', member: { id: sam, displayName: 'Sam', avatar: null } });
     const link = await app.request('/api/me/link', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

@@ -4,6 +4,7 @@ import { durableSqlite } from '@batonator/api/durable-sqlite';
 import { trustedHeaderAccount } from '@batonator/api/identity';
 import { BatonatorService } from '@batonator/api/service';
 import { SqlEventStore } from '@batonator/api/sql-event-store';
+import { SqlAvatarStore } from '@batonator/api/avatar-store';
 import type { Env } from './index.ts';
 import { TeamsNotifier } from './teams.ts';
 
@@ -18,7 +19,8 @@ export class Board extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    const store = new SqlEventStore(durableSqlite(ctx.storage));
+    const db = durableSqlite(ctx.storage);
+    const store = new SqlEventStore(db);
     const service = new BatonatorService(store, { now: () => new Date() }, () =>
       crypto.randomUUID(),
     );
@@ -34,6 +36,7 @@ export class Board extends DurableObject<Env> {
     const teams = this.teams;
     this.app = createApp({
       service,
+      avatars: new SqlAvatarStore(db),
       account: trustedHeaderAccount,
       onBatonGiven: teams
         ? (batonId) =>

@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import type { BatonatorService } from './service.ts';
+import type { AvatarStore } from './avatarStore.ts';
 import type { AccountReader } from './identity.ts';
+import { avatarRoutes } from './routes/avatars.ts';
 import { batonRoutes } from './routes/batons.ts';
 import { routes } from './routes/context.ts';
 import { exportRoutes } from './routes/exports.ts';
@@ -10,6 +12,8 @@ import { starRoutes } from './routes/stars.ts';
 
 export interface AppOptions {
   service: BatonatorService;
+  /** Profile photos (#72), stored next to the event log. */
+  avatars: AvatarStore;
   /**
    * Signed-in mode: who the user is comes from this reader (behind Cloudflare Access).
    * Without it, the app runs in local mode: no authentication, picker identity.
@@ -25,7 +29,7 @@ export interface AppOptions {
 }
 
 /** All routes under /api, one group per file in routes/. */
-export function createApp({ service, account, onBatonGiven, onStarGiven }: AppOptions) {
+export function createApp({ service, avatars, account, onBatonGiven, onStarGiven }: AppOptions) {
   const app = new Hono();
   const api = new Hono();
   const r = routes(api, service, account);
@@ -34,6 +38,7 @@ export function createApp({ service, account, onBatonGiven, onStarGiven }: AppOp
     c.json({ ok: true, events: service.store.count(), members: service.state.members.size }),
   );
   memberRoutes(r);
+  avatarRoutes(r, avatars);
   batonRoutes(r, onBatonGiven);
   starRoutes(r, onStarGiven);
   insightRoutes(r);

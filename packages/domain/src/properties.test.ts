@@ -2,11 +2,13 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  changeAvatar,
   giveBaton,
   giveStar,
   joinMember,
   linkAccount,
   rateJoke,
+  removeAvatar,
   undoBaton,
   undoStar,
 } from './commands.ts';
@@ -22,6 +24,7 @@ type Op =
   | { kind: 'link'; member: number; account: number }
   | { kind: 'star'; giver: number; target: number; reason: string }
   | { kind: 'unstar'; actor: number; pick: number }
+  | { kind: 'avatar'; member: number; photo: number }
   | { kind: 'wait'; ms: number };
 
 const TEAM = 6;
@@ -71,6 +74,15 @@ const op: fc.Arbitrary<Op> = fc.oneof(
     arbitrary: fc.record({ kind: fc.constant('unstar' as const), actor: member, pick: fc.nat() }),
   },
   {
+    weight: 1,
+    // Photo 0 removes the photo; the others pick among a few hashes, so a change can be a no-op.
+    arbitrary: fc.record({
+      kind: fc.constant('avatar' as const),
+      member,
+      photo: fc.integer({ min: 0, max: 3 }),
+    }),
+  },
+  {
     weight: 2,
     arbitrary: fc.record({
       kind: fc.constant('wait' as const),
@@ -117,7 +129,11 @@ function simulate(ops: Op[]) {
                       ids[o.member]!,
                       h.ctx,
                     )
-                  : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
+                  : o.kind === 'avatar'
+                    ? o.photo === 0
+                      ? removeAvatar(h.state, ids[o.member]!, h.ctx)
+                      : changeAvatar(h.state, ids[o.member]!, String(o.photo).repeat(64), h.ctx)
+                    : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
     if (result.ok) h.run(result);
     snapshots.push({ events: h.log.length, received: receivedByMember(h.state) });
   }

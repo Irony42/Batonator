@@ -221,7 +221,6 @@ describe('event log properties', () => {
           if (event.type === 'JokeRated' || event.type === 'RatingChanged') {
             const baton = state.batons.get(event.data.batonId)!;
             expect(event.data.raterId).not.toBe(baton.targetId);
-            expect(event.data.raterId).not.toBe(baton.giverId);
             expect([1, 2, 3, 4, 5]).toContain(event.data.value);
           }
         }

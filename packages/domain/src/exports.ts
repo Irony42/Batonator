@@ -16,7 +16,7 @@ export interface ExportRow {
   context: string;
   witnesses: string;
   votes: number;
-  /** Null unless the viewer may see it (voted, or author/giver). */
+  /** Null unless the viewer may see it (voted, or author). */
   average: number | null;
   status: 'active' | 'undone';
 }

@@ -54,7 +54,7 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
         </a>{' '}
         {timeAgo(view.givenAt)} · racontée le {formatDay(view.jokeDate)}
       </p>
-      {view.context && <p>Contexte : {view.context}</p>}
+      {view.context && <p className="joke-context">Contexte : {view.context}</p>}
       {view.witnesses.length > 0 && (
         <p className="muted">Témoins : {view.witnesses.map((w) => w.displayName).join(', ')}</p>
       )}

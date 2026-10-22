@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { syncThemeColor } from '../colorMode';
-import { TABLEAU_WORDS, type Words } from './words';
+import { ordinal, TABLEAU_WORDS, type Words } from './words';
 
 // Themes anyone can pick for themselves, each in light and dark. A theme is a skin over the same
 // screens: a CSS file in this folder whose rules apply under html[data-style='<id>'] (and
@@ -28,7 +28,8 @@ export const THEMES: readonly ThemeDef[] = [
     words: {
       heroKicker: 'HIGH SCORE',
       packProgress: (inPack, nextPack) =>
-        `${inPack}/5 · encore ${5 - inPack} pour le ${nextPack}e paquet`,
+        `${inPack}/5 · encore ${5 - inPack} pour le ${ordinal(nextPack)} paquet`,
+      packFull: (pack) => `STAGE CLEAR · ${ordinal(pack)} paquet bouclé`,
       heroEmpty: 'Insérez une pièce : personne n’a encore de bâton.',
       rankingTitle: 'Tableau des scores',
       streakTitle: 'Combo',
@@ -50,6 +51,7 @@ export const THEMES: readonly ThemeDef[] = [
     label: 'Néo-brutal',
     words: {
       heroKicker: 'LE ROI DE LA BLAGUE POURRIE',
+      packFull: (pack) => `PAQUET N° ${pack} COMPLET. ON BARRE.`,
       rankingTitle: 'LE CLASSEMENT',
       streakTitle: 'SÉRIE EN COURS',
       rewindTitle: 'REWIND',
@@ -66,6 +68,7 @@ export const THEMES: readonly ThemeDef[] = [
     label: 'Album de stickers',
     words: {
       heroKicker: 'La vedette de l’album',
+      packFull: (pack) => `Paquet complet ! Son ${ordinal(pack)}, collé dans l’album.`,
       heroEmpty: 'Album vide : aucun bâton collé. Ça ne va pas durer.',
       rankingTitle: 'L’album de l’équipe',
       streakUnit: (days) => (days > 1 ? 'jours' : 'jour'),
@@ -78,7 +81,7 @@ export const THEMES: readonly ThemeDef[] = [
       giveKicker: 'Colle un bâton',
       packCompleteTitle: 'Paquet complet !',
       packCompleteLine: (name, count) =>
-        `${name} vient de coller son ${count}e bâton. Validé par le comité.`,
+        `${name} vient de coller son ${ordinal(count)} bâton. Validé par le comité.`,
       packCompleteClose: 'Coller dans l’album',
     },
   },

@@ -3,6 +3,14 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.4.1] — 2026-10-22
+
+### Corrigé
+
+- Quand le roi du moment boucle un paquet (5, 10, 15 bâtons…), sa tuile disait « encore 0 pour le
+  1e paquet ». Elle annonce maintenant le paquet complet, dans la voix de chaque thème (#70).
+- « 1er » au lieu de « 1e » partout où les thèmes comptent les paquets et les bâtons.
+
 ## [1.4.0] — 2026-10-22
 
 ### Modifié
@@ -126,6 +134,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.4.1]: https://github.com/Irony42/Batonator/releases/tag/v1.4.1
 [1.4.0]: https://github.com/Irony42/Batonator/releases/tag/v1.4.0
 [1.3.1]: https://github.com/Irony42/Batonator/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Irony42/Batonator/releases/tag/v1.3.0

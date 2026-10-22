@@ -90,6 +90,40 @@ test('gives a star for a blunder, shows why on the member page, then undoes it (
   await expect(row.getByText('1 étoile')).not.toBeAttached();
 });
 
+test('keeps the line breaks of a joke and of a star reason (#66)', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await openAs(page, alex.id, `/#/membre/${sam.id}`);
+
+  await page.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
+  const give = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  await give
+    .getByLabel('La blague, mot pour mot')
+    .fill(`— Toc toc, ${sam.displayName}.\n— Qui est là ?`);
+  await give.getByRole('button', { name: 'Mettre le bâton' }).click();
+  // innerText follows the CSS: the line break only survives if it is shown.
+  const lines = (text: string) => text.split('\n').map((l) => l.trim());
+  const recent = page.locator('.feed-quote').filter({ hasText: sam.displayName });
+  expect(lines(await recent.innerText())).toEqual([
+    `« — Toc toc, ${sam.displayName}.`,
+    '— Qui est là ? »',
+  ]);
+
+  await recent.click();
+  expect(lines(await page.locator('#joke-quote').innerText())).toEqual([
+    `« — Toc toc, ${sam.displayName}.`,
+    '— Qui est là ? »',
+  ]);
+
+  await page.goto(`/#/membre/${sam.id}`);
+  await page.getByRole('button', { name: `Donner une étoile à ${sam.displayName}` }).click();
+  const star = page.getByRole('dialog', { name: 'Donner une étoile' });
+  await star.getByLabel('Pourquoi ?').fill('Mis en prod un vendredi.\nSans prévenir.');
+  await star.getByRole('button', { name: 'Donner l’étoile' }).click();
+  const reason = page.getByRole('region', { name: 'Ses étoiles' }).locator('.star-reason');
+  expect(lines(await reason.innerText())).toEqual(['Mis en prod un vendredi.', 'Sans prévenir.']);
+});
+
 test('shows the server message when a rule is broken', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

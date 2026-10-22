@@ -142,3 +142,15 @@ a {
   margin: 0 auto;
   padding: 0 16px 48px;
 }
+
+/* Jokes, contexts and star reasons keep the line breaks typed in the form (#66). */
+.feed-quote,
+.member-joke-quote,
+#joke-quote,
+.joke-context,
+.podium-quote,
+.top-quote,
+.slide-quote blockquote,
+.star-reason {
+  white-space: pre-line;
+}

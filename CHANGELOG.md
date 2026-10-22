@@ -3,6 +3,20 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.3.1] — 2026-10-22
+
+### Corrigé
+
+- Une blague écrite sur plusieurs lignes s’affichait sur une seule ligne. Les retours à la ligne
+  sont maintenant respectés partout : derniers bâtons, page de la blague, page d’un membre, Top 10,
+  Rewind, ainsi que le contexte et le pourquoi des étoiles (#66).
+
+### Qualité
+
+- Nouveau test e2e qui reproduit #66.
+- Le test qui vérifie que tous les types d’événement sont couverts reste sous la limite de temps,
+  même couverture activée.
+
 ## [1.3.0] — 2026-10-16
 
 La version « Étoiles » : les boulettes ont leur compteur, et Teams annonce bâtons et étoiles.
@@ -103,6 +117,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.3.1]: https://github.com/Irony42/Batonator/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Irony42/Batonator/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Irony42/Batonator/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Irony42/Batonator/releases/tag/v1.1.0

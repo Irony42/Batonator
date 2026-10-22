@@ -140,3 +140,82 @@
   color: var(--ink-soft);
   font-size: var(--fs-s);
 }
+
+/* Sharing: the link, and the card on your own Rewind. */
+.rewind-owner {
+  margin: 0;
+  font-size: var(--fs-l);
+}
+
+.rewind-share {
+  display: grid;
+  gap: 12px;
+}
+
+.rewind-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.rewind-share-status {
+  margin: 0;
+}
+
+.rewind-share-status:empty {
+  display: none;
+}
+
+.rewind-share-link {
+  display: grid;
+  gap: 4px;
+}
+
+.rewind-share-link input {
+  width: 100%;
+  min-height: var(--target);
+  font: inherit;
+}
+
+.rewind-card {
+  display: grid;
+  gap: 16px;
+}
+
+.rewind-card h2,
+.rewind-card p {
+  margin: 0;
+}
+
+.rewind-card-options {
+  display: grid;
+  gap: 12px;
+}
+
+.rewind-card-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  margin: 0;
+}
+
+/* The PNG itself, scaled down: what you see is what you share. */
+.rewind-card-preview img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 70vh;
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+}
+
+.rewind-card-options .theme-picker {
+  justify-content: flex-start;
+}
+
+.rewind-share a.btn {
+  text-decoration: none;
+}

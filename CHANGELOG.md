@@ -3,6 +3,27 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.4.0] — 2026-10-22
+
+La version « Partage » : ton Rewind sort du tableau blanc, façon Spotify Wrapped.
+
+### Ajouté
+
+- **Lien vers un Rewind** : « Copier le lien » donne l’adresse de ton Rewind (mois ou année). Tout
+  collègue connecté peut l’ouvrir ; il le lit avec ton prénom à la place du « tu ». L’app reste
+  derrière la connexion d’entreprise : rien n’est public (#69).
+- **Carte à partager** : « Partager ma carte » dessine une image de ton Rewind, en story
+  (1080 × 1920) ou en carré (1080 × 1080) : ton nom, la période, tes bâtons reçus, ton rang, ta plus
+  longue série et ton archétype, avec sa petite phrase. Elle existe dans les cinq thèmes, en clair
+  ou en sombre, et prend ton thème par défaut. Sur téléphone, le menu de partage s’ouvre ; sur
+  ordinateur, on la télécharge en PNG (#69).
+- La carte ne cite jamais un collègue : ni duo, ni podium, ni blague. On rit des blagues, pas des
+  personnes.
+
+### Modifié
+
+- Sur le Rewind d’un collègue, sa moyenne des notes données reste privée.
+
 ## [1.3.1] — 2026-10-22
 
 ### Corrigé
@@ -117,6 +138,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.4.0]: https://github.com/Irony42/Batonator/releases/tag/v1.4.0
 [1.3.1]: https://github.com/Irony42/Batonator/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Irony42/Batonator/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Irony42/Batonator/releases/tag/v1.2.0

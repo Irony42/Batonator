@@ -11,6 +11,7 @@ Pure TypeScript: the game rules. No I/O, no clock, no randomness (ESLint enforce
   profile), `ratings.ts` (rating summary, visibility, Bayesian score, Top 10), `starViews.ts` (stars).
   Ratings stay hidden until the viewer voted (`canSeeRatingsOf`): keep that rule in every new read model.
   Only exception: the Rewind (`rewind.ts`), a deliberate reveal (docs/adr/0004).
+  `rewindCard.ts` is the share card: an allow-list of fields, only the sharer's own name.
 - `stats.ts`, `calendar.ts`, `rewind.ts`, `exports.ts` — derived views; `time.ts` converts to Paris time.
 - `rules.ts` — every limit and window as a named constant. Change product rules here.
 

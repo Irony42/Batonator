@@ -381,9 +381,6 @@ export function cannotRateReason(baton: Baton, raterId: MemberId, now: Date): Do
   if (raterId === baton.targetId) {
     return { code: 'FORBIDDEN', message: 'On ne note pas sa propre blague. Plaide plutôt.' };
   }
-  if (raterId === baton.giverId) {
-    return { code: 'FORBIDDEN', message: 'Celui qui met le bâton ne note pas la blague.' };
-  }
   if (now.getTime() - Date.parse(baton.givenAt) > RULES.ratingWindowMs) {
     return { code: 'EXPIRED', message: 'Le vote est clos pour cette blague (30 jours).' };
   }

@@ -29,10 +29,13 @@ export interface TopEntry {
   label: string;
 }
 
-/** Ratings stay hidden until you voted, so nobody follows the crowd; the two parties always see them. */
+/**
+ * Ratings stay hidden until you voted, so nobody follows the crowd. The author, who cannot vote,
+ * always sees them. The giver votes like anyone else since #67, so the same rule applies to them.
+ */
 export function canSeeRatingsOf(baton: Baton, viewerId: MemberId | null): boolean {
   if (!viewerId) return false;
-  return baton.ratings.has(viewerId) || viewerId === baton.targetId || viewerId === baton.giverId;
+  return baton.ratings.has(viewerId) || viewerId === baton.targetId;
 }
 
 export function ratingSummary(baton: Baton): RatingSummary {

@@ -164,6 +164,20 @@ test('rates a joke, then sees the average and the Top 10', async ({ page, team }
   await expect(page.getByText(`« ${quote} »`)).toBeVisible();
 });
 
+test('lets the one who gave the bâton rate the joke too (#67)', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const voter = await team.join('Lou');
+  const baton = await team.give(alex.id, sam.id, `Signalée par Alex ${team.name('')}`.trim());
+  await team.rate(voter.id, baton.id, 5);
+
+  await openAs(page, alex.id, `/#/blague/${baton.id}`);
+  await expect(page.getByText('La moyenne s’affiche après ton vote')).toBeVisible();
+  await page.getByRole('button', { name: /^3 sur 5/ }).click();
+  await expect(page.getByRole('status')).toContainText('Ta note : 3/5 · Pourri');
+  await expect(page.getByText('2 votes')).toBeVisible();
+});
+
 test('rates the recent jokes waiting for my vote right from the list', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

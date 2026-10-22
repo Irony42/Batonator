@@ -3,7 +3,7 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
-## [1.4.0] — 2026-10-22
+## [1.5.0] — 2026-10-22
 
 La version « Partage » : ton Rewind sort du tableau blanc, façon Spotify Wrapped.
 
@@ -23,6 +23,15 @@ La version « Partage » : ton Rewind sort du tableau blanc, façon Spotify Wrap
 ### Modifié
 
 - Sur le Rewind d’un collègue, sa moyenne des notes données reste privée.
+
+## [1.4.0] — 2026-10-22
+
+### Modifié
+
+- Celui qui met le bâton peut maintenant noter la blague, comme tout le monde (#67). Seul l’auteur
+  de la blague ne la note pas, y compris quand il s’est dénoncé lui-même.
+- En contrepartie, celui qui met le bâton ne voit plus la moyenne d’emblée : comme pour les autres,
+  elle s’affiche après son vote. Ses bâtons apparaissent aussi dans les blagues à noter.
 
 ## [1.3.1] — 2026-10-22
 
@@ -138,6 +147,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.5.0]: https://github.com/Irony42/Batonator/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Irony42/Batonator/releases/tag/v1.4.0
 [1.3.1]: https://github.com/Irony42/Batonator/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Irony42/Batonator/releases/tag/v1.3.0

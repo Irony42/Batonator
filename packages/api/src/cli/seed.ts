@@ -117,7 +117,7 @@ for (let day = 0; day <= 35; day += 1) {
     const batonId = (given.value[0] as Extract<DomainEvent, { type: 'BatonGiven' }>).data.batonId;
     const pourritude = 1 + Math.floor(random() * 5);
     for (const rater of ids) {
-      if (rater === giver || rater === target || random() < 0.3) continue;
+      if (rater === target || random() < 0.3) continue;
       const value = Math.min(5, Math.max(1, pourritude + Math.round(random() * 2 - 1))) as Rating;
       if (service.execute((state, ctx) => rateJoke(state, rater, batonId, value, ctx)).ok)
         ratings += 1;

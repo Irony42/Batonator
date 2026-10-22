@@ -248,12 +248,29 @@ describe('rateJoke', () => {
     expect(h.state.batons.get(id)?.ratings.get(camille)).toBe(2);
   });
 
-  it('refuses the author, the giver, bad values and unknown raters', () => {
+  it('lets the giver rate the joke they reported (#67)', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const id = give(h, alex, sam);
+    expect(rateJoke(h.state, alex, id, 4, h.ctx)).toMatchObject({
+      ok: true,
+      value: [{ type: 'JokeRated', data: { raterId: alex, value: 4 } }],
+    });
+  });
+
+  it('refuses the author, even when they reported themselves', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const id = give(h, alex, sam);
+    const self = give(h, sam, sam);
+    expect(rateJoke(h.state, sam, id, 5, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    expect(rateJoke(h.state, sam, self, 5, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
+  });
+
+  it('refuses bad values and unknown raters', () => {
     const h = team('Alex', 'Sam', 'Camille');
     const [alex, sam, camille] = h.ids as [string, string, string];
     const id = give(h, alex, sam);
-    expect(rateJoke(h.state, sam, id, 5, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
-    expect(rateJoke(h.state, alex, id, 5, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
     for (const value of [0, 6, 2.5, '3', null]) {
       expect(rateJoke(h.state, camille, id, value, h.ctx)).toMatchObject({
         error: { code: 'VALIDATION' },

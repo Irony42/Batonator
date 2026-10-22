@@ -126,7 +126,8 @@ describe('jokesToRate', () => {
     const rated = s.give('Alex', 'Sam', 'déjà notée');
     s.rate('Lou', rated, 3);
     s.ctx.advance(1000);
-    s.give('Lou', 'Sam', 'donnée par Lou');
+    // Lou gave it: since #67 the giver may rate it too.
+    const givenByLou = s.give('Lou', 'Sam', 'donnée par Lou');
     s.give('Alex', 'Lou', 'racontée par Lou');
     s.ctx.advance(1000);
     const first = s.give('Alex', 'Max', 'à noter 1');
@@ -136,7 +137,7 @@ describe('jokesToRate', () => {
     s.run(undoBaton(s.state, s.id('Noé'), undone, s.ctx));
 
     const ids = jokesToRate(s.state, s.id('Lou'), s.ctx.now).map((j) => j.id);
-    expect(ids).toEqual([second, first]);
+    expect(ids).toEqual([second, first, givenByLou]);
     expect(ids).not.toContain(old);
     expect(jokesToRate(s.state, s.id('Lou'), s.ctx.now, 1)).toHaveLength(1);
   });
@@ -155,15 +156,24 @@ describe('jokeView', () => {
     expect(after?.myRating).toBe(2);
   });
 
-  it('shows the ratings to the author and the giver, who cannot vote', () => {
+  it('shows the ratings to the author, who cannot vote', () => {
     const s = setup();
     const id = s.give('Alex', 'Sam');
     s.rate('Camille', id, 5);
-    for (const party of ['Alex', 'Sam']) {
-      const view = jokeView(s.state, id, s.id(party), s.ctx.now);
-      expect(view?.ratings?.count).toBe(1);
-      expect(view?.cannotRate).toMatch(/note/);
-    }
+    const view = jokeView(s.state, id, s.id('Sam'), s.ctx.now);
+    expect(view?.ratings?.count).toBe(1);
+    expect(view?.cannotRate).toMatch(/note/);
+  });
+
+  it('lets the giver vote, and hides the ratings from them until they did (#67)', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam');
+    s.rate('Camille', id, 5);
+    const before = jokeView(s.state, id, s.id('Alex'), s.ctx.now);
+    expect(before).toMatchObject({ cannotRate: null, ratings: null, score: null });
+    expect(jokesToRate(s.state, s.id('Alex'), s.ctx.now).map((j) => j.id)).toEqual([id]);
+    s.rate('Alex', id, 3);
+    expect(jokeView(s.state, id, s.id('Alex'), s.ctx.now)?.ratings?.count).toBe(2);
   });
 
   it('tells an anonymous viewer to pick an identity, and returns null for unknown ids', () => {

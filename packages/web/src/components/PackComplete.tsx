@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { MemberView } from '@batonator/domain';
 import { useWords } from '../themes';
+import { ordinal } from '../themes/words';
 import { Avatar } from './Avatar';
 import { Tally } from './Tally';
 
@@ -29,7 +30,7 @@ export function PackComplete({ member, count, onClose }: Props) {
         ))}
       </div>
       <div className="moment-body">
-        <p className="moment-kicker">{pack > 1 ? `${pack}e paquet` : 'Premier paquet'}</p>
+        <p className="moment-kicker">{pack > 1 ? `${ordinal(pack)} paquet` : 'Premier paquet'}</p>
         <h2 id="moment-title" className="moment-title">
           {words.packCompleteTitle}
         </h2>

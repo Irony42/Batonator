@@ -21,6 +21,14 @@ La version « Photos de profil ».
 - Les photos ne font pas partie des sauvegardes : après une restauration, chacun retrouve ses
   initiales et remet sa photo. Une photo remplacée ou retirée est effacée.
 
+## [1.4.1] — 2026-10-22
+
+### Corrigé
+
+- Quand le roi du moment boucle un paquet (5, 10, 15 bâtons…), sa tuile disait « encore 0 pour le
+  1e paquet ». Elle annonce maintenant le paquet complet, dans la voix de chaque thème (#70).
+- « 1er » au lieu de « 1e » partout où les thèmes comptent les paquets et les bâtons.
+
 ## [1.4.0] — 2026-10-22
 
 ### Modifié
@@ -145,6 +153,7 @@ connexion par compte d’entreprise (Cloudflare Access), journal d’événement
 sauvegarde chiffrée chaque nuit.
 
 [1.5.0]: https://github.com/Irony42/Batonator/releases/tag/v1.5.0
+[1.4.1]: https://github.com/Irony42/Batonator/releases/tag/v1.4.1
 [1.4.0]: https://github.com/Irony42/Batonator/releases/tag/v1.4.0
 [1.3.1]: https://github.com/Irony42/Batonator/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Irony42/Batonator/releases/tag/v1.3.0

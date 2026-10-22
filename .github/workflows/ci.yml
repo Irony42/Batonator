@@ -5,8 +5,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Every night on main: catches browser updates and date-dependent bugs between PRs.
-    - cron: '0 3 * * *'
+    # Every Monday on main: catches browser updates and date-dependent bugs between changes.
+    # Every change to main already runs the whole suite on push, so a nightly run added little.
+    - cron: '0 3 * * 1'
   workflow_dispatch:
 
 concurrency:
@@ -17,11 +18,18 @@ concurrency:
 permissions:
   contents: read
 
+# Actions minutes are counted per job, rounded up to the minute: keep pull requests lean, and
+# run the whole matrix on main and once a week.
 jobs:
   static:
     name: Format, lint, types
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      docker: ${{ steps.files.outputs.docker }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,6 +40,18 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      # Tells the Docker job whether a pull request touches the image (checked here, in a job
+      # that runs anyway, so the check itself costs no extra job).
+      - name: Files that affect the Docker image
+        id: files
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          changed=$(gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" -q '.[].filename')
+          if echo "$changed" | grep -qE '^(Dockerfile|\.dockerignore|compose\.yaml|package(-lock)?\.json|packages/[^/]+/package\.json|packages/api/src/(server|config|static)\.ts)$'; then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+          fi
 
   unit:
     name: Unit tests
@@ -75,12 +95,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { project: chromium-desktop, browser: chromium }
-          - { project: chromium-mobile, browser: chromium }
-          - { project: firefox-desktop, browser: firefox }
-          - { project: webkit-desktop, browser: webkit }
-          - { project: webkit-mobile, browser: webkit }
+        # Pull requests: Chromium only, desktop and mobile. Main and the weekly run: every
+        # engine, so Firefox and Safari are still checked before each deploy.
+        project: ${{ fromJSON(github.event_name == 'pull_request' && '["chromium-desktop","chromium-mobile"]' || '["chromium-desktop","chromium-mobile","firefox-desktop","webkit-desktop","webkit-mobile"]') }}
+    env:
+      BROWSER: ${{ startsWith(matrix.project, 'webkit') && 'webkit' || startsWith(matrix.project, 'firefox') && 'firefox' || 'chromium' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -96,13 +115,40 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
-      - name: Install ${{ matrix.browser }}
+          key: playwright-${{ steps.pw.outputs.version }}-${{ env.BROWSER }}
+      # The runner's apt mirror sometimes stalls mid-download, and apt has no network timeout of
+      # its own: it then waits until the job times out. apt now gives up on a stalled download
+      # after 30 s and retries it; each try also gets 4 minutes, and a killed try leaves no
+      # apt-get holding the dpkg lock for the next one.
+      - name: Make apt give up on stalled downloads
+        run: |
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+          echo 'Acquire::http::Timeout "30";' | sudo tee -a /etc/apt/apt.conf.d/80-ci-retries
+          echo 'Acquire::https::Timeout "30";' | sudo tee -a /etc/apt/apt.conf.d/80-ci-retries
+      - name: Install ${{ env.BROWSER }}
         if: steps.browsers.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 13
+        run: |
+          for i in 1 2 3; do
+            timeout 240 npx playwright install --with-deps "$BROWSER" && exit 0
+            echo "Try $i failed"
+            sudo pkill -9 -x apt-get || true
+            sudo rm -f /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - name: Install system dependencies only
         if: steps.browsers.outputs.cache-hit == 'true'
-        run: npx playwright install-deps ${{ matrix.browser }}
+        timeout-minutes: 13
+        run: |
+          for i in 1 2 3; do
+            timeout 240 npx playwright install-deps "$BROWSER" && exit 0
+            echo "Try $i failed"
+            sudo pkill -9 -x apt-get || true
+            sudo rm -f /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - run: npx playwright test --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -136,6 +182,9 @@ jobs:
 
   docker:
     name: Docker image
+    # On a pull request, only when it touches the image; always on main and the weekly run.
+    needs: [static]
+    if: ${{ github.event_name != 'pull_request' || needs.static.outputs.docker == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -154,7 +203,7 @@ jobs:
     name: Deploy to Cloudflare
     # Only from main (a push, or a manual run with `gh workflow run CI --ref main`), after every
     # check, and only once the repository variable CLOUDFLARE_DEPLOY is set to 'true'
-    # (see docs/deploy-cloudflare.md). Never from the nightly scheduled run.
+    # (see docs/deploy-cloudflare.md). Never from the weekly scheduled run.
     needs: [static, unit, integration, e2e, worker, docker]
     if: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY == 'true' }}
     runs-on: ubuntu-latest

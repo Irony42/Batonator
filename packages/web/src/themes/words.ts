@@ -1,11 +1,19 @@
 // What each theme may say in its own voice: tile titles, taglines, the celebration.
 // Functional labels never change with the theme (« Mettre un bâton », the rating labels, the
 // navigation): screen readers, tests and habits rely on them.
+
+/** French ordinal for a count: « 1er », then « 2e », « 3e »… */
+export function ordinal(n: number): string {
+  return n === 1 ? '1er' : `${n}e`;
+}
+
 export interface Words {
   /** Above the leader's name on the home page. */
   heroKicker: string;
   /** Progress towards the leader's next pack of five, e.g. « 3/5 vers son 2e paquet ». */
   packProgress: (inPack: number, nextPack: number) => string;
+  /** Instead of the progress once the leader's latest pack is complete (5, 10, 15… bâtons). */
+  packFull: (pack: number) => string;
   /** When nobody has a bâton yet. */
   heroEmpty: string;
   rankingTitle: string;
@@ -30,7 +38,8 @@ export interface Words {
 
 export const TABLEAU_WORDS: Words = {
   heroKicker: 'Le roi de la blague pourrie',
-  packProgress: (inPack, nextPack) => `${inPack}/5 vers son ${nextPack}e paquet`,
+  packProgress: (inPack, nextPack) => `${inPack}/5 vers son ${ordinal(nextPack)} paquet`,
+  packFull: (pack) => `Paquet complet ! C’est son ${ordinal(pack)}.`,
   heroEmpty: 'Personne n’a encore de bâton. Ça ne va pas durer.',
   rankingTitle: 'Le classement',
   streakTitle: 'Série en cours',
@@ -44,6 +53,7 @@ export const TABLEAU_WORDS: Words = {
   starsTitle: 'Dernières étoiles',
   giveKicker: 'Qui a encore frappé ?',
   packCompleteTitle: 'Paquet complet !',
-  packCompleteLine: (name, count) => `${name} vient de recevoir son ${count}e bâton. On barre !`,
+  packCompleteLine: (name, count) =>
+    `${name} vient de recevoir son ${ordinal(count)} bâton. On barre !`,
   packCompleteClose: 'Bien joué (ou pas)',
 };

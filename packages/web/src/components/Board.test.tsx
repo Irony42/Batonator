@@ -136,7 +136,7 @@ describe('Board', () => {
 
     const hero = await screen.findByRole('region', { name: 'Le roi du moment' });
     expect(await within(hero).findByRole('link', { name: 'Vincent' })).toBeInTheDocument();
-    expect(within(hero).getByText('3/5 vers son 1e paquet')).toBeInTheDocument();
+    expect(within(hero).getByText('3/5 vers son 1er paquet')).toBeInTheDocument();
     const streak = screen.getByRole('region', { name: 'Série en cours' });
     expect(await within(streak).findByText('Record : 4 jours')).toBeInTheDocument();
     expect(within(streak).getByText('2')).toBeInTheDocument();

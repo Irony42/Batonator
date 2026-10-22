@@ -3,6 +3,24 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.5.0] — 2026-10-22
+
+La version « Photos de profil ».
+
+### Ajouté
+
+- **Photo de profil** : chacun peut mettre sa photo à la place du rond avec ses initiales, depuis
+  sa propre page (« Changer ma photo »), avec un aperçu et un recadrage carré. « Retirer ma photo »
+  ramène les initiales. La photo s’affiche partout : tableau, classement, derniers bâtons, étoiles,
+  page d’un membre, formulaires et en-tête, dans les cinq thèmes (#72).
+- On ne change que sa propre photo. Elle est réduite dans le navigateur (256 × 256) et servie par
+  l’appli elle-même : aucune image ne vient d’un service tiers.
+
+### À savoir
+
+- Les photos ne font pas partie des sauvegardes : après une restauration, chacun retrouve ses
+  initiales et remet sa photo. Une photo remplacée ou retirée est effacée.
+
 ## [1.4.0] — 2026-10-22
 
 ### Modifié
@@ -126,6 +144,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.5.0]: https://github.com/Irony42/Batonator/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Irony42/Batonator/releases/tag/v1.4.0
 [1.3.1]: https://github.com/Irony42/Batonator/releases/tag/v1.3.1
 [1.3.0]: https://github.com/Irony42/Batonator/releases/tag/v1.3.0

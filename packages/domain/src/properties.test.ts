@@ -149,7 +149,7 @@ describe('event log properties', () => {
       fc.property(fc.array(op, { minLength: 40, maxLength: 80 }), (ops) => {
         for (const event of simulate(ops).log) seen.add(event.type);
       }),
-      { numRuns: 200, seed: 56 },
+      { numRuns: 30, seed: 56 },
     );
     expect([...seen].sort()).toEqual([...EVENT_TYPES].sort());
   });

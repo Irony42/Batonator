@@ -116,16 +116,39 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ steps.pw.outputs.version }}-${{ env.BROWSER }}
-      # apt sometimes hangs on the runner until the job times out (20 minutes billed for
-      # nothing): each try gets 4 minutes, three tries at most.
+      # The runner's apt mirror sometimes stalls mid-download, and apt has no network timeout of
+      # its own: it then waits until the job times out. apt now gives up on a stalled download
+      # after 30 s and retries it; each try also gets 4 minutes, and a killed try leaves no
+      # apt-get holding the dpkg lock for the next one.
+      - name: Make apt give up on stalled downloads
+        run: |
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+          echo 'Acquire::http::Timeout "30";' | sudo tee -a /etc/apt/apt.conf.d/80-ci-retries
+          echo 'Acquire::https::Timeout "30";' | sudo tee -a /etc/apt/apt.conf.d/80-ci-retries
       - name: Install ${{ env.BROWSER }}
         if: steps.browsers.outputs.cache-hit != 'true'
         timeout-minutes: 13
-        run: for i in 1 2 3; do timeout 240 npx playwright install --with-deps "$BROWSER" && exit 0; echo "Try $i failed"; done; exit 1
+        run: |
+          for i in 1 2 3; do
+            timeout 240 npx playwright install --with-deps "$BROWSER" && exit 0
+            echo "Try $i failed"
+            sudo pkill -9 -x apt-get || true
+            sudo rm -f /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - name: Install system dependencies only
         if: steps.browsers.outputs.cache-hit == 'true'
         timeout-minutes: 13
-        run: for i in 1 2 3; do timeout 240 npx playwright install-deps "$BROWSER" && exit 0; echo "Try $i failed"; done; exit 1
+        run: |
+          for i in 1 2 3; do
+            timeout 240 npx playwright install-deps "$BROWSER" && exit 0
+            echo "Try $i failed"
+            sudo pkill -9 -x apt-get || true
+            sudo rm -f /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
+            sudo dpkg --configure -a || true
+          done
+          exit 1
       - run: npx playwright test --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v7
         if: failure()

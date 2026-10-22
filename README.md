@@ -144,8 +144,9 @@ npm run verify     # tout, en local (e2e sur Chromium)
 npm run e2e:all    # e2e sur tous les navigateurs
 ```
 
-La CI GitHub Actions tourne à chaque PR, à chaque push sur `main` et chaque nuit, en jobs
-parallèles :
+La CI GitHub Actions tourne à chaque PR, à chaque push sur `main` et chaque lundi, en jobs
+parallèles. Pour économiser les minutes Actions, une PR ne lance l’e2e que sur Chromium (ordinateur
+et mobile) et l’image Docker que si elle la concerne ; `main` et le passage du lundi lancent tout :
 
 | Job                   | Contenu                                                                                                                                              |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |

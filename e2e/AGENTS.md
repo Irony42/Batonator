@@ -3,7 +3,8 @@
 Playwright against the **built** app (`npm run build` + `node e2e/serve.ts`) on a new SQLite file
 per run. Five projects: `chromium-desktop`, `chromium-mobile`, `firefox-desktop`,
 `webkit-desktop` (Safari), `webkit-mobile` (iPhone). Locally `npm run e2e` runs the Chromium ones;
-the CI runs each project in its own job.
+the CI runs each project in its own job: Chromium only on pull requests, all five on `main` and
+the weekly run.
 
 - Tests share one database: create data with unique names through the `team` fixture
   (`fixtures.ts`), never rely on a clean board.

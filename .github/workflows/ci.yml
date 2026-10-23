@@ -89,17 +89,24 @@ jobs:
       - run: npm run test:int
 
   e2e:
-    name: E2E ${{ matrix.project }}
+    name: E2E ${{ matrix.engine }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # Pull requests: Chromium only, desktop and mobile. Main and the weekly run: every
-        # engine, so Firefox and Safari are still checked before each deploy.
-        project: ${{ fromJSON(github.event_name == 'pull_request' && '["chromium-desktop","chromium-mobile"]' || '["chromium-desktop","chromium-mobile","firefox-desktop","webkit-desktop","webkit-mobile"]') }}
-    env:
-      BROWSER: ${{ startsWith(matrix.project, 'webkit') && 'webkit' || startsWith(matrix.project, 'firefox') && 'firefox' || 'chromium' }}
+        # One job per engine, its desktop and mobile projects together: each job pays for
+        # npm ci, the build and the server once, and GitHub bills every job rounded up to the
+        # minute. Pull requests: Chromium only. Main and the weekly run: every engine, so
+        # Firefox and Safari are still checked before each deploy.
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"engine":"chromium","projects":"--project=chromium-desktop --project=chromium-mobile"}]' || '[{"engine":"chromium","projects":"--project=chromium-desktop --project=chromium-mobile"},{"engine":"firefox","projects":"--project=firefox-desktop"},{"engine":"webkit","projects":"--project=webkit-desktop --project=webkit-mobile"}]') }}
+    # Playwright's own image already holds the browsers and their system libraries: no apt
+    # download on the runner (its mirror stalled for minutes and failed main all day), and
+    # nothing to install. The tag must match @playwright/test in package-lock.json; the first
+    # step checks it, so a Playwright bump that forgets the image fails loudly.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -107,53 +114,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Playwright version
-        id: pw
-        run: echo "version=$(npx playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
-      - name: Cache browsers
-        id: browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.pw.outputs.version }}-${{ env.BROWSER }}
-      # The runner's apt mirror sometimes stalls mid-download, and apt has no network timeout of
-      # its own: it then waits until the job times out. apt now gives up on a stalled download
-      # after 30 s and retries it; each try also gets 4 minutes, and a killed try leaves no
-      # apt-get holding the dpkg lock for the next one.
-      - name: Make apt give up on stalled downloads
+      - name: Check the image matches Playwright
         run: |
-          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
-          echo 'Acquire::http::Timeout "30";' | sudo tee -a /etc/apt/apt.conf.d/80-ci-retries
-          echo 'Acquire::https::Timeout "30";' | sudo tee -a /etc/apt/apt.conf.d/80-ci-retries
-      - name: Install ${{ env.BROWSER }}
-        if: steps.browsers.outputs.cache-hit != 'true'
-        timeout-minutes: 13
-        run: |
-          for i in 1 2 3; do
-            timeout 240 npx playwright install --with-deps "$BROWSER" && exit 0
-            echo "Try $i failed"
-            sudo pkill -9 -x apt-get || true
-            sudo rm -f /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
-            sudo dpkg --configure -a || true
-          done
-          exit 1
-      - name: Install system dependencies only
-        if: steps.browsers.outputs.cache-hit == 'true'
-        timeout-minutes: 13
-        run: |
-          for i in 1 2 3; do
-            timeout 240 npx playwright install-deps "$BROWSER" && exit 0
-            echo "Try $i failed"
-            sudo pkill -9 -x apt-get || true
-            sudo rm -f /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
-            sudo dpkg --configure -a || true
-          done
-          exit 1
-      - run: npx playwright test --project=${{ matrix.project }}
+          installed="$(npx playwright --version | cut -d' ' -f2)"
+          test "$installed" = "1.63.0" || { echo "Update the e2e container image to v$installed"; exit 1; }
+      - run: npx playwright test ${{ matrix.projects }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-${{ matrix.project }}
+          name: playwright-${{ matrix.engine }}
           path: |
             playwright-report
             test-results

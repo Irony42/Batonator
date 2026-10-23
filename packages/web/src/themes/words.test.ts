@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { packProgress } from '../bento';
 import { THEMES, wordsOf } from './index';
-import { TABLEAU_WORDS } from './words';
+import { ordinal, TABLEAU_WORDS } from './words';
+
+describe('ordinal', () => {
+  it('writes 1er, then 2e, 3e… (#70)', () => {
+    expect(ordinal(1)).toBe('1er');
+    expect(ordinal(2)).toBe('2e');
+    expect(ordinal(3)).toBe('3e');
+    expect(ordinal(11)).toBe('11e');
+    expect(ordinal(21)).toBe('21e');
+  });
+});
 
 describe('wordsOf', () => {
   it('lets a theme say a few things its own way and keeps the default for the rest', () => {
@@ -8,6 +19,23 @@ describe('wordsOf', () => {
     expect(words.streakTitle).toBe('COMBO');
     expect(words.rankingTitle).toBe(TABLEAU_WORDS.rankingTitle);
     expect(words.packProgress(3, 2)).toBe('3/5 vers son 2e paquet');
+    expect(words.packProgress(3, 1)).toBe('3/5 vers son 1er paquet');
+  });
+
+  it('says the pack is complete instead of « encore 0 », with « 1er » not « 1e » (#70)', () => {
+    for (const theme of THEMES) {
+      const words = wordsOf(theme);
+      for (let count = 1; count <= 15; count += 1) {
+        const pack = packProgress(count);
+        const line = pack.complete
+          ? words.packFull(pack.nextPack)
+          : words.packProgress(pack.inPack, pack.nextPack);
+        expect(line, `${theme.id} at ${count}`).not.toMatch(/encore 0|\b1e\b/);
+        expect(words.packCompleteLine('Vincent', count), `${theme.id} at ${count}`).not.toMatch(
+          /\b1e\b/,
+        );
+      }
+    }
   });
 
   it('gives every theme a full dictionary', () => {

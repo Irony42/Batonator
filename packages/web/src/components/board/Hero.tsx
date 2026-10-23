@@ -36,7 +36,11 @@ export function Hero({ leader, loading }: { leader: BoardRow | null; loading: bo
             <span key={n} className={n <= pack.inPack ? 'on' : undefined} />
           ))}
         </span>
-        <span>{words.packProgress(pack.inPack, pack.nextPack)}</span>
+        <span>
+          {pack.complete
+            ? words.packFull(pack.nextPack)
+            : words.packProgress(pack.inPack, pack.nextPack)}
+        </span>
       </div>
     </section>
   );

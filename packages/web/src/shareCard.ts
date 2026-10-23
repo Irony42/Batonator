@@ -4,8 +4,8 @@
 import type { RewindCard } from '@batonator/domain';
 import type { Theme } from './colorMode';
 import { ofName, plural } from './format';
-import { ordinal } from './rewindSlides';
 import { THEMES, wordsOf } from './themes';
+import { ordinal } from './themes/words';
 
 export type CardFormat = 'story' | 'square';
 

@@ -7,6 +7,7 @@ import {
   type RewindPeriodInfo,
 } from '@batonator/domain';
 import { formatScore, ofName, plural } from './format';
+import { ordinal } from './themes/words';
 
 export interface Slide {
   id: string;
@@ -142,8 +143,4 @@ function jokeQuote(joke: RewindJoke, withAuthor = false) {
       ? `${joke.author.displayName} · moyenne ${formatScore(joke.average)}/5 · ${votes}`
       : `Moyenne ${formatScore(joke.average)}/5 · ${votes}`,
   };
-}
-
-export function ordinal(rank: number): string {
-  return rank === 1 ? '1er' : `${rank}e`;
 }

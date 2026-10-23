@@ -25,12 +25,17 @@ export function insightRoutes({ api, service, whoAmI, fail }: Routes) {
 
   api.get('/rewinds', (c) => c.json(availableRewinds(service.state, service.now())));
 
+  // Yours, or a colleague's through the link they shared (?member=). Anyone signed in may open
+  // it, but a colleague's exact average rating stays theirs (the archetype only hints at it).
   api.get('/rewinds/:key', (c) => {
-    const memberId = whoAmI(c);
-    if (!memberId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour voir ton Rewind.');
+    const viewerId = whoAmI(c);
+    if (!viewerId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour voir ton Rewind.');
     const period = parseRewindKey(c.req.param('key'));
     if (!period) return fail(c, 'VALIDATION', 'Période inconnue.');
-    return c.json(rewind(service.state, memberId, period, service.now()));
+    const memberId = c.req.query('member') || viewerId;
+    const found = rewind(service.state, memberId, period, service.now());
+    if (!found) return fail(c, 'NOT_FOUND', 'Membre introuvable.');
+    return c.json(memberId === viewerId ? found : { ...found, averageGiven: null });
   });
 
   api.get('/stats', (c) => {

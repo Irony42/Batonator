@@ -94,8 +94,13 @@ export const api = {
   top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
   rewinds: () =>
     request<{ months: RewindPeriodInfo[]; years: RewindPeriodInfo[] }>('GET', '/rewinds'),
-  rewind: (key: string, memberId: string) =>
-    request<Rewind>('GET', `/rewinds/${encodeURIComponent(key)}`, { memberId }),
+  /** The viewer's Rewind, or a colleague's (`of`) through the link they shared. */
+  rewind: (key: string, memberId: string, of?: string) =>
+    request<Rewind>(
+      'GET',
+      `/rewinds/${encodeURIComponent(key)}${of ? `?member=${encodeURIComponent(of)}` : ''}`,
+      { memberId },
+    ),
   calendar: (member: string | null) =>
     request<JokeCalendar>(
       'GET',

@@ -290,6 +290,11 @@
   box-shadow: 4px 4px 0 var(--bd);
 }
 
+/* Rewind sharing: the light blue of the dark theme needs black text. */
+:root[data-style='brutal'][data-theme='dark'] .rewind-share .btn:not(.btn-ghost) {
+  color: #000000;
+}
+
 :root[data-style='brutal'] .btn-small {
   padding: 6px 12px;
   font-size: 0.75rem;

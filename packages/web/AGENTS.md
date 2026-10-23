@@ -1,6 +1,14 @@
 # packages/web
 
-React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#/membre/:id`) in `router.ts`.
+React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#/membre/:id`,
+`#/rewind/:period[/:memberId]`) in `router.ts`.
+
+- Rewind sharing (`RewindShare.tsx`): « Copier le lien » gives `#/rewind/<period>/<memberId>`, which
+  any signed-in teammate can open. « Partager ma carte » (own Rewind only) draws the card:
+  `shareCard.ts` builds the SVG from the domain's `rewindCard` (never names a colleague), with one
+  `CARD_STYLES` entry per theme; `shareCardImage.ts` inlines the fonts and turns it into a PNG on a
+  canvas, then shares it (`navigator.share` with a file) or downloads it. A new theme needs a
+  `CARD_STYLES` entry and its fonts in `FONT_URLS`.
 
 - `api.ts` — the only place that calls `fetch`. Writes send `x-member-id` and, for creations,
   an `Idempotency-Key` generated once per form.

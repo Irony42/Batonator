@@ -115,6 +115,24 @@ describe('buildSlides', () => {
       'outro',
     ]);
   });
+  it('tells a colleague’s Rewind with their name, never with « tu »', () => {
+    const year = {
+      ...base,
+      period: { ...base.period, key: '2026', kind: 'year' as const, label: '2026' },
+    };
+    const slides = buildSlides(year, false);
+    const text = slides.map((s) => [s.kicker, s.title, ...s.lines].join(' ')).join(' ');
+    expect(slides[0]!.title).toBe('L’année 2026 de Sam en blagues pourries');
+    expect(slides.find((s) => s.id === 'me')).toMatchObject({
+      kicker: 'Son compteur',
+      title: 'Sam a fait fort',
+      lines: expect.arrayContaining(['bâtons pour Sam en 2026']),
+    });
+    expect(slides.find((s) => s.id === 'archetype')!.lines).toEqual([
+      'Personne n’a fait pire. Bravo ?',
+    ]);
+    expect(text).not.toMatch(/(?<!\p{L})(tu|ton|ta|tes|toi)(?!\p{L})/iu);
+  });
 });
 
 describe('featuredRewind', () => {

@@ -3,6 +3,13 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.6.1] — 2026-10-23
+
+### Modifié
+
+- Une fois connecté, ton nom en haut de la page mène à ta page : tes blagues, tes étoiles et
+  « Changer ma photo ».
+
 ## [1.6.0] — 2026-10-23
 
 La version « Photos de profil ».
@@ -173,6 +180,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.6.1]: https://github.com/Irony42/Batonator/releases/tag/v1.6.1
 [1.6.0]: https://github.com/Irony42/Batonator/releases/tag/v1.6.0
 [1.5.0]: https://github.com/Irony42/Batonator/releases/tag/v1.5.0
 [1.4.1]: https://github.com/Irony42/Batonator/releases/tag/v1.4.1

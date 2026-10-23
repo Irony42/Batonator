@@ -6,11 +6,13 @@ import type { State } from './state.ts';
 export interface MemberView {
   id: MemberId;
   displayName: string;
+  /** SHA-256 of the profile photo, null for the initials (#72). */
+  avatar: string | null;
 }
 
 export function memberView(state: State, id: MemberId): MemberView {
   const member = state.members.get(id);
-  return { id, displayName: member?.displayName ?? 'Inconnu' };
+  return { id, displayName: member?.displayName ?? 'Inconnu', avatar: member?.avatarHash ?? null };
 }
 
 /** The member a sign-in account belongs to, or null if not linked yet. */
@@ -25,6 +27,6 @@ export function claimableMembers(state: State): MemberView[] {
 
 export function listMembers(state: State): MemberView[] {
   return [...state.members.values()]
-    .map((m) => ({ id: m.id, displayName: m.displayName }))
+    .map((m) => ({ id: m.id, displayName: m.displayName, avatar: m.avatarHash ?? null }))
     .sort((a, b) => a.displayName.localeCompare(b.displayName, 'fr'));
 }

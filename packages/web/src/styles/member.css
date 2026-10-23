@@ -1,4 +1,32 @@
 /* Member page */
+.avatar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+
+.avatar-controls .error {
+  flex-basis: 100%;
+}
+
+/* The crop preview: square, never wider than the dialog, dragged with the finger or the mouse. */
+.avatar-preview {
+  justify-self: center;
+  width: min(220px, 100%);
+  aspect-ratio: 1;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-m);
+  cursor: grab;
+  touch-action: none;
+  outline-offset: 4px;
+}
+
+.avatar-editor input[type='range'] {
+  width: 100%;
+  accent-color: var(--marker-red);
+}
+
 .member-give {
   flex-wrap: wrap;
   margin: 4px 0 12px;

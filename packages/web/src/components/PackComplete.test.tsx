@@ -14,7 +14,11 @@ describe('PackComplete', () => {
   it('celebrates the fifth bâton in the theme’s words, then lets go', async () => {
     const onClose = vi.fn();
     render(
-      <PackComplete member={{ id: 'm-alex', displayName: 'Alex' }} count={10} onClose={onClose} />,
+      <PackComplete
+        member={{ id: 'm-alex', displayName: 'Alex', avatar: null }}
+        count={10}
+        onClose={onClose}
+      />,
     );
     const dialog = screen.getByRole('dialog', { name: 'Paquet complet !' });
     expect(dialog).toHaveTextContent('2e paquet');

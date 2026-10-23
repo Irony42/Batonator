@@ -10,7 +10,7 @@ import {
 } from './shareCard';
 import { THEMES } from './themes';
 
-const colleague = (displayName: string) => ({ id: displayName, displayName });
+const colleague = (displayName: string) => ({ id: displayName, displayName, avatar: null });
 const joke = (quote: string) => ({
   id: quote,
   quote,

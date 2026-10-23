@@ -1,5 +1,7 @@
 import {
   isRating,
+  type AvatarChanged,
+  type AvatarRemoved,
   type BatonGiven,
   type BatonId,
   type BatonUndone,
@@ -72,6 +74,46 @@ export function joinMember(
     ...envelope(ctx, memberId),
     type: 'MemberJoined',
     data: { memberId, displayName },
+  };
+  return ok([event]);
+}
+
+// ---------------------------------------------------------------- profile photo (#72)
+
+/** SHA-256, lowercase hex: what the API computes from the uploaded bytes. */
+const AVATAR_HASH = /^[0-9a-f]{64}$/;
+
+/** A member changes their own photo: the actor is the member, never someone else. */
+export function changeAvatar(
+  state: State,
+  actorId: MemberId,
+  avatarHash: string,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const member = state.members.get(actorId);
+  if (!member) return fail('UNKNOWN_MEMBER', 'Membre inconnu.');
+  if (!AVATAR_HASH.test(avatarHash)) return fail('VALIDATION', 'Photo invalide.');
+  if (member.avatarHash === avatarHash) return ok([]);
+  const event: AvatarChanged = {
+    ...envelope(ctx, actorId),
+    type: 'AvatarChanged',
+    data: { memberId: actorId, avatarHash },
+  };
+  return ok([event]);
+}
+
+export function removeAvatar(
+  state: State,
+  actorId: MemberId,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const member = state.members.get(actorId);
+  if (!member) return fail('UNKNOWN_MEMBER', 'Membre inconnu.');
+  if (!member.avatarHash) return ok([]);
+  const event: AvatarRemoved = {
+    ...envelope(ctx, actorId),
+    type: 'AvatarRemoved',
+    data: { memberId: actorId },
   };
   return ok([event]);
 }

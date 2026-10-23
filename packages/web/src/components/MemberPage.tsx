@@ -5,6 +5,7 @@ import { formatDay, formatScore, plural, timeAgo } from '../format';
 import { href } from '../router';
 import { JokeCalendar } from './JokeCalendar';
 import { Avatar } from './Avatar';
+import { AvatarControls } from './AvatarEditor';
 import { StarIcon } from './Stars';
 import { Tally } from './Tally';
 
@@ -46,9 +47,10 @@ export function MemberPage({ id, memberId, onGive, onStar }: Props) {
         ← Tableau
       </a>
       <h1 id="member-title" className="hand member-title">
-        <Avatar member={member} />
+        <Avatar member={member} size="l" />
         {isMe ? `Tes blagues, ${member.displayName}` : `Les blagues de ${member.displayName}`}
       </h1>
+      {isMe && <AvatarControls member={member} />}
       <div className="member-tally">
         <Tally count={received} />
       </div>

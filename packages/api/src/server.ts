@@ -11,7 +11,7 @@ const config = loadConfig();
 const store = new SqliteEventStore(config.databasePath);
 const service = new BatonatorService(store, { now: () => new Date() }, randomUUID);
 const account = config.identityMode === 'trusted-header' ? trustedHeaderAccount : undefined;
-const app = createApp({ service, account });
+const app = createApp({ service, avatars: store.avatars, account });
 // The built web app on every non-API route (production / Docker).
 if (config.webDist) app.get('*', serveWeb(config.webDist));
 

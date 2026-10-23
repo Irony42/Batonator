@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import type { MemberView } from '@batonator/domain';
+import { avatarUrl } from '../api';
 
 // Six colour slots: each theme paints them (--avatar-0 … --avatar-5, --avatar-ink in styles.css).
 const SLOTS = 6;
@@ -20,11 +22,27 @@ export function avatarSlot(id: string): number {
   return hash % SLOTS;
 }
 
-/** Initials on a coloured disc. Decoration: always shown next to the member's name. */
-export function Avatar({ member, size = 'm' }: { member: MemberView; size?: 's' | 'm' }) {
+/**
+ * The member's photo (#72), or their initials on a coloured disc. Decoration: always shown next
+ * to the member's name, so the image has an empty alt. A photo that does not load (missing after
+ * a restore, network) falls back to the initials.
+ */
+export function Avatar({ member, size = 'm' }: { member: MemberView; size?: 's' | 'm' | 'l' }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const photo = member.avatar && failed !== member.avatar ? member.avatar : null;
+  const className = `avatar avatar-${size} avatar-c${avatarSlot(member.id)}`;
   return (
-    <span className={`avatar avatar-${size} avatar-c${avatarSlot(member.id)}`} aria-hidden="true">
-      {initials(member.displayName)}
+    <span className={photo ? `${className} avatar-photo` : className} aria-hidden="true">
+      {photo ? (
+        <img
+          src={avatarUrl(member.id, photo)}
+          alt=""
+          decoding="async"
+          onError={() => setFailed(photo)}
+        />
+      ) : (
+        initials(member.displayName)
+      )}
     </span>
   );
 }

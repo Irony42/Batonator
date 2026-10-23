@@ -18,6 +18,9 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   join). No identity switch and a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
 - `styles.css` imports `styles/*.css`, one file per screen, in cascade order: keep that order.
 - `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
+  `Avatar` shows the photo (`alt=""`: the name is always next to it) or the initials, also when
+  the photo fails to load. `AvatarEditor` (« Changer ma photo » on my own page) crops square
+  (`avatarCrop.ts`) and uploads a 256 px JPEG; no image ever comes from a third party.
 - Home page (`Board.tsx`, one file per tile in `components/board/`): a bento of tiles (leader, ranking, streak, Rewind, « À noter », recent
   bâtons), same areas in every theme. `bento.ts` computes the streak and the pack progress.
 - Light / dark: `colorMode.ts` (stored choice, else the system preference) sets `data-theme` on

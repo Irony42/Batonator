@@ -32,6 +32,18 @@ test('a newcomer signs in, picks a name once, then lands on the board', async ({
   await expect(page.getByText('Accès réservé à l’équipe')).toBeVisible();
 });
 
+test('my name in the header opens my page, where I change my photo', async ({ page }, testInfo) => {
+  const me = await signIn(page, testInfo, 'nom');
+  await page.goto(`${BASE}/`);
+  await page.getByLabel('Nouveau dans l’équipe ? Ton prénom').fill(me.name);
+  await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
+  await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
+
+  await page.locator('header.topbar').getByRole('link', { name: me.name }).click();
+  await expect(page.getByRole('heading', { name: `Tes blagues, ${me.name}` })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Changer ma photo' })).toBeVisible();
+});
+
 test('the welcome screen has no detectable accessibility violations', async ({
   page,
 }, testInfo) => {

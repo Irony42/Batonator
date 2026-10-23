@@ -160,6 +160,11 @@
   min-width: 0;
 }
 
+/* Signed in, the chip is a link to my page. */
+a.chip-me {
+  text-decoration: none;
+}
+
 /* A long name ends with an ellipsis instead of pushing the header onto a second line. */
 .chip-name {
   min-width: 0;

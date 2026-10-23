@@ -15,7 +15,7 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
 - Session: `App.tsx` asks `GET /api/me`. Local mode: the member picked in `IdentityPicker`
   (stored by `identity.ts` in `localStorage`, try/catch: storage can be blocked). Signed-in mode
   (Cloudflare Access): the linked member, or `WelcomeScreen` on first sign-in ("C'est moi" or
-  join). No identity switch and a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
+  join). No identity switch: my name in the header links to my page; a "Se déconnecter" link (`/cdn-cgi/access/logout`) when signed in.
 - `styles.css` imports `styles/*.css`, one file per screen, in cascade order: keep that order.
 - `components/` — one screen or widget per file. `Tally` draws the bâtons (groups of five).
   `Avatar` shows the photo (`alt=""`: the name is always next to it) or the initials, also when

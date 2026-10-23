@@ -90,10 +90,15 @@ export function App() {
               </button>
               {signedIn ? (
                 <>
-                  <span className="chip chip-me">
+                  {/* My name opens my page: my bâtons, « Changer ma photo » (#72). */}
+                  <a
+                    href={me ? href.member(me.id) : href.board}
+                    className="chip chip-me"
+                    title="Voir ma page"
+                  >
                     {me && <Avatar member={me} size="s" />}
                     <span className="chip-name">{me?.displayName}</span>
-                  </span>
+                  </a>
                   <a
                     href="/cdn-cgi/access/logout"
                     className="theme-toggle signout"

@@ -41,6 +41,11 @@ export function plural(count: number, one: string, many: string): string {
   return `${count} ${count > 1 ? many : one}`;
 }
 
+/** « de Sam », « d’Alex »: French elides « de » before a vowel. */
+export function ofName(name: string): string {
+  return /^[aeiouyàâäéèêëîïôöùûü]/i.test(name) ? `d’${name}` : `de ${name}`;
+}
+
 /** Today in UTC, the day the server counts quotas on. */
 export function todayUtc(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);

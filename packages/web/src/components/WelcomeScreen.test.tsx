@@ -9,14 +9,18 @@ const me = {
   email: 'camille@shortways.com',
   member: null,
   claimable: [
-    { id: 'm-camille', displayName: 'Camille' },
-    { id: 'm-noe', displayName: 'Noé' },
+    { id: 'm-camille', displayName: 'Camille', avatar: null },
+    { id: 'm-noe', displayName: 'Noé', avatar: null },
   ],
 };
 
 function renderWelcome(claimable = me.claimable) {
   const fetchMock = vi.fn(async () =>
-    Response.json({ ...me, member: { id: 'm-camille', displayName: 'Camille' }, claimable: [] }),
+    Response.json({
+      ...me,
+      member: { id: 'm-camille', displayName: 'Camille', avatar: null },
+      claimable: [],
+    }),
   );
   vi.stubGlobal('fetch', fetchMock);
   render(

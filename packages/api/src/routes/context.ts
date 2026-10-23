@@ -5,8 +5,8 @@ import type { BatonatorService } from '../service.ts';
 import { accountIdentity, devIdentity, type AccountReader } from '../identity.ts';
 
 const STATUS: Record<
-  DomainError['code'] | 'UNAUTHENTICATED',
-  400 | 401 | 403 | 404 | 409 | 422 | 429
+  DomainError['code'] | 'UNAUTHENTICATED' | 'TOO_LARGE' | 'UNSUPPORTED_TYPE',
+  400 | 401 | 403 | 404 | 409 | 413 | 415 | 422 | 429
 > = {
   VALIDATION: 422,
   UNKNOWN_MEMBER: 401,
@@ -16,6 +16,8 @@ const STATUS: Record<
   QUOTA: 429,
   EXPIRED: 409,
   CONFLICT: 409,
+  TOO_LARGE: 413,
+  UNSUPPORTED_TYPE: 415,
 };
 
 export type ErrorCode = keyof typeof STATUS;

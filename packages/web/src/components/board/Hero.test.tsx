@@ -5,7 +5,7 @@ import { chooseTheme, resetTheme, THEMES } from '../../themes';
 import { Hero } from './Hero';
 
 const leader = (received: number) => ({
-  member: { id: 'm-vincent', displayName: 'Vincent' },
+  member: { id: 'm-vincent', displayName: 'Vincent', avatar: null },
   received,
   given: 0,
   selfReported: 0,

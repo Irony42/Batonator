@@ -37,7 +37,7 @@ function boot(
   const store = new SqliteEventStore(dbPath);
   stores.push(store);
   const service = new BatonatorService(store, { now: () => new Date(now) }, randomUUID);
-  const app = createApp({ service, ...options });
+  const app = createApp({ service, avatars: store.avatars, ...options });
   const call = async (
     method: string,
     path: string,
@@ -471,6 +471,38 @@ describe('API', () => {
     expect((await call('GET', '/rewinds/octobre', { as: sam })).status).toBe(422);
   });
 
+  it('serves a colleague’s Rewind through the shared link, without their average rating', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const camille = await join('Camille');
+    const joke = (
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'partagée' } }))
+        .json as JokeView
+    ).id;
+    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 2 } });
+
+    const own = (await call('GET', `/rewinds/2026-10?member=${camille}`, { as: camille }))
+      .json as Rewind;
+    expect(own).toMatchObject({ member: { id: camille }, ratingsGiven: 1, averageGiven: 2 });
+
+    const seen = await call('GET', `/rewinds/2026-10?member=${camille}`, { as: alex });
+    expect(seen.status).toBe(200);
+    expect(seen.json).toMatchObject({
+      member: { id: camille },
+      ratingsGiven: 1,
+      averageGiven: null,
+    });
+    expect((await call('GET', `/rewinds/2026-10?member=${sam}`, { as: alex })).json).toMatchObject({
+      member: { id: sam },
+      me: { received: 1, rank: 1 },
+    });
+
+    expect((await call('GET', `/rewinds/2026-10?member=${sam}`)).status).toBe(401);
+    expect((await call('GET', '/rewinds/2026-10?member=ghost', { as: alex })).status).toBe(404);
+    expect((await call('GET', `/rewinds/octobre?member=${sam}`, { as: alex })).status).toBe(422);
+  });
+
   it('exports every bâton as a CSV file for French spreadsheets', async () => {
     const { call, join, store, service } = boot();
     const alex = await join('Alex');
@@ -486,7 +518,7 @@ describe('API', () => {
     ).id;
     await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 4 } });
 
-    const app = createApp({ service });
+    const app = createApp({ service, avatars: store.avatars });
     const res = await app.request('/api/export.csv', { headers: { [MEMBER_HEADER]: camille } });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('text/csv; charset=utf-8');

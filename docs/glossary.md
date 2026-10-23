@@ -14,6 +14,7 @@
 | Étoile                        | `Star`, `StarGiven`, `giveStar`          | A blunder, often technical: a big bug left in prod, an expensive service left running. Who and why, no vote. Undoable for 60 seconds.  |
 | Tableau                       | `board()`                                | Home screen: one row of bâtons per member.                                                                                             |
 | Compte relié                  | `MemberLinked`, `linkAccount`            | The sign-in account (Cloudflare Access) tied to a member, for good. « C'est moi » claims an existing member.                           |
+| Photo de profil               | `AvatarChanged`, `AvatarRemoved`         | A member's own photo, shown instead of the initials everywhere. Only its hash is in the log; not in backups (ADR 0007).                |
 | Tonnage _(planned)_           | —                                        | Sum of the scores of the jokes a member received.                                                                                      |
 | Tribunal _(planned)_          | —                                        | The author contests a bâton within 48 h; secret vote, quorum, no quorum = annulled.                                                    |
 | Rewind                        | `rewind()`                               | Monthly (short) and yearly recap, slide by slide, computed from the log. Reveals averages (ADR 0004).                                  |

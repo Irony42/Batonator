@@ -5,8 +5,8 @@ import { buildSlides, featuredRewind } from './rewindSlides';
 const joke = (quote: string, average: number) => ({
   id: quote,
   quote,
-  author: { id: 's', displayName: 'Sam' },
-  giver: { id: 'a', displayName: 'Alex' },
+  author: { id: 's', displayName: 'Sam', avatar: null },
+  giver: { id: 'a', displayName: 'Alex', avatar: null },
   jokeDate: '2026-09-01',
   votes: 3,
   average,
@@ -22,13 +22,13 @@ const base: Rewind = {
     to: '2026-09-30',
     complete: true,
   },
-  member: { id: 's', displayName: 'Sam' },
+  member: { id: 's', displayName: 'Sam', avatar: null },
   me: { received: 4, given: 1, selfReported: 1, rank: 1, memberCount: 6 },
   worstJoke: joke('la pire', 4.67),
   divisiveJoke: joke('la clivante', 2.33),
   busiestWeekday: 1,
   busiestHour: 11,
-  duo: { member: { id: 'a', displayName: 'Alex' }, exchanged: 2 },
+  duo: { member: { id: 'a', displayName: 'Alex', avatar: null }, exchanged: 2 },
   longestStreak: 3,
   ratingsGiven: 1,
   averageGiven: 4,
@@ -36,8 +36,8 @@ const base: Rewind = {
   team: {
     total: 6,
     podium: [
-      { member: { id: 's', displayName: 'Sam' }, received: 4 },
-      { member: { id: 'a', displayName: 'Alex' }, received: 2 },
+      { member: { id: 's', displayName: 'Sam', avatar: null }, received: 4 },
+      { member: { id: 'a', displayName: 'Alex', avatar: null }, received: 2 },
     ],
     jokeOfPeriod: joke('la blague du mois', 4.67),
   },
@@ -114,6 +114,24 @@ describe('buildSlides', () => {
       'team',
       'outro',
     ]);
+  });
+  it('tells a colleague’s Rewind with their name, never with « tu »', () => {
+    const year = {
+      ...base,
+      period: { ...base.period, key: '2026', kind: 'year' as const, label: '2026' },
+    };
+    const slides = buildSlides(year, false);
+    const text = slides.map((s) => [s.kicker, s.title, ...s.lines].join(' ')).join(' ');
+    expect(slides[0]!.title).toBe('L’année 2026 de Sam en blagues pourries');
+    expect(slides.find((s) => s.id === 'me')).toMatchObject({
+      kicker: 'Son compteur',
+      title: 'Sam a fait fort',
+      lines: expect.arrayContaining(['bâtons pour Sam en 2026']),
+    });
+    expect(slides.find((s) => s.id === 'archetype')!.lines).toEqual([
+      'Personne n’a fait pire. Bravo ?',
+    ]);
+    expect(text).not.toMatch(/(?<!\p{L})(tu|ton|ta|tes|toi)(?!\p{L})/iu);
   });
 });
 

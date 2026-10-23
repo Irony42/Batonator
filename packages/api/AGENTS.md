@@ -7,6 +7,10 @@ Hono on Node 24, run directly from TypeScript (no build). Storage: `node:sqlite`
   remove them. One statement per schema entry (Durable Objects run one per call).
 - `eventStore.ts` — `SqliteEventStore`: node:sqlite adapter, WAL + `synchronous = FULL` so a
   committed bâton survives a crash, `backupTo()` for the CLI.
+- `avatarStore.ts` — profile photos (#72, ADR 0007): BLOBs in an `avatars` table of the same
+  database, by SHA-256. Only the photos members show are kept (`prune`); not in backups.
+  `routes/avatars.ts` checks the size (`RULES.avatarMaxBytes`, 413) and the real type by the
+  first bytes (415), and only lets a member change their own photo (403).
 - `durableSqlite.ts` — adapter for a Cloudflare Durable Object's storage (`transactionSync`).
 - `service.ts` — `execute()`: idempotency check → decide → append → apply. Synchronous on purpose:
   commands never interleave. A failed append never reaches the in-memory state.

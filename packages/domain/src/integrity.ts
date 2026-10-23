@@ -31,6 +31,8 @@ function referencedMembers(event: DomainEvent): MemberId[] {
     case 'MemberJoined':
       return [];
     case 'MemberLinked':
+    case 'AvatarChanged':
+    case 'AvatarRemoved':
       return [event.data.memberId];
     case 'BatonGiven':
       return [event.data.targetId, event.data.giverId, ...event.data.witnesses];

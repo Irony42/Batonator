@@ -13,7 +13,8 @@ export interface EventStore {
   count(): number;
 }
 
-export type SqlValue = string | number | null;
+/** Uint8Array: a BLOB (profile photos, avatarStore.ts). */
+export type SqlValue = string | number | null | Uint8Array;
 
 /** The few synchronous SQLite operations the store needs. */
 export interface SqlDatabase {

@@ -11,6 +11,9 @@ description: Snapshot Batonator's event log and rehearse a restore, locally, in 
 - Docker: `docker compose exec app npm run backup -w @batonator/api` → files land in `./backups`.
 - Over HTTP: `GET /api/export` returns the log as NDJSON.
 
+Profile photos are not in any backup (docs/adr/0007): after a restore, members show their
+initials until they upload their photo again. The `.sqlite` copy empties the `avatars` table.
+
 ## Restore drill (safe, do it regularly)
 
 1. Restore into a scratch file, never the live one:

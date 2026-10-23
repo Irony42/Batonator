@@ -63,9 +63,20 @@ export type MemberLinked = Envelope<
   { memberId: MemberId; accountId: string; email: string }
 >;
 
+/**
+ * A member's profile photo (#72). Only the SHA-256 of the image: the bytes live outside the log
+ * (docs/adr/0007), and a photo missing there falls back to the initials.
+ */
+export type AvatarChanged = Envelope<'AvatarChanged', { memberId: MemberId; avatarHash: string }>;
+
+/** Back to the initials. */
+export type AvatarRemoved = Envelope<'AvatarRemoved', { memberId: MemberId }>;
+
 export type DomainEvent =
   | MemberJoined
   | MemberLinked
+  | AvatarChanged
+  | AvatarRemoved
   | BatonGiven
   | BatonUndone
   | JokeRated
@@ -87,6 +98,8 @@ const EVENT_TYPE_NAMES: { [T in EventType]: T } = {
   MemberLinked: 'MemberLinked',
   StarGiven: 'StarGiven',
   StarUndone: 'StarUndone',
+  AvatarChanged: 'AvatarChanged',
+  AvatarRemoved: 'AvatarRemoved',
 };
 
 export const EVENT_TYPES: readonly EventType[] = Object.values(EVENT_TYPE_NAMES);

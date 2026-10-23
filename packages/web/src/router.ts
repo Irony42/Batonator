@@ -5,7 +5,8 @@ export type Route =
   | { name: 'top' }
   | { name: 'stats' }
   | { name: 'rewinds' }
-  | { name: 'rewind'; key: string }
+  /** A colleague's Rewind when `memberId` is set: the link they shared. */
+  | { name: 'rewind'; key: string; memberId?: string }
   | { name: 'joke'; id: string }
   | { name: 'member'; id: string };
 
@@ -18,8 +19,13 @@ export function parseHash(hash: string): Route {
   if (path === '/top') return { name: 'top' };
   if (path === '/stats') return { name: 'stats' };
   if (path === '/rewind') return { name: 'rewinds' };
-  const rewind = /^\/rewind\/([^/]+)$/.exec(path);
-  if (rewind?.[1]) return { name: 'rewind', key: decodeURIComponent(rewind[1]) };
+  const rewind = /^\/rewind\/([^/]+)(?:\/([^/]+))?$/.exec(path);
+  if (rewind?.[1]) {
+    const key = decodeURIComponent(rewind[1]);
+    return rewind[2]
+      ? { name: 'rewind', key, memberId: decodeURIComponent(rewind[2]) }
+      : { name: 'rewind', key };
+  }
   return { name: 'board' };
 }
 
@@ -28,7 +34,8 @@ export const href = {
   top: '#/top',
   stats: '#/stats',
   rewinds: '#/rewind',
-  rewind: (key: string) => `#/rewind/${encodeURIComponent(key)}`,
+  rewind: (key: string, memberId?: string) =>
+    `#/rewind/${encodeURIComponent(key)}${memberId ? `/${encodeURIComponent(memberId)}` : ''}`,
   joke: (id: string) => `#/blague/${encodeURIComponent(id)}`,
   member: (id: string) => `#/membre/${encodeURIComponent(id)}`,
 };

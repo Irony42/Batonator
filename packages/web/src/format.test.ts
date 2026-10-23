@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatScore, plural, timeAgo, todayUtc } from './format';
-import { parseHash } from './router';
+import { formatDay, formatScore, plural, timeAgo, todayUtc, ofName } from './format';
+import { href, parseHash } from './router';
+
+describe('ofName', () => {
+  it('elides « de » before a vowel', () => {
+    expect(ofName('Sam')).toBe('de Sam');
+    expect(ofName('Alex')).toBe('d’Alex');
+    expect(ofName('Élodie')).toBe('d’Élodie');
+  });
+});
 
 describe('format', () => {
   const now = new Date('2026-10-06T09:00:00.000Z');
@@ -28,6 +36,12 @@ describe('router', () => {
     expect(parseHash('#/stats')).toEqual({ name: 'stats' });
     expect(parseHash('#/rewind')).toEqual({ name: 'rewinds' });
     expect(parseHash('#/rewind/2026-09')).toEqual({ name: 'rewind', key: '2026-09' });
+    expect(parseHash('#/rewind/2026/m%201')).toEqual({
+      name: 'rewind',
+      key: '2026',
+      memberId: 'm 1',
+    });
+    expect(href.rewind('2026', 'm 1')).toBe('#/rewind/2026/m%201');
     expect(parseHash('#/blague/abc%20d')).toEqual({ name: 'joke', id: 'abc d' });
     expect(parseHash('#/membre/m-1')).toEqual({ name: 'member', id: 'm-1' });
     expect(parseHash('#/inconnu')).toEqual({ name: 'board' });

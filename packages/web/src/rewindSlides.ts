@@ -1,11 +1,13 @@
 import {
   WEEKDAYS_FR,
   addDays,
+  archetypeLine,
   type Rewind,
   type RewindJoke,
   type RewindPeriodInfo,
 } from '@batonator/domain';
-import { formatScore, plural } from './format';
+import { formatScore, ofName, plural } from './format';
+import { ordinal } from './themes/words';
 
 export interface Slide {
   id: string;
@@ -19,18 +21,32 @@ export interface Slide {
 
 const MONTHLY = new Set(['intro', 'me', 'signature', 'archetype', 'team', 'outro']);
 
-/** The Rewind story, slide by slide. A month gets the short version. */
-export function buildSlides(r: Rewind): Slide[] {
+/**
+ * The Rewind story, slide by slide. A month gets the short version. `own` is false for a
+ * colleague's Rewind opened from their link: it speaks of them by name, never with « tu ».
+ */
+export function buildSlides(r: Rewind, own = true): Slide[] {
   const isYear = r.period.kind === 'year';
   const when = `en ${r.period.label}`;
+  const name = r.member.displayName;
   const slides: (Slide | null | false)[] = [
     {
       id: 'intro',
       kicker: 'Rewind',
-      title: isYear
-        ? `Ton année ${r.period.label} en blagues pourries`
-        : `Ton mois de ${r.period.label} en blagues pourries`,
-      lines: [r.period.complete ? 'Accroche-toi.' : 'Période en cours : le compte n’est pas fini.'],
+      title: own
+        ? isYear
+          ? `Ton année ${r.period.label} en blagues pourries`
+          : `Ton mois de ${r.period.label} en blagues pourries`
+        : isYear
+          ? `L’année ${r.period.label} ${ofName(name)} en blagues pourries`
+          : `Le mois de ${r.period.label} ${ofName(name)} en blagues pourries`,
+      lines: [
+        !r.period.complete
+          ? 'Période en cours : le compte n’est pas fini.'
+          : own
+            ? 'Accroche-toi.'
+            : 'C’est parti.',
+      ],
     },
     {
       id: 'team-total',
@@ -41,18 +57,18 @@ export function buildSlides(r: Rewind): Slide[] {
     },
     {
       id: 'me',
-      kicker: 'Ton compteur',
-      title: r.me.received ? 'Tu as fait fort' : 'Rien. Le néant.',
+      kicker: own ? 'Ton compteur' : 'Son compteur',
+      title: !r.me.received ? 'Rien. Le néant.' : own ? 'Tu as fait fort' : `${name} a fait fort`,
       big: String(r.me.received),
       lines: [
-        `${r.me.received > 1 ? 'bâtons' : 'bâton'} pour toi ${when}`,
+        `${r.me.received > 1 ? 'bâtons' : 'bâton'} pour ${own ? 'toi' : name} ${when}`,
         `${plural(r.me.given, 'bâton donné', 'bâtons donnés')} · ${plural(r.me.selfReported, 'auto-dénonciation', 'auto-dénonciations')}`,
         `${ordinal(r.me.rank)} de l’équipe sur ${r.me.memberCount}`,
       ],
     },
     r.worstJoke && {
       id: 'signature',
-      kicker: 'Ta blague signature',
+      kicker: own ? 'Ta blague signature' : 'Sa blague signature',
       title: 'Celle qu’on n’oubliera pas',
       lines: [],
       quote: jokeQuote(r.worstJoke),
@@ -68,13 +84,13 @@ export function buildSlides(r: Rewind): Slide[] {
     r.busiestWeekday !== null &&
       r.busiestHour !== null && {
         id: 'when',
-        kicker: 'Ton créneau',
+        kicker: own ? 'Ton créneau' : 'Son créneau',
         title: `Le ${WEEKDAYS_FR[r.busiestWeekday]}, vers ${r.busiestHour} h`,
-        lines: ['C’est là que tu frappes le plus.'],
+        lines: [own ? 'C’est là que tu frappes le plus.' : `C’est là que ${name} frappe le plus.`],
       },
     r.duo && {
       id: 'duo',
-      kicker: 'Ton duo',
+      kicker: own ? 'Ton duo' : 'Son duo',
       title: r.duo.member.displayName,
       lines: [
         `${plural(r.duo.exchanged, 'bâton échangé', 'bâtons échangés')}, dans un sens ou dans l’autre.`,
@@ -82,16 +98,16 @@ export function buildSlides(r: Rewind): Slide[] {
     },
     r.longestStreak > 1 && {
       id: 'streak',
-      kicker: 'Ta plus longue série',
+      kicker: own ? 'Ta plus longue série' : 'Sa plus longue série',
       title: `${r.longestStreak} jours de suite`,
       big: String(r.longestStreak),
       lines: ['Un bâton par jour, sans relâche.'],
     },
     {
       id: 'archetype',
-      kicker: 'Ton archétype',
+      kicker: own ? 'Ton archétype' : 'Son archétype',
       title: r.archetype.title,
-      lines: [r.archetype.description],
+      lines: [own ? r.archetype.description : archetypeLine(r.archetype.code)],
     },
     {
       id: 'team',
@@ -127,8 +143,4 @@ function jokeQuote(joke: RewindJoke, withAuthor = false) {
       ? `${joke.author.displayName} · moyenne ${formatScore(joke.average)}/5 · ${votes}`
       : `Moyenne ${formatScore(joke.average)}/5 · ${votes}`,
   };
-}
-
-function ordinal(rank: number): string {
-  return rank === 1 ? '1er' : `${rank}e`;
 }

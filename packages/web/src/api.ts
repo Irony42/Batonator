@@ -28,6 +28,8 @@ export class ApiError extends Error {
 
 interface RequestOptions {
   body?: unknown;
+  /** Sent as is instead of JSON: a profile photo. */
+  file?: Blob;
   /** Local mode identity, see packages/api/src/identity.ts. */
   memberId?: string | null;
   /** Sends an Idempotency-Key so a retry or a double click creates nothing twice. */
@@ -37,13 +39,14 @@ interface RequestOptions {
 async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers['content-type'] = 'application/json';
+  if (options.file) headers['content-type'] = options.file.type;
   if (options.memberId) headers['x-member-id'] = options.memberId;
   if (options.idempotencyKey) headers['idempotency-key'] = options.idempotencyKey;
 
   const response = await fetch(`/api${path}`, {
     method,
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: options.file ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
@@ -61,6 +64,11 @@ async function request<T>(method: string, path: string, options: RequestOptions 
 export type Me =
   | { mode: 'dev'; member: MemberView | null }
   | { mode: 'account'; email: string; member: MemberView | null; claimable: MemberView[] };
+
+/** A member's photo. The hash in the URL makes it immutable: the browser caches it for good. */
+export function avatarUrl(memberId: string, hash: string): string {
+  return `/api/members/${encodeURIComponent(memberId)}/avatar?v=${hash}`;
+}
 
 export const api = {
   me: (memberId: string | null) => request<Me>('GET', '/me', { memberId }),
@@ -94,8 +102,13 @@ export const api = {
   top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
   rewinds: () =>
     request<{ months: RewindPeriodInfo[]; years: RewindPeriodInfo[] }>('GET', '/rewinds'),
-  rewind: (key: string, memberId: string) =>
-    request<Rewind>('GET', `/rewinds/${encodeURIComponent(key)}`, { memberId }),
+  /** The viewer's Rewind, or a colleague's (`of`) through the link they shared. */
+  rewind: (key: string, memberId: string, of?: string) =>
+    request<Rewind>(
+      'GET',
+      `/rewinds/${encodeURIComponent(key)}${of ? `?member=${encodeURIComponent(of)}` : ''}`,
+      { memberId },
+    ),
   calendar: (member: string | null) =>
     request<JokeCalendar>(
       'GET',
@@ -103,6 +116,15 @@ export const api = {
     ),
   stats: (member: string | null) =>
     request<TimeStats>('GET', member ? `/stats?member=${encodeURIComponent(member)}` : '/stats'),
+  /** My profile photo (#72), already cropped and reduced. One key per chosen photo. */
+  uploadAvatar: (memberId: string, photo: Blob, idempotencyKey: string) =>
+    request<MemberView>('POST', `/members/${encodeURIComponent(memberId)}/avatar`, {
+      file: photo,
+      memberId,
+      idempotencyKey,
+    }),
+  removeAvatar: (memberId: string) =>
+    request<MemberView>('DELETE', `/members/${encodeURIComponent(memberId)}/avatar`, { memberId }),
   member: (id: string, memberId: string | null) =>
     request<MemberProfile>('GET', `/members/${encodeURIComponent(id)}`, { memberId }),
   /** Downloads the CSV export as a file (the identity header rules out a plain link). */

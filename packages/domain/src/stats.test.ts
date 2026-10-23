@@ -50,7 +50,7 @@ describe('timeStats', () => {
     s.give('Sam', 'Alex');
 
     const sam = timeStats(s.state, s.id('Sam'))!;
-    expect(sam.member).toEqual({ id: s.id('Sam'), displayName: 'Sam' });
+    expect(sam.member).toEqual({ id: s.id('Sam'), displayName: 'Sam', avatar: null });
     expect(sam.total).toBe(1);
     expect(sam.byWeekday[1]).toBe(1);
   });

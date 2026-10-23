@@ -131,6 +131,25 @@
   vertical-align: middle;
 }
 
+.avatar-l {
+  width: 56px;
+  height: 56px;
+  font-size: 1.3rem;
+}
+
+/* A photo (#72) fills the same shape as the initials: each theme's border and shadow stay. */
+.avatar-photo {
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.avatar-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .feed-who .avatar {
   margin-right: 4px;
 }

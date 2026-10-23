@@ -9,7 +9,11 @@ import { BatonatorService } from './service.ts';
 function boot(signedIn = false) {
   const store = new SqliteEventStore(':memory:');
   const service = new BatonatorService(store, { now: () => new Date() }, randomUUID);
-  const app = createApp({ service, account: signedIn ? trustedHeaderAccount : undefined });
+  const app = createApp({
+    service,
+    avatars: store.avatars,
+    account: signedIn ? trustedHeaderAccount : undefined,
+  });
   return { app, store };
 }
 

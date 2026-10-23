@@ -150,7 +150,7 @@ export function App() {
         ) : route.name === 'rewinds' ? (
           <RewindList />
         ) : route.name === 'rewind' ? (
-          <RewindPlayer periodKey={route.key} memberId={memberId} />
+          <RewindPlayer periodKey={route.key} memberId={memberId} ownerId={route.memberId} />
         ) : route.name === 'stats' ? (
           <StatsPage />
         ) : route.name === 'member' ? (

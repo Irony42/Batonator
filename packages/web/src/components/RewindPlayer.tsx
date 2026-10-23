@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
+import { ofName } from '../format';
 import { href } from '../router';
 import { buildSlides, type Slide } from '../rewindSlides';
+import { RewindShare } from './RewindShare';
 
-export function RewindPlayer({ periodKey, memberId }: { periodKey: string; memberId: string }) {
+/** Your Rewind, or a colleague's (`ownerId`) opened from the link they shared. */
+export function RewindPlayer({
+  periodKey,
+  memberId,
+  ownerId,
+}: {
+  periodKey: string;
+  memberId: string;
+  ownerId?: string;
+}) {
+  const of = ownerId && ownerId !== memberId ? ownerId : undefined;
   const rewind = useQuery({
-    queryKey: ['rewind', periodKey, memberId],
-    queryFn: () => api.rewind(periodKey, memberId),
+    queryKey: ['rewind', periodKey, memberId, of ?? null],
+    queryFn: () => api.rewind(periodKey, memberId, of),
   });
-  if (rewind.isPending) return <p className="muted">Préparation de ton Rewind…</p>;
+  if (rewind.isPending) return <p className="muted">Préparation du Rewind…</p>;
   if (rewind.isError) {
     return (
       <section className="panel">
@@ -18,12 +30,19 @@ export function RewindPlayer({ periodKey, memberId }: { periodKey: string; membe
       </section>
     );
   }
+  const own = !of;
   return (
     <div className="stack">
       <a href={href.rewinds} className="back">
         ← Tous les Rewinds
       </a>
-      <SlideDeck key={periodKey} slides={buildSlides(rewind.data)} />
+      {!own && (
+        <p className="rewind-owner">
+          Le Rewind {ofName(rewind.data.member.displayName)} · {rewind.data.period.label}
+        </p>
+      )}
+      <SlideDeck key={`${periodKey}-${of ?? ''}`} slides={buildSlides(rewind.data, own)} />
+      <RewindShare rewind={rewind.data} own={own} />
     </div>
   );
 }

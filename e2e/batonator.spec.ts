@@ -272,6 +272,8 @@ test('has no detectable accessibility violations on the main screens', async ({ 
     `/#/rewind/${new Date().toISOString().slice(0, 7)}`,
     `/#/blague/${baton.id}`,
     `/#/membre/${sam.id}`,
+    // My own page: « Changer ma photo » (#72).
+    `/#/membre/${alex.id}`,
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
@@ -336,7 +338,13 @@ for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Alb
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ['/#/', '/#/top', '/#/stats', `/#/blague/${baton.id}`]) {
+      for (const path of [
+        '/#/',
+        '/#/top',
+        '/#/stats',
+        `/#/blague/${baton.id}`,
+        `/#/membre/${alex.id}`,
+      ]) {
         await page.goto(path);
         await page.waitForLoadState('networkidle');
         const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
@@ -557,3 +565,99 @@ test('plays the current month’s Rewind, slide by slide', async ({ page, team }
   await page.getByRole('button', { name: 'Rejouer' }).click();
   await expect(page.getByText('Diapo 1 sur')).toBeVisible();
 });
+
+/** Width and height of a PNG file, from its IHDR chunk. */
+function pngSize(bytes: Buffer) {
+  expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+test('opens a colleague’s Rewind from their link, then shares one’s own card', async ({
+  page,
+  team,
+}) => {
+  test.setTimeout(60_000);
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await team.give(alex.id, sam.id, 'blague à partager');
+  await team.give(sam.id, alex.id, 'la réponse');
+  const year = String(new Date().getUTCFullYear());
+
+  // Sam's link, opened by Alex.
+  await openAs(page, alex.id, `/#/rewind/${year}/${sam.id}`);
+  await expect(
+    page.getByRole('heading', {
+      name: `L’année ${year} de ${sam.displayName} en blagues pourries`,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(`Le Rewind de ${sam.displayName}`)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Partager ma carte' })).toHaveCount(0);
+  await page.waitForLoadState('networkidle');
+  let axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  await page.getByRole('link', { name: 'Voir mon Rewind' }).click();
+  await expect(
+    page.getByRole('heading', { name: `Ton année ${year} en blagues pourries` }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Copier le lien' }).click();
+  // The clipboard may be refused in a test browser: then the link is shown to copy by hand.
+  await expect(
+    page.getByText('Lien copié').or(page.getByRole('textbox', { name: 'Copie ce lien :' })),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Partager ma carte' }).click();
+  const preview = page.getByRole('img', { name: /^Aperçu de la carte/ });
+  await expect(preview).toHaveAccessibleName(new RegExp(`d’${alex.displayName}`));
+  await expect(preview).not.toHaveAccessibleName(new RegExp(sam.displayName));
+  axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  for (const [format, height] of [
+    ['Story (1080 × 1920)', 1920],
+    ['Carré (1080 × 1080)', 1080],
+  ] as const) {
+    await page.getByRole('button', { name: format }).click();
+    await expect(preview).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Télécharger l’image' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(
+      new RegExp(`^batonator-rewind-${year}-(story|square)[.]png$`),
+    );
+    expect(pngSize(await readFile((await download.path())!))).toEqual({ width: 1080, height });
+  }
+});
+
+// The card exists in every theme, with the reader's light or dark: readable at 375 px wide.
+for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+  test(`draws the Rewind card in the ${theme} theme, light and dark`, async ({ page, team }) => {
+    test.setTimeout(60_000);
+    const alex = await team.join('Alex');
+    const sam = await team.join('Sam');
+    await team.give(sam.id, alex.id, `carte ${theme}`);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await openAs(page, alex.id);
+    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      // Through the home page: the Rewind (and its closed card) is mounted afresh.
+      await page.goto('/#/');
+      await page.goto(`/#/rewind/${new Date().getUTCFullYear()}`);
+      await page.getByRole('button', { name: 'Partager ma carte' }).click();
+      // The current theme by default.
+      await expect(
+        page.getByRole('group', { name: 'Thème de la carte' }).getByRole('button', { name: theme }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      const preview = page.getByRole('img', { name: /^Aperçu de la carte/ });
+      await expect(preview).toBeVisible();
+      expect(await preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1080);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        375,
+      );
+      const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
+      expect(results.violations.map((v) => `${scheme} ${v.nodes[0]?.target}`)).toEqual([]);
+    }
+  });
+}

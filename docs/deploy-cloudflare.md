@@ -155,6 +155,9 @@ de chaque mois.
 4. Lancer une première fois à la main : _Actions → Backup → Run workflow_. GitHub prévient par
    email en cas d'échec.
 
+Les **photos de profil ne sont pas sauvegardées** (ADR 0007) : seul le journal l'est. Après une
+restauration, chacun retrouve ses initiales et remet sa photo depuis sa page.
+
 ## 6. Restaurer
 
 **Vérifier une sauvegarde** (à faire de temps en temps) :

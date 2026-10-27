@@ -3,6 +3,13 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.6.2] — 2026-10-27
+
+### Corrigé
+
+- Thème Album de stickers : sur la page d’un membre, le titre « Les blagues de … » se plaçait à
+  côté du lien « ← Tableau » au lieu de passer en dessous (#80).
+
 ## [1.6.1] — 2026-10-23
 
 ### Modifié
@@ -180,6 +187,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.6.2]: https://github.com/Irony42/Batonator/releases/tag/v1.6.2
 [1.6.1]: https://github.com/Irony42/Batonator/releases/tag/v1.6.1
 [1.6.0]: https://github.com/Irony42/Batonator/releases/tag/v1.6.0
 [1.5.0]: https://github.com/Irony42/Batonator/releases/tag/v1.5.0

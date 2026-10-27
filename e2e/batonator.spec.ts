@@ -328,6 +328,21 @@ test('shows the Shortways logo with its theme', async ({ page, team }) => {
 });
 
 // Every theme, light and dark, on the screens with the most colour: contrast must hold.
+test('puts the member title under the back link in every theme (#80)', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  await openAs(page, alex.id, `/#/membre/${alex.id}`);
+  const back = page.getByRole('link', { name: '← Tableau' });
+  const title = page.getByRole('heading', { level: 1, name: /Tes blagues/ });
+  for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    const link = (await back.boundingBox())!;
+    const heading = (await title.boundingBox())!;
+    expect(heading.y, `${theme}: the title starts below the back link`).toBeGreaterThanOrEqual(
+      link.y + link.height - 1,
+    );
+  }
+});
+
 for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
   test(`keeps the ${theme} theme readable in light and dark`, async ({ page, team }) => {
     test.setTimeout(90_000);

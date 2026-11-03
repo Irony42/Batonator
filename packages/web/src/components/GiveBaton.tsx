@@ -27,10 +27,11 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
   const [context, setContext] = useState('');
   const [jokeDate, setJokeDate] = useState(today);
   const [witnesses, setWitnesses] = useState<string[]>([]);
+  const [secret, setSecret] = useState(false);
 
   const give = useMutation({
     mutationFn: () =>
-      api.give(memberId, { targetId, quote, context, jokeDate, witnesses }, idempotencyKey),
+      api.give(memberId, { targetId, quote, context, jokeDate, witnesses, secret }, idempotencyKey),
     onSuccess: (baton) => {
       void queryClient.invalidateQueries();
       onGiven(baton);
@@ -94,6 +95,17 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
           onChange={setQuote}
           error={shown ? errors.quote : null}
         />
+
+        <label className="check secret-check">
+          <input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} />
+          <span>
+            Secret défense 🤐
+            <span className="muted small">
+              {' '}
+              Seuls l’auteur, toi et les témoins pourront la lire. Pas de note, pas de Top 10.
+            </span>
+          </span>
+        </label>
 
         <details className="more">
           <summary>Plus de détails</summary>

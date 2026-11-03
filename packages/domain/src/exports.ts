@@ -1,6 +1,6 @@
 import type { BatonId, MemberId } from './events.ts';
 import { memberView } from './members.ts';
-import { canSeeRatingsOf, ratingSummary } from './ratings.ts';
+import { canReadJoke, canSeeRatingsOf, ratingSummary, SECRET_JOKE_LABEL } from './ratings.ts';
 import type { State } from './state.ts';
 import { localDateTime } from './time.ts';
 
@@ -12,6 +12,7 @@ export interface ExportRow {
   givenAt: string;
   author: string;
   giver: string;
+  /** The secret label for a secret joke the viewer may not read (#83). */
   quote: string;
   context: string;
   witnesses: string;
@@ -26,16 +27,17 @@ export function exportRows(state: State, viewerId: MemberId | null): ExportRow[]
     .sort((a, b) => a.givenAt.localeCompare(b.givenAt))
     .map((baton) => {
       const summary = ratingSummary(baton);
+      const readable = canReadJoke(baton, viewerId);
       return {
         id: baton.id,
         jokeDate: baton.jokeDate,
         givenAt: localDateTime(baton.givenAt),
         author: memberView(state, baton.targetId).displayName,
         giver: memberView(state, baton.giverId).displayName,
-        quote: baton.quote,
-        context: baton.context,
+        quote: readable ? baton.quote : SECRET_JOKE_LABEL,
+        context: readable ? baton.context : '',
         witnesses: baton.witnesses.map((id) => memberView(state, id).displayName).join(', '),
-        votes: summary.count,
+        votes: baton.hidden ? 0 : summary.count,
         average: canSeeRatingsOf(baton, viewerId) ? summary.average : null,
         status: baton.status,
       };

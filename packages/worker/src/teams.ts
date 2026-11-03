@@ -20,6 +20,8 @@ export interface NotifyStorage {
 interface Announced {
   givenAt: string;
   status: 'active' | 'undone';
+  /** A secret joke (#83) is never announced: the team would be sent to a joke it cannot read. */
+  secret: boolean;
   message: () => object;
 }
 
@@ -75,7 +77,7 @@ function card(title: string, text: string, action: { title: string; url: string 
 
 /**
  * Tells the team on Teams that someone got a bâton or a star, once the undo window is over: an
- * undone one is never announced. The wait survives a restart of the Durable Object (storage + alarm).
+ * undone one is never announced, nor a joke that is secret by then (#83). The wait survives a restart of the Durable Object (storage + alarm).
  */
 export class TeamsNotifier {
   private readonly options: TeamsOptions;
@@ -118,7 +120,7 @@ export class TeamsNotifier {
       }
       await storage.delete(key);
       const given = this.find(key.slice(PREFIX.length));
-      if (given?.status === 'active') await this.post(given.message());
+      if (given?.status === 'active' && !given.secret) await this.post(given.message());
     }
     if (next !== null) await storage.setAlarm(next);
   }
@@ -132,13 +134,18 @@ export class TeamsNotifier {
       const member = memberView(state, star.targetId);
       return {
         ...star,
+        secret: false,
         message: () => starMessage(member.displayName, this.link('membre', member.id)),
       };
     }
     const baton = state.batons.get(id);
     if (!baton) return undefined;
     const teller = memberView(state, baton.targetId).displayName;
-    return { ...baton, message: () => teamsMessage(teller, this.link('blague', baton.id)) };
+    return {
+      ...baton,
+      secret: baton.hidden,
+      message: () => teamsMessage(teller, this.link('blague', baton.id)),
+    };
   }
 
   private link(page: 'blague' | 'membre', id: string): string {

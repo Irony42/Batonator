@@ -38,6 +38,8 @@ function referencedMembers(event: DomainEvent): MemberId[] {
       return [event.data.targetId, event.data.giverId, ...event.data.witnesses];
     case 'BatonUndone':
     case 'StarUndone':
+    case 'JokeHidden':
+    case 'JokeRevealed':
       return [event.actorId];
     case 'StarGiven':
       return [event.data.targetId, event.data.giverId];

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RATING_LABELS, type Rating } from '@batonator/domain';
 import { api } from '../../api';
-import { plural, timeAgo } from '../../format';
+import { jokeText, plural, timeAgo } from '../../format';
 import { href } from '../../router';
 import { useWords } from '../../themes';
 import { Avatar } from '../Avatar';
@@ -13,8 +13,8 @@ export function Recent({ memberId }: { memberId: string }) {
   const words = useWords();
   const queryClient = useQueryClient();
   const feed = useQuery({
-    queryKey: ['feed'],
-    queryFn: () => api.feed(6),
+    queryKey: ['feed', memberId],
+    queryFn: () => api.feed(memberId, 6),
     refetchInterval: 15_000,
   });
   const toRate = useQuery({
@@ -67,13 +67,19 @@ export function Recent({ memberId }: { memberId: string }) {
                 <strong>{item.target.displayName}</strong>
                 <span className="muted"> · {timeAgo(item.givenAt)}</span>
               </span>
-              <span className="feed-quote">« {item.quote} »</span>
+              <span className={item.quote === null ? 'feed-quote is-secret' : 'feed-quote'}>
+                {jokeText(item.quote)}
+              </span>
               <span className="muted small">
                 {plural(item.ratingCount, 'vote', 'votes')} · bâton de {item.giver.displayName}
               </span>
             </a>
             {votable.has(item.id) && (
-              <div className="to-rate-scale" role="group" aria-label={`Noter « ${item.quote} »`}>
+              <div
+                className="to-rate-scale"
+                role="group"
+                aria-label={`Noter ${jokeText(item.quote)}`}
+              >
                 {VALUES.map((value) => (
                   <button
                     key={value}

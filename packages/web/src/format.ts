@@ -1,3 +1,5 @@
+import { SECRET_JOKE_LABEL } from '@batonator/domain';
+
 const relative = new Intl.RelativeTimeFormat('fr', { numeric: 'auto' });
 const day = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
@@ -49,4 +51,9 @@ export function ofName(name: string): string {
 /** Today in UTC, the day the server counts quotas on. */
 export function todayUtc(now: Date = new Date()): string {
   return now.toISOString().slice(0, 10);
+}
+
+/** A joke between French quotes, or the secret label when the viewer may not read it (#83). */
+export function jokeText(quote: string | null): string {
+  return quote === null ? SECRET_JOKE_LABEL : `« ${quote} »`;
 }

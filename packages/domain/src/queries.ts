@@ -1,7 +1,13 @@
 import { cannotRateReason } from './commands.ts';
 import type { BatonId, MemberId, Rating } from './events.ts';
 import { listMembers, memberView, type MemberView } from './members.ts';
-import { bayesianScore, canSeeRatingsOf, ratingSummary, type RatingSummary } from './ratings.ts';
+import {
+  bayesianScore,
+  canReadJoke,
+  canSeeRatingsOf,
+  ratingSummary,
+  type RatingSummary,
+} from './ratings.ts';
 import { toStarView, type StarView } from './starViews.ts';
 import type { Baton, State } from './state.ts';
 import { undoMsLeftFor } from './undo.ts';
@@ -24,14 +30,18 @@ export interface FeedItem {
   id: BatonId;
   target: MemberView;
   giver: MemberView;
-  quote: string;
+  /** Null for a secret joke the viewer may not read (#83). */
+  quote: string | null;
+  /** Secret défense: only the author, the giver and the witnesses read it. */
+  secret: boolean;
   jokeDate: string;
   givenAt: string;
   ratingCount: number;
 }
 
 export interface JokeView extends FeedItem {
-  context: string;
+  /** Null with the quote, for a secret joke the viewer may not read. */
+  context: string | null;
   witnesses: MemberView[];
   status: 'active' | 'undone';
   /** The viewer's own rating, if any. */
@@ -85,12 +95,12 @@ export function board(state: State): BoardRow[] {
   );
 }
 
-export function feed(state: State, limit = 20): FeedItem[] {
+export function feed(state: State, viewerId: MemberId | null, limit = 20): FeedItem[] {
   return [...state.batons.values()]
     .filter((b) => b.status === 'active')
     .sort((a, b) => b.givenAt.localeCompare(a.givenAt))
     .slice(0, limit)
-    .map((b) => feedItem(state, b));
+    .map((b) => feedItem(state, b, viewerId));
 }
 
 /** Newest jokes the viewer may still rate and has not rated: the board's « À noter ». */
@@ -99,7 +109,7 @@ export function jokesToRate(state: State, viewerId: MemberId, now: Date, limit =
     .filter((b) => !b.ratings.has(viewerId) && cannotRateReason(b, viewerId, now) === null)
     .sort((a, b) => b.givenAt.localeCompare(a.givenAt) || a.id.localeCompare(b.id))
     .slice(0, limit)
-    .map((b) => feedItem(state, b));
+    .map((b) => feedItem(state, b, viewerId));
 }
 
 export function jokeView(
@@ -117,8 +127,8 @@ export function jokeView(
   const undoMsLeft = undoMsLeftFor(baton, viewerId, now);
 
   return {
-    ...feedItem(state, baton),
-    context: baton.context,
+    ...feedItem(state, baton, viewerId),
+    context: canReadJoke(baton, viewerId) ? baton.context : null,
     witnesses: baton.witnesses.map((id) => memberView(state, id)),
     status: baton.status,
     myRating,
@@ -140,7 +150,7 @@ export function memberProfile(
     .filter((b) => b.status === 'active' && b.targetId === memberId)
     .sort((a, b) => b.givenAt.localeCompare(a.givenAt))
     .map((baton) => ({
-      ...feedItem(state, baton),
+      ...feedItem(state, baton, viewerId),
       myRating: viewerId ? (baton.ratings.get(viewerId) ?? null) : null,
       average: canSeeRatingsOf(baton, viewerId) ? ratingSummary(baton).average : null,
     }));
@@ -151,14 +161,16 @@ export function memberProfile(
   return { ...row, jokes, starsReceived };
 }
 
-function feedItem(state: State, baton: Baton): FeedItem {
+function feedItem(state: State, baton: Baton, viewerId: MemberId | null): FeedItem {
   return {
     id: baton.id,
     target: memberView(state, baton.targetId),
     giver: memberView(state, baton.giverId),
-    quote: baton.quote,
+    quote: canReadJoke(baton, viewerId) ? baton.quote : null,
+    secret: baton.hidden,
     jokeDate: baton.jokeDate,
     givenAt: baton.givenAt,
-    ratingCount: baton.ratings.size,
+    // Ratings count nowhere while a joke is secret, not even how many there were (#83).
+    ratingCount: baton.hidden ? 0 : baton.ratings.size,
   };
 }

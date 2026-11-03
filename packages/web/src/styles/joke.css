@@ -138,3 +138,15 @@
 .histogram-count {
   text-align: right;
 }
+
+/* Secret défense (#83): the label stands where the joke would be. */
+.postit.is-secret,
+.feed-quote.is-secret,
+.member-joke-quote.is-secret {
+  font-style: normal;
+}
+
+.secret-badge {
+  display: inline-block;
+  margin: 0 0 12px;
+}

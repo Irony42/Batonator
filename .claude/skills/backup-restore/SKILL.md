@@ -9,7 +9,8 @@ description: Snapshot Batonator's event log and rehearse a restore, locally, in 
 
 - Local: `npm run backup` → `backups/batonator-<stamp>.sqlite` and `.ndjson`, verified by replay.
 - Docker: `docker compose exec app npm run backup -w @batonator/api` → files land in `./backups`.
-- Over HTTP: `GET /api/export` returns the log as NDJSON.
+- Over HTTP: `GET /api/export` returns the log as NDJSON (local mode, or the Access service token
+  of the backup: members get 403, ADR 0008).
 
 Profile photos are not in any backup (docs/adr/0007): after a restore, members show their
 initials until they upload their photo again. The `.sqlite` copy empties the `avatars` table.

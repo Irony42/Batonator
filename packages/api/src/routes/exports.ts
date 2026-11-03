@@ -16,7 +16,7 @@ const CSV_HEADERS = [
 ];
 
 /** Getting the data out (CSV, NDJSON backup) and the one-time import into an empty board. */
-export function exportRoutes({ api, service, whoAmI, fail }: Routes) {
+export function exportRoutes({ api, service, whoAmI, isBackupService, fail }: Routes) {
   /** Spreadsheet of every bâton. Averages follow the viewer's visibility rule. */
   api.get('/export.csv', (c) => {
     const rows = exportRows(service.state, whoAmI(c)).map((r) => [
@@ -38,8 +38,14 @@ export function exportRoutes({ api, service, whoAmI, fail }: Routes) {
     return c.body(csv);
   });
 
-  /** Full event log as NDJSON: the portable backup format. */
+  /**
+   * Full event log as NDJSON: the portable backup format. For the backup only: the log keeps the
+   * text of secret jokes (#83) and the members' emails.
+   */
   api.get('/export', (c) => {
+    if (!isBackupService(c)) {
+      return fail(c, 'FORBIDDEN', 'L’historique complet est réservé à la sauvegarde automatique.');
+    }
     const lines = service.store.readAll().map((event) => JSON.stringify(event));
     c.header('content-type', 'application/x-ndjson; charset=utf-8');
     c.header('content-disposition', 'attachment; filename="batonator-events.ndjson"');

@@ -1,4 +1,4 @@
-import { ACCOUNT_HEADER, MEMBER_HEADER } from '@batonator/api/identity';
+import { ACCOUNT_HEADER, MEMBER_HEADER, SERVICE_HEADER } from '@batonator/api/identity';
 import type { Account } from '@batonator/domain';
 import { verifyAccessJwt } from './accessJwt.ts';
 
@@ -67,13 +67,15 @@ export async function decideAccount(
 
 /**
  * The request as the Durable Object sees it: identity headers sent by the browser are removed,
- * the authenticated account (if any) is set. The Durable Object trusts this header because only
- * this Worker can reach it.
+ * the authenticated account (if any) is set, or the service mark of the nightly backup. The
+ * Durable Object trusts these headers because only this Worker can reach it.
  */
 export function withAccount(request: Request, decision: AccountDecision): Request {
   const headers = new Headers(request.headers);
   headers.delete(ACCOUNT_HEADER);
   headers.delete(MEMBER_HEADER);
+  headers.delete(SERVICE_HEADER);
   if (decision.kind === 'user') headers.set(ACCOUNT_HEADER, JSON.stringify(decision.account));
+  if (decision.kind === 'service') headers.set(SERVICE_HEADER, '1');
   return new Request(request, { headers });
 }

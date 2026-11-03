@@ -6,7 +6,9 @@ import {
   type BatonId,
   type BatonUndone,
   type DomainEvent,
+  type JokeHidden,
   type JokeRated,
+  type JokeRevealed,
   type MemberId,
   type MemberJoined,
   type MemberLinked,
@@ -187,6 +189,8 @@ export interface GiveBatonInput {
   /** YYYY-MM-DD; defaults to today (UTC). */
   jokeDate?: string;
   witnesses?: MemberId[];
+  /** Secret défense (#83): the joke is hidden right away. */
+  secret?: boolean;
 }
 
 export function giveBaton(
@@ -250,7 +254,13 @@ export function giveBaton(
       witnesses,
     },
   };
-  return ok([event]);
+  if (!input.secret) return ok([event]);
+  const hidden: JokeHidden = {
+    ...envelope(ctx, giverId),
+    type: 'JokeHidden',
+    data: { batonId: event.data.batonId },
+  };
+  return ok([event, hidden]);
 }
 
 function checkQuotas(
@@ -313,6 +323,51 @@ export function undoBaton(
     type: 'BatonUndone',
     data: { batonId, givenEventId: baton.givenEventId },
   };
+  return ok([event]);
+}
+
+// ---------------------------------------------------------------- secret défense (#83)
+
+/** The author or the giver hides a joke. Nobody else: a witness reads it but does not decide. */
+export function hideJoke(
+  state: State,
+  actorId: MemberId,
+  batonId: BatonId,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  return setSecret(state, actorId, batonId, true, ctx);
+}
+
+/** The author or the giver lifts the secret, whoever of them set it. */
+export function revealJoke(
+  state: State,
+  actorId: MemberId,
+  batonId: BatonId,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  return setSecret(state, actorId, batonId, false, ctx);
+}
+
+function setSecret(
+  state: State,
+  actorId: MemberId,
+  batonId: BatonId,
+  hidden: boolean,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const found = findActiveBaton(state, batonId);
+  if (!found.ok) return found;
+  const baton = found.value;
+  if (actorId !== baton.targetId && actorId !== baton.giverId) {
+    return fail(
+      'FORBIDDEN',
+      'Seuls l’auteur de la blague et la personne qui a mis le bâton décident du secret défense.',
+    );
+  }
+  if (baton.hidden === hidden) return ok([]);
+  const event: JokeHidden | JokeRevealed = hidden
+    ? { ...envelope(ctx, actorId), type: 'JokeHidden', data: { batonId } }
+    : { ...envelope(ctx, actorId), type: 'JokeRevealed', data: { batonId } };
   return ok([event]);
 }
 
@@ -420,6 +475,9 @@ export function rateJoke(
 /** Why a member may not rate a joke, or null if they may. Shared with the read side. */
 export function cannotRateReason(baton: Baton, raterId: MemberId, now: Date): DomainError | null {
   if (baton.status !== 'active') return { code: 'NOT_FOUND', message: 'Bâton annulé.' };
+  if (baton.hidden) {
+    return { code: 'FORBIDDEN', message: 'Blague classée secret défense : on ne la note pas.' };
+  }
   if (raterId === baton.targetId) {
     return { code: 'FORBIDDEN', message: 'On ne note pas sa propre blague. Plaide plutôt.' };
   }

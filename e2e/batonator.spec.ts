@@ -257,6 +257,52 @@ test('refuses to let the author rate their own joke', async ({ page, team }) => 
   await expect(page.getByRole('button', { name: /sur 5/ })).toHaveCount(0);
 });
 
+test('classifies a joke secret défense: only those in the secret read it (#83)', async ({
+  page,
+  team,
+}) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const noe = await team.join('Noé');
+  await openAs(page, alex.id);
+
+  await page.getByRole('button', { name: '+ Mettre un bâton' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  await dialog.getByRole('radio', { name: sam.displayName }).check();
+  await dialog.getByLabel('La blague, mot pour mot').fill('Une blague trop borderline');
+  await dialog.getByRole('checkbox', { name: /Secret défense/ }).check();
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
+  await expect(page.getByRole('status')).toContainText(`Bâton mis à ${sam.displayName}`);
+  const samRow = page.locator('.board-row', { hasText: sam.displayName });
+  await expect(samRow.getByRole('img', { name: '1 bâton' })).toBeVisible();
+
+  // Noé is not in the secret: the label instead of the joke, no vote, and axe stays happy.
+  const batons = await page.request.get('/api/batons?limit=100', {
+    headers: { 'x-member-id': noe.id },
+  });
+  const secret = (
+    (await batons.json()) as { id: string; secret: boolean; target: { id: string } }[]
+  ).find((b) => b.secret && b.target.id === sam.id)!;
+  // Each page opens as its own member (openAs sets the identity on every load of that page).
+  const asNoe = await page.context().newPage();
+  await openAs(asNoe, noe.id, `/#/blague/${secret.id}`);
+  await expect(asNoe.getByText('Blague classée secret défense 🤐')).toBeVisible();
+  await expect(asNoe.getByText('Une blague trop borderline')).toHaveCount(0);
+  await expect(asNoe.getByText('Blague classée secret défense : on ne la note pas.')).toBeVisible();
+  await expect(asNoe.getByRole('button', { name: /sur 5/ })).toHaveCount(0);
+  const results = await new AxeBuilder({ page: asNoe }).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  // Sam, the author, reads it and lifts the secret: Noé can read it now.
+  const asSam = await page.context().newPage();
+  await openAs(asSam, sam.id, `/#/blague/${secret.id}`);
+  await expect(asSam.getByText('« Une blague trop borderline »')).toBeVisible();
+  await asSam.getByRole('button', { name: 'Lever le secret défense' }).click();
+  await expect(asSam.getByRole('button', { name: 'Classer secret défense 🤐' })).toBeVisible();
+  await asNoe.reload();
+  await expect(asNoe.getByText('« Une blague trop borderline »')).toBeVisible();
+});
+
 test('has no detectable accessibility violations on the main screens', async ({ page, team }) => {
   // axe analyses every screen, the calendar alone has 371 cells: 30 s is tight on a busy runner.
   test.setTimeout(60_000);

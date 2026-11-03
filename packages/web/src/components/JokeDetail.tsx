@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RATING_LABELS, type Rating } from '@batonator/domain';
 import { api } from '../api';
-import { formatDay, formatScore, plural, timeAgo } from '../format';
+import { formatDay, formatScore, jokeText, plural, timeAgo } from '../format';
 import { href } from '../router';
 import { RatingScale } from './RatingScale';
 
@@ -19,6 +19,13 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
     },
   });
+  const secret = useMutation({
+    mutationFn: (hidden: boolean) => api.setSecret(memberId, id, hidden),
+    onSuccess: (view) => {
+      queryClient.setQueryData(['baton', id, memberId], view);
+      void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'baton' });
+    },
+  });
 
   if (joke.isPending) return <p className="muted">Chargement…</p>;
   if (joke.isError) {
@@ -33,6 +40,9 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
   const view = joke.data;
   const ratings = view.ratings;
   const max = ratings ? Math.max(1, ...ratings.histogram) : 1;
+  // Only the author and the giver decide on the secret (#83).
+  const decides =
+    view.status === 'active' && (memberId === view.target.id || memberId === view.giver.id);
 
   return (
     <article className="panel joke" aria-labelledby="joke-quote">
@@ -40,9 +50,18 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
         ← Tableau
       </a>
       <h1 className="sr-only">Blague de {view.target.displayName}</h1>
-      <blockquote id="joke-quote" className="postit hand">
-        « {view.quote} »
+      <blockquote
+        id="joke-quote"
+        className={view.quote === null ? 'postit hand is-secret' : 'postit hand'}
+      >
+        {jokeText(view.quote)}
       </blockquote>
+      {view.secret && view.quote !== null && (
+        <p className="badge secret-badge">
+          🤐 Secret défense : seuls l’auteur, la personne qui a mis le bâton et les témoins la
+          lisent.
+        </p>
+      )}
       <p className="muted">
         Blague de{' '}
         <a href={href.member(view.target.id)}>
@@ -61,6 +80,19 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
       {view.status === 'undone' && (
         <p className="error">Ce bâton a été annulé, il ne compte plus.</p>
       )}
+      {decides && (
+        <p>
+          <button
+            type="button"
+            className="btn btn-ghost btn-small"
+            disabled={secret.isPending}
+            onClick={() => secret.mutate(!view.secret)}
+          >
+            {view.secret ? 'Lever le secret défense' : 'Classer secret défense 🤐'}
+          </button>
+        </p>
+      )}
+      {secret.isError && <p className="error">{secret.error.message}</p>}
 
       <h2>Indice de Pourritude</h2>
       {view.cannotRate ? (
@@ -74,7 +106,7 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
       )}
       {rate.isError && <p className="error">{rate.error.message}</p>}
 
-      {ratings ? (
+      {view.secret ? null : ratings ? (
         <div className="ratings">
           <p>
             Moyenne{' '}

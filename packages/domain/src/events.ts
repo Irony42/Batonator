@@ -43,6 +43,16 @@ export type RatingChanged = Envelope<
 >;
 
 /**
+ * A joke classified « secret défense » (#83): the bâton still counts, but only its author, its
+ * giver and the witnesses read it. Nobody rates it, and it stays out of the Top 10 and the Rewind.
+ * Hiding is not erasing: the text stays in BatonGiven, in the log and in the backups.
+ */
+export type JokeHidden = Envelope<'JokeHidden', { batonId: BatonId }>;
+
+/** Lifts the secret: the joke is public again. */
+export type JokeRevealed = Envelope<'JokeRevealed', { batonId: BatonId }>;
+
+/**
  * A star: a blunder, often technical (a big bug left in prod, an expensive service left running).
  * No vote on stars, just why it was given (#56).
  */
@@ -81,6 +91,8 @@ export type DomainEvent =
   | BatonUndone
   | JokeRated
   | RatingChanged
+  | JokeHidden
+  | JokeRevealed
   | StarGiven
   | StarUndone;
 export type EventType = DomainEvent['type'];
@@ -95,6 +107,8 @@ const EVENT_TYPE_NAMES: { [T in EventType]: T } = {
   BatonUndone: 'BatonUndone',
   JokeRated: 'JokeRated',
   RatingChanged: 'RatingChanged',
+  JokeHidden: 'JokeHidden',
+  JokeRevealed: 'JokeRevealed',
   MemberLinked: 'MemberLinked',
   StarGiven: 'StarGiven',
   StarUndone: 'StarUndone',

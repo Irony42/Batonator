@@ -113,8 +113,8 @@ describe('feed', () => {
     s.ctx.advance(1000);
     const undone = s.give('Noé', 'Sam', 'annulé');
     s.run(undoBaton(s.state, s.id('Noé'), undone, s.ctx));
-    expect(feed(s.state).map((f) => f.id)).toEqual([second, first]);
-    expect(feed(s.state, 1).map((f) => f.quote)).toEqual(['second']);
+    expect(feed(s.state, null).map((f) => f.id)).toEqual([second, first]);
+    expect(feed(s.state, null, 1).map((f) => f.quote)).toEqual(['second']);
   });
 });
 

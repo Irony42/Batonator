@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { RATING_LABELS } from '@batonator/domain';
 import { api } from '../api';
-import { formatDay, formatScore, plural, timeAgo } from '../format';
+import { formatDay, formatScore, jokeText, plural, timeAgo } from '../format';
 import { href } from '../router';
 import { JokeCalendar } from './JokeCalendar';
 import { Avatar } from './Avatar';
@@ -105,7 +105,13 @@ export function MemberPage({ id, memberId, onGive, onStar }: Props) {
           {jokes.map((joke) => (
             <li key={joke.id}>
               <a href={href.joke(joke.id)} className="member-joke">
-                <span className="member-joke-quote">« {joke.quote} »</span>
+                <span
+                  className={
+                    joke.quote === null ? 'member-joke-quote is-secret' : 'member-joke-quote'
+                  }
+                >
+                  {jokeText(joke.quote)}
+                </span>
                 <span className="muted small">
                   Racontée le {formatDay(joke.jokeDate)} · bâton de {joke.giver.displayName}
                 </span>
@@ -115,7 +121,9 @@ export function MemberPage({ id, memberId, onGive, onStar }: Props) {
                       Ta note {joke.myRating}/5 · {RATING_LABELS[joke.myRating]}
                     </span>
                   )}
-                  {joke.average !== null ? (
+                  {joke.secret ? (
+                    <span className="muted">Secret défense : pas de note</span>
+                  ) : joke.average !== null ? (
                     <span>
                       Moyenne {formatScore(joke.average)}/5 ·{' '}
                       {plural(joke.ratingCount, 'vote', 'votes')}

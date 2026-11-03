@@ -29,12 +29,25 @@ export interface TopEntry {
   label: string;
 }
 
+/** What everyone else reads instead of a secret joke (#83). */
+export const SECRET_JOKE_LABEL = 'Blague classée secret défense 🤐';
+
+/** A secret joke is read by its author, its giver and the witnesses only (#83). */
+export function canReadJoke(baton: Baton, viewerId: MemberId | null): boolean {
+  if (!baton.hidden) return true;
+  if (!viewerId) return false;
+  return (
+    viewerId === baton.targetId || viewerId === baton.giverId || baton.witnesses.includes(viewerId)
+  );
+}
+
 /**
  * Ratings stay hidden until you voted, so nobody follows the crowd. The author, who cannot vote,
  * always sees them. The giver votes like anyone else since #67, so the same rule applies to them.
+ * A secret joke shows no ratings at all: they do not count while it is secret (#83).
  */
 export function canSeeRatingsOf(baton: Baton, viewerId: MemberId | null): boolean {
-  if (!viewerId) return false;
+  if (!viewerId || baton.hidden) return false;
   return baton.ratings.has(viewerId) || viewerId === baton.targetId;
 }
 
@@ -66,7 +79,7 @@ export function bayesianScore(
 export function top(state: State, period: TopPeriod, now: Date): TopEntry[] {
   const inPeriod = periodFilter(period, now);
   return [...state.batons.values()]
-    .filter((b) => b.status === 'active' && inPeriod(b.jokeDate))
+    .filter((b) => b.status === 'active' && !b.hidden && inPeriod(b.jokeDate))
     .map((b) => ({ baton: b, summary: ratingSummary(b) }))
     .filter(({ summary }) => summary.count >= RULES.minVotesForRanking)
     .map(({ baton, summary }) => ({ baton, summary, score: bayesianScore(summary) }))

@@ -89,6 +89,7 @@ describe('withAccount', () => {
         headers: {
           'x-batonator-account': JSON.stringify({ accountId: 'someone-else', email: 'x@y.z' }),
           'x-member-id': 'someone-else',
+          'x-batonator-service': '1',
           'content-type': 'application/json',
         },
         body: '{}',
@@ -97,9 +98,12 @@ describe('withAccount', () => {
     const forwarded = withAccount(forged(), { kind: 'user', account: sam });
     expect(JSON.parse(forwarded.headers.get('x-batonator-account')!)).toEqual(sam);
     expect(forwarded.headers.has('x-member-id')).toBe(false);
+    // Only the Worker marks the backup service (#83): a member cannot claim it.
+    expect(forwarded.headers.has('x-batonator-service')).toBe(false);
     expect(forwarded.headers.get('content-type')).toBe('application/json');
 
     const service = withAccount(forged(), { kind: 'service' });
     expect(service.headers.has('x-batonator-account')).toBe(false);
+    expect(service.headers.get('x-batonator-service')).toBe('1');
   });
 });

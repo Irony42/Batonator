@@ -5,10 +5,12 @@ import {
   changeAvatar,
   giveBaton,
   giveStar,
+  hideJoke,
   joinMember,
   linkAccount,
   rateJoke,
   removeAvatar,
+  revealJoke,
   undoBaton,
   undoStar,
 } from './commands.ts';
@@ -21,6 +23,7 @@ type Op =
   | { kind: 'give'; giver: number; target: number; quote: string }
   | { kind: 'undo'; actor: number; pick: number }
   | { kind: 'rate'; rater: number; pick: number; value: number }
+  | { kind: 'secret'; actor: number; pick: number; hide: boolean }
   | { kind: 'link'; member: number; account: number }
   | { kind: 'star'; giver: number; target: number; reason: string }
   | { kind: 'unstar'; actor: number; pick: number }
@@ -50,6 +53,16 @@ const op: fc.Arbitrary<Op> = fc.oneof(
       rater: member,
       pick: fc.nat(),
       value: fc.integer({ min: 0, max: 6 }),
+    }),
+  },
+  {
+    // Only the author or the giver may hide or reveal: often enough that both happen.
+    weight: 3,
+    arbitrary: fc.record({
+      kind: fc.constant('secret' as const),
+      actor: member,
+      pick: fc.nat(),
+      hide: fc.boolean(),
     }),
   },
   {
@@ -113,31 +126,40 @@ function simulate(ops: Op[]) {
           ? undoBaton(h.state, ids[o.actor]!, pick(o.pick), h.ctx)
           : o.kind === 'rate'
             ? rateJoke(h.state, ids[o.rater]!, pick(o.pick), o.value, h.ctx)
-            : o.kind === 'star'
-              ? giveStar(
-                  h.state,
-                  ids[o.giver]!,
-                  { targetId: ids[o.target]!, reason: o.reason },
-                  h.ctx,
-                )
-              : o.kind === 'unstar'
-                ? undoStar(h.state, ids[o.actor]!, pickStar(o.pick), h.ctx)
-                : o.kind === 'link'
-                  ? linkAccount(
-                      h.state,
-                      { accountId: `acc-${o.account}`, email: `m${o.account}@shortways.com` },
-                      ids[o.member]!,
-                      h.ctx,
-                    )
-                  : o.kind === 'avatar'
-                    ? o.photo === 0
-                      ? removeAvatar(h.state, ids[o.member]!, h.ctx)
-                      : changeAvatar(h.state, ids[o.member]!, String(o.photo).repeat(64), h.ctx)
-                    : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
+            : o.kind === 'secret'
+              ? (o.hide ? hideJoke : revealJoke)(h.state, ids[o.actor]!, pick(o.pick), h.ctx)
+              : o.kind === 'star'
+                ? giveStar(
+                    h.state,
+                    ids[o.giver]!,
+                    { targetId: ids[o.target]!, reason: o.reason },
+                    h.ctx,
+                  )
+                : o.kind === 'unstar'
+                  ? undoStar(h.state, ids[o.actor]!, pickStar(o.pick), h.ctx)
+                  : o.kind === 'link'
+                    ? linkAccount(
+                        h.state,
+                        { accountId: `acc-${o.account}`, email: `m${o.account}@shortways.com` },
+                        ids[o.member]!,
+                        h.ctx,
+                      )
+                    : o.kind === 'avatar'
+                      ? o.photo === 0
+                        ? removeAvatar(h.state, ids[o.member]!, h.ctx)
+                        : changeAvatar(h.state, ids[o.member]!, String(o.photo).repeat(64), h.ctx)
+                      : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
     if (result.ok) h.run(result);
     snapshots.push({ events: h.log.length, received: receivedByMember(h.state) });
   }
   return { ...h, snapshots };
+}
+
+/** Whether the joke was secret when this rating was recorded: replays the log up to it. */
+function hiddenWhenRated(log: DomainEvent[], rating: DomainEvent): boolean {
+  return replay(log.slice(0, log.indexOf(rating))).batons.get(
+    (rating as Extract<DomainEvent, { type: 'JokeRated' }>).data.batonId,
+  )!.hidden;
 }
 
 function receivedByMember(state: State): Map<string, number> {
@@ -237,6 +259,7 @@ describe('event log properties', () => {
           if (event.type === 'JokeRated' || event.type === 'RatingChanged') {
             const baton = state.batons.get(event.data.batonId)!;
             expect(event.data.raterId).not.toBe(baton.targetId);
+            expect(hiddenWhenRated(log, event)).toBe(false);
             expect([1, 2, 3, 4, 5]).toContain(event.data.value);
           }
         }

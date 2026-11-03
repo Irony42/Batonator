@@ -44,6 +44,16 @@ const responses: Record<string, unknown> = {
       givenAt: '2026-10-15T08:00:00.000Z',
       ratingCount: 1,
     },
+    {
+      id: 'b-3',
+      target: { id: 'm-olivier', displayName: 'Olivier' },
+      giver: { id: 'm-pierre', displayName: 'Pierre' },
+      quote: null,
+      secret: true,
+      jokeDate: '2026-10-15',
+      givenAt: '2026-10-15T07:00:00.000Z',
+      ratingCount: 0,
+    },
   ],
   '/api/calendar': {
     weeks: [
@@ -178,5 +188,20 @@ describe('Board', () => {
     expect(item).toHaveTextContent('étoile de Pierre');
     await userEvent.click(within(stars).getByRole('button', { name: '+ Donner une étoile' }));
     expect(onStar).toHaveBeenCalled();
+  });
+
+  it('shows a secret joke I may not read as classified, without its text (#83)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => Response.json(responses[url])),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Board memberId="m-vincent" onGive={() => {}} onStar={() => {}} />
+      </QueryClientProvider>,
+    );
+    const recent = screen.getByRole('region', { name: 'Derniers bâtons' });
+    const secret = await within(recent).findByText('Blague classée secret défense 🤐');
+    expect(secret.closest('a')).toHaveAttribute('href', '#/blague/b-3');
   });
 });

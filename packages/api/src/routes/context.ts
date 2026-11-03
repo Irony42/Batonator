@@ -2,7 +2,7 @@ import type { Context, Hono } from 'hono';
 import type { z } from 'zod';
 import type { DomainError, DomainEvent, EventType, MemberId } from '@batonator/domain';
 import type { BatonatorService } from '../service.ts';
-import { accountIdentity, devIdentity, type AccountReader } from '../identity.ts';
+import { accountIdentity, devIdentity, SERVICE_HEADER, type AccountReader } from '../identity.ts';
 
 const STATUS: Record<
   DomainError['code'] | 'UNAUTHENTICATED' | 'TOO_LARGE' | 'UNSUPPORTED_TYPE',
@@ -31,6 +31,11 @@ export interface Routes {
   /** Set in signed-in mode only (behind Cloudflare Access). */
   account?: AccountReader;
   whoAmI: (c: Context) => MemberId | null;
+  /**
+   * The nightly backup (an Access service token). Always true in local mode, which has no
+   * authentication at all (docs/adr/0002).
+   */
+  isBackupService: (c: Context) => boolean;
   fail: (c: Context, code: ErrorCode, message: string) => Response;
   idempotencyKey: (c: Context) => string | undefined;
   /** The parsed JSON body, or null when it does not match the schema. */
@@ -60,6 +65,7 @@ export function routes(api: Hono, service: BatonatorService, account?: AccountRe
     service,
     account,
     whoAmI: (c) => identity(c, service.state),
+    isBackupService: (c) => !account || c.req.header(SERVICE_HEADER) === '1',
     fail,
     idempotencyKey: (c) => c.req.header('idempotency-key') || undefined,
     body: async (c, schema) => {

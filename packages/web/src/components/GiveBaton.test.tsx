@@ -64,4 +64,16 @@ describe('GiveBaton', () => {
     expect(boxes[5]).toBeDisabled();
     expect(boxes[0]).toBeEnabled();
   });
+
+  it('classifies the joke secret défense when asked (#83)', async () => {
+    await userEvent.click(await screen.findByRole('radio', { name: 'Sam' }));
+    await userEvent.type(screen.getByLabelText('La blague, mot pour mot'), 'Trop borderline');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Secret défense/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mettre le bâton' }));
+    expect(JSON.parse(String(posts()[0]![1].body))).toMatchObject({
+      targetId: 'm-Sam',
+      quote: 'Trop borderline',
+      secret: true,
+    });
+  });
 });

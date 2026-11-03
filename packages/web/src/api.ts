@@ -99,7 +99,8 @@ export const api = {
   addMember: (displayName: string, idempotencyKey: string) =>
     request<MemberView>('POST', '/members', { body: { displayName }, idempotencyKey }),
   board: () => request<BoardRow[]>('GET', '/board'),
-  feed: (limit = 15) => request<FeedItem[]>('GET', `/batons?limit=${limit}`),
+  feed: (memberId: string | null, limit = 15) =>
+    request<FeedItem[]>('GET', `/batons?limit=${limit}`, { memberId }),
   toRate: (memberId: string, limit = 20) =>
     request<FeedItem[]>('GET', `/batons/to-rate?limit=${limit}`, { memberId }),
   baton: (id: string, memberId: string | null) =>
@@ -108,6 +109,11 @@ export const api = {
     request<JokeView>('POST', '/batons', { body: input, memberId, idempotencyKey }),
   undo: (memberId: string, id: string) =>
     request<JokeView>('POST', `/batons/${encodeURIComponent(id)}/undo`, { memberId }),
+  /** Secret défense (#83): the author or the giver hides the joke, or reveals it. */
+  setSecret: (memberId: string, id: string, secret: boolean) =>
+    request<JokeView>('POST', `/batons/${encodeURIComponent(id)}/${secret ? 'hide' : 'reveal'}`, {
+      memberId,
+    }),
   rate: (memberId: string, id: string, value: number) =>
     request<JokeView>('PUT', `/batons/${encodeURIComponent(id)}/rating`, {
       body: { value },

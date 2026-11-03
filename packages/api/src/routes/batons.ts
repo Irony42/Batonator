@@ -3,9 +3,11 @@ import {
   board,
   feed,
   giveBaton,
+  hideJoke,
   jokesToRate,
   jokeView,
   rateJoke,
+  revealJoke,
   undoBaton,
 } from '@batonator/domain';
 import type { Routes } from './context.ts';
@@ -16,16 +18,17 @@ const giveBody = z.object({
   context: z.string().optional(),
   jokeDate: z.string().optional(),
   witnesses: z.array(z.string()).optional(),
+  secret: z.boolean().optional(),
 });
 const rateBody = z.object({ value: z.number() });
 
-/** Bâtons: the board, the feed, giving, undoing and rating. */
+/** Bâtons: the board, the feed, giving, undoing, rating and secret défense. */
 export function batonRoutes(r: Routes, onBatonGiven?: (batonId: string) => void) {
   const { api, service, whoAmI, fail, body, idempotencyKey, limit } = r;
 
   api.get('/board', (c) => c.json(board(service.state)));
 
-  api.get('/batons', (c) => c.json(feed(service.state, limit(c, 20, 100))));
+  api.get('/batons', (c) => c.json(feed(service.state, whoAmI(c), limit(c, 20, 100))));
 
   // Before '/batons/:id': otherwise "to-rate" would be read as an id.
   api.get('/batons/to-rate', (c) => {
@@ -67,6 +70,21 @@ export function batonRoutes(r: Routes, onBatonGiven?: (batonId: string) => void)
     if (!result.ok) return fail(c, result.error.code, result.error.message);
     return c.json(jokeView(service.state, batonId, actorId, service.now()));
   });
+
+  // Secret défense (#83): the author or the giver hides the joke, or reveals it again.
+  for (const [action, command] of [
+    ['hide', hideJoke],
+    ['reveal', revealJoke],
+  ] as const) {
+    api.post(`/batons/:id/${action}`, (c) => {
+      const actorId = whoAmI(c);
+      if (!actorId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es.');
+      const batonId = c.req.param('id');
+      const result = service.execute((state, ctx) => command(state, actorId, batonId, ctx));
+      if (!result.ok) return fail(c, result.error.code, result.error.message);
+      return c.json(jokeView(service.state, batonId, actorId, service.now()));
+    });
+  }
 
   api.put('/batons/:id/rating', async (c) => {
     const raterId = whoAmI(c);

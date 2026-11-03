@@ -142,7 +142,9 @@ export function rewind(
   const received = mine.length;
   const rank = 1 + [...receivedBy.values()].filter((n) => n > received).length;
 
-  const myRatings = batons.flatMap((b) => {
+  // A secret joke counts as a bâton, but neither its ratings nor its text show here (#83).
+  const rated = batons.filter((b) => !b.hidden);
+  const myRatings = rated.flatMap((b) => {
     const value = b.ratings.get(memberId);
     return value === undefined ? [] : [value];
   });
@@ -167,12 +169,12 @@ export function rewind(
     me,
     worstJoke: best(
       state,
-      mine.filter((b) => b.ratings.size > 0),
+      mine.filter((b) => !b.hidden && b.ratings.size > 0),
       scoreOf,
     ),
     divisiveJoke: best(
       state,
-      mine.filter((b) => b.ratings.size >= 3),
+      mine.filter((b) => !b.hidden && b.ratings.size >= 3),
       spreadOf,
     ),
     busiestWeekday: mostFrequent(mine.map((b) => weekdayOf(b.jokeDate))),
@@ -202,7 +204,7 @@ export function rewind(
         .map(([id, n]) => ({ member: memberView(state, id), received: n })),
       jokeOfPeriod: best(
         state,
-        batons.filter((b) => b.ratings.size > 0),
+        rated.filter((b) => b.ratings.size > 0),
         scoreOf,
       ),
     },

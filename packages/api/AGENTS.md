@@ -22,6 +22,9 @@ Hono on Node 24, run directly from TypeScript (no build). Storage: `node:sqlite`
   Signed-in: an `AccountReader` gives `{ accountId, email }` (behind Cloudflare Access the Worker
   sets `x-batonator-account`); `MemberLinked` events map accounts to members (ADR 0005).
   `GET /api/me`, `POST /api/me/link`, `POST /api/me/join` handle the first sign-in.
+- Secret défense (#83, ADR 0008): `POST /api/batons/:id/hide` and `/reveal`, author or giver only.
+  `GET /api/export` (full log) is for the backup service only (`isBackupService`: the Worker's
+  `x-batonator-service` mark; always allowed in local mode).
 - `POST /api/admin/import` — one-time migration of a full NDJSON log into an EMPTY board
   (`service.importLog`, checked by `verifyLog` before any write). Never merges.
 - `cli/` — `seed` (empty database only), `backup` (SQLite copy + NDJSON, verified), `restore`

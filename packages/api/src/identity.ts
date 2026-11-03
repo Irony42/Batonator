@@ -48,6 +48,12 @@ export const trustedHeaderAccount: AccountReader = (c) => {
   return null;
 };
 
+/**
+ * Signed-in mode: set to "1" by the same trusted proxy for a request authenticated without a
+ * person (the Access service token of the nightly backup). The proxy removes it otherwise.
+ */
+export const SERVICE_HEADER = 'x-batonator-service';
+
 export function accountIdentity(read: AccountReader): IdentityResolver {
   return (c, state) => {
     const account = read(c);

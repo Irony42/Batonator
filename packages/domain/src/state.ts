@@ -22,6 +22,8 @@ export interface Baton {
   givenAt: string;
   witnesses: MemberId[];
   status: 'active' | 'undone';
+  /** Secret défense (#83): only the author, the giver and the witnesses read it. */
+  hidden: boolean;
   /** One rating per member, last value wins. */
   ratings: Map<MemberId, Rating>;
 }
@@ -95,6 +97,7 @@ export function apply(state: State, event: DomainEvent): void {
         givenAt: event.occurredAt,
         witnesses: [...event.data.witnesses],
         status: 'active',
+        hidden: false,
         ratings: new Map(),
       });
       break;
@@ -103,6 +106,10 @@ export function apply(state: State, event: DomainEvent): void {
       baton.status = 'undone';
       break;
     }
+    case 'JokeHidden':
+    case 'JokeRevealed':
+      mustGetBaton(state, event.data.batonId, event.type).hidden = event.type === 'JokeHidden';
+      break;
     case 'JokeRated':
     case 'RatingChanged': {
       const baton = mustGetBaton(state, event.data.batonId, event.type);

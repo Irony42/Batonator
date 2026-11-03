@@ -13,7 +13,9 @@ SQLite event log and the in-memory projection. Same service and routes as the No
   stable `user_uuid` / `sub`),
   strips identity headers sent by the browser and sets `x-batonator-account` for the Durable
   Object, which trusts it because only this Worker can reach it.
-  `DEV_ACCOUNT_EMAIL` (wrangler dev `--var`) is honoured on localhost only.
+  `DEV_ACCOUNT_EMAIL` (wrangler dev `--var`) is honoured on localhost only. A service token
+  (no email: the nightly backup) gets `x-batonator-service: 1` instead, the only way to
+  `GET /api/export`; the Worker strips that header from every other request.
 - `src/board.ts` — the Durable Object: `SqlEventStore` on `ctx.storage`, `BatonatorService`,
   `createApp({ account: trustedHeaderAccount })`.
 - `wrangler.jsonc` — no secret in it, ever. Account id and API token come from the environment.

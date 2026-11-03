@@ -48,6 +48,7 @@ function setup(status: 'active' | 'undone' = 'active') {
           quote: 'Le rHAMAS miettes !',
           givenAt: new Date(GIVEN_AT).toISOString(),
           status,
+          hidden: false,
         },
       ],
     ]),
@@ -89,6 +90,15 @@ describe('TeamsNotifier (#50)', () => {
     const { notifier, send, state, later } = setup();
     await notifier.schedule('b-1');
     (state.batons.get('b-1') as { status: string }).status = 'undone';
+    later(RULES.undoWindowMs);
+    await notifier.sendDue();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('never announces a joke that is secret when the undo window ends (#83)', async () => {
+    const { notifier, send, state, later } = setup();
+    await notifier.schedule('b-1');
+    (state.batons.get('b-1') as { hidden: boolean }).hidden = true;
     later(RULES.undoWindowMs);
     await notifier.sendDue();
     expect(send).not.toHaveBeenCalled();

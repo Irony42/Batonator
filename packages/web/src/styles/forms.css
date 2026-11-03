@@ -302,3 +302,7 @@ label {
   background: var(--surface);
   color: var(--ink);
 }
+
+.secret-check {
+  margin: 12px 0;
+}

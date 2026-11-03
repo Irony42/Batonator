@@ -36,6 +36,18 @@ interface RequestOptions {
   idempotencyKey?: string;
 }
 
+/**
+ * The API never redirects: a redirect is Cloudflare Access sending an expired session to its
+ * login page (#82). Followed, it fails as a cross-origin error that reads like a server down.
+ */
+function sessionExpired(): ApiError {
+  return new ApiError(401, 'SESSION_EXPIRED', 'Ta session a expiré.');
+}
+
+export function isSessionExpired(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'SESSION_EXPIRED';
+}
+
 async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers['content-type'] = 'application/json';
@@ -47,7 +59,9 @@ async function request<T>(method: string, path: string, options: RequestOptions 
     method,
     headers,
     body: options.file ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
+    redirect: 'manual',
   });
+  if (response.type === 'opaqueredirect') throw sessionExpired();
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const error = payload?.error ?? {};
@@ -72,6 +86,11 @@ export function avatarUrl(memberId: string, hash: string): string {
 
 export const api = {
   me: (memberId: string | null) => request<Me>('GET', '/me', { memberId }),
+  /** False once Access lets the session go: checked before signing out (#82). */
+  sessionAlive: async () => {
+    const response = await fetch('/api/me', { redirect: 'manual' });
+    return response.type !== 'opaqueredirect';
+  },
   /** "C'est moi": ties the signed-in account to an existing member, for good. */
   claim: (memberId: string) => request<Me>('POST', '/me/link', { body: { memberId } }),
   joinAsMe: (displayName: string, idempotencyKey: string) =>
@@ -131,7 +150,9 @@ export const api = {
   downloadCsv: async (memberId: string | null) => {
     const response = await fetch('/api/export.csv', {
       headers: memberId ? { 'x-member-id': memberId } : {},
+      redirect: 'manual',
     });
+    if (response.type === 'opaqueredirect') throw sessionExpired();
     if (!response.ok) throw new ApiError(response.status, 'HTTP', 'Export impossible.');
     const name =
       /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ??

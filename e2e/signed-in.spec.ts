@@ -32,6 +32,32 @@ test('a newcomer signs in, picks a name once, then lands on the board', async ({
   await expect(page.getByText('Accès réservé à l’équipe')).toBeVisible();
 });
 
+// Behind Access, an expired session turns every /api call into a redirect to the login page
+// (issue #82): say so and offer to sign in again, instead of an unreachable board.
+test('an expired session says so and offers to sign in again', async ({ page }, testInfo) => {
+  const me = await signIn(page, testInfo, 'exp');
+  await page.goto(`${BASE}/`);
+  await page.getByLabel('Nouveau dans l’équipe ? Ton prénom').fill(me.name);
+  await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
+  await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
+
+  await page.route('**/api/**', (route) =>
+    route.fulfill({
+      status: 302,
+      headers: { location: 'https://team.cloudflareaccess.com/cdn-cgi/access/login' },
+    }),
+  );
+  // The logout button checks the session first: expired, it signs in again instead of landing
+  // on Access's « No Access cookie found ».
+  await page.getByRole('link', { name: 'Se déconnecter' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Ta session a expiré' })).toBeVisible();
+  expect(page.url()).not.toContain('/cdn-cgi/');
+  await expect(page.getByText('Le tableau est injoignable.')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Se déconnecter' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Se reconnecter' })).toBeVisible();
+});
+
 test('my name in the header opens my page, where I change my photo', async ({ page }, testInfo) => {
   const me = await signIn(page, testInfo, 'nom');
   await page.goto(`${BASE}/`);

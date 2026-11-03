@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MemberView } from '@batonator/domain';
-import { api } from './api';
+import { api, isSessionExpired } from './api';
 import { packProgress } from './bento';
 import { useTheme } from './themes';
 import { useIdentity } from './identity';
@@ -16,6 +16,7 @@ import { MemberPage } from './components/MemberPage';
 import { PackComplete } from './components/PackComplete';
 import { RewindList } from './components/RewindList';
 import { RewindPlayer } from './components/RewindPlayer';
+import { SessionExpired, useSessionExpired } from './components/SessionExpired';
 import { StatsPage } from './components/StatsPage';
 import { ModeToggle } from './components/ModeToggle';
 import { ThemePicker } from './components/ThemePicker';
@@ -37,6 +38,8 @@ export function App() {
   const [given, setGiven] = useState<Given | null>(null);
   const [moment, setMoment] = useState<{ member: MemberView; count: number } | null>(null);
   const queryClient = useQueryClient();
+  // Access let the session go (#82): nothing works until signing in again, say only that.
+  const expired = useSessionExpired() || isSessionExpired(session.error);
   const clearGiven = useCallback(() => setGiven(null), []);
   useEffect(() => {
     if (!litRow) return;
@@ -48,7 +51,7 @@ export function App() {
   // A stored id that no longer exists (fresh database) sends you back to the picker.
   const me = session.data?.member ?? null;
   const memberId = me?.id ?? null;
-  const identified = Boolean(me);
+  const identified = Boolean(me) && !expired;
 
   return (
     <div className="app">
@@ -104,6 +107,17 @@ export function App() {
                     className="theme-toggle signout"
                     aria-label="Se déconnecter"
                     title="Se déconnecter"
+                    onClick={(event) => {
+                      // Already expired, Access's logout only says « No Access cookie found »:
+                      // sign in again instead (#82).
+                      event.preventDefault();
+                      const logout = event.currentTarget.href;
+                      void api.sessionAlive().then(
+                        (alive) =>
+                          alive ? window.location.assign(logout) : window.location.reload(),
+                        () => window.location.assign(logout),
+                      );
+                    }}
                   >
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                       <path
@@ -136,7 +150,9 @@ export function App() {
       </header>
 
       <main className="content">
-        {session.isPending ? (
+        {expired ? (
+          <SessionExpired />
+        ) : session.isPending ? (
           <p className="muted">Chargement…</p>
         ) : session.isError ? (
           <section className="panel">

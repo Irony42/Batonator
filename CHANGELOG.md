@@ -3,6 +3,35 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.7.0] — 2026-11-03
+
+La version « Secret défense ».
+
+### Ajouté
+
+- **Blague secret défense 🤐** : une blague trop borderline peut être classée secret défense, en
+  cochant la case au moment de mettre le bâton, ou plus tard depuis la page de la blague. Seuls
+  l’auteur de la blague, la personne qui a mis le bâton et les témoins la lisent ; les autres
+  voient « Blague classée secret défense 🤐 », partout et dans l’export CSV. L’auteur ou la
+  personne qui a mis le bâton peut lever le secret (#83).
+- Le bâton compte toujours. Mais on ne note pas une blague secrète, elle n’entre ni dans le
+  Top 10 ni dans le Rewind, et elle n’est pas annoncée sur Teams.
+
+### Modifié
+
+- Le téléchargement de l’historique complet (`/api/export`) est réservé à la sauvegarde
+  automatique. L’export CSV reste ouvert à tous.
+
+### Corrigé
+
+- Quand la session de connexion a expiré, l’appli le dit et propose de se reconnecter, au lieu
+  d’afficher un tableau injoignable (#82).
+
+### À savoir
+
+- Masquer n’est pas effacer : le texte d’une blague secrète reste dans l’historique et dans les
+  sauvegardes.
+
 ## [1.6.2] — 2026-10-27
 
 ### Corrigé

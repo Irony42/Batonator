@@ -1,5 +1,7 @@
 // The app as deployed behind Cloudflare Access: the Worker sets x-batonator-account; here the
 // test sets it, against a server started with IDENTITY_MODE=trusted-header (loopback only).
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
@@ -41,21 +43,28 @@ test('an expired session says so and offers to sign in again', async ({ page }, 
   await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
   await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
 
-  await page.route('**/api/**', (route) =>
-    route.fulfill({
-      status: 302,
-      headers: { location: 'https://team.cloudflareaccess.com/cdn-cgi/access/login' },
-    }),
+  // A real redirect from a server: WebKit refuses route.fulfill with a 302 status.
+  const access = createServer((_req, res) =>
+    res
+      .writeHead(302, { location: 'https://team.cloudflareaccess.com/cdn-cgi/access/login' })
+      .end(),
   );
-  // The logout button checks the session first: expired, it signs in again instead of landing
-  // on Access's « No Access cookie found ».
-  await page.getByRole('link', { name: 'Se déconnecter' }).click();
+  await new Promise<void>((done) => access.listen(0, '127.0.0.1', done));
+  const redirector = `http://127.0.0.1:${(access.address() as AddressInfo).port}/`;
+  await page.route('**/api/**', (route) => route.continue({ url: redirector }));
+  try {
+    // The logout button checks the session first: expired, it signs in again instead of landing
+    // on Access's « No Access cookie found ».
+    await page.getByRole('link', { name: 'Se déconnecter' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Ta session a expiré' })).toBeVisible();
-  expect(page.url()).not.toContain('/cdn-cgi/');
-  await expect(page.getByText('Le tableau est injoignable.')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Se déconnecter' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Se reconnecter' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ta session a expiré' })).toBeVisible();
+    expect(page.url()).not.toContain('/cdn-cgi/');
+    await expect(page.getByText('Le tableau est injoignable.')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Se déconnecter' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Se reconnecter' })).toBeVisible();
+  } finally {
+    access.close();
+  }
 });
 
 test('my name in the header opens my page, where I change my photo', async ({ page }, testInfo) => {

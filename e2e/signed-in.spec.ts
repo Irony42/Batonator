@@ -43,12 +43,24 @@ test('an expired session says so and offers to sign in again', async ({ page }, 
   await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
   await expect(page.getByRole('heading', { name: 'Le tableau' })).toBeVisible();
 
-  // A real redirect from a server: WebKit refuses route.fulfill with a 302 status.
-  const access = createServer((_req, res) =>
-    res
-      .writeHead(302, { location: 'https://team.cloudflareaccess.com/cdn-cgi/access/login' })
-      .end(),
-  );
+  // A real redirect from a server: WebKit refuses route.fulfill with a 302 status. The server
+  // sits on another port, so it must also accept the app's cross-origin calls and their
+  // preflight (the account header): WebKit fails them as « Load failed » otherwise.
+  const access = createServer((req, res) => {
+    const cors = {
+      'access-control-allow-origin': BASE,
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': '*',
+    };
+    if (req.method === 'OPTIONS') res.writeHead(204, cors).end();
+    else
+      res
+        .writeHead(302, {
+          ...cors,
+          location: 'https://team.cloudflareaccess.com/cdn-cgi/access/login',
+        })
+        .end();
+  });
   await new Promise<void>((done) => access.listen(0, '127.0.0.1', done));
   const redirector = `http://127.0.0.1:${(access.address() as AddressInfo).port}/`;
   await page.route('**/api/**', (route) => route.continue({ url: redirector }));

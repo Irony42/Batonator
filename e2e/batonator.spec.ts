@@ -139,6 +139,40 @@ test('shows the server message when a rule is broken', async ({ page, team }) =>
   await expect(dialog.getByRole('alert')).toContainText('déjà mis 2 bâtons à cette personne');
 });
 
+test('shows the context before the joke, on its page and in the recent bâtons', async ({
+  page,
+  team,
+}) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  await openAs(page, alex.id, `/#/membre/${sam.id}`);
+  await page.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  const context = `À propos de mettre le PC dans du riz ${team.name('')}`.trim();
+  await dialog.getByLabel('Le contexte (facultatif)').fill(context);
+  await dialog
+    .getByLabel('La blague, mot pour mot')
+    .fill('Oh oui, sûrement un problème de batt-riz');
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
+
+  const item = page.locator('.feed li').filter({ hasText: context });
+  // Both measured in the same frame: the board scrolls smoothly to the new row meanwhile.
+  const [lineTop, quoteTop] = await item.evaluate((li) =>
+    ['.feed-context', '.feed-quote'].map((s) => li.querySelector(s)!.getBoundingClientRect().top),
+  );
+  expect(lineTop).toBeLessThan(quoteTop!);
+
+  await item.getByRole('link').first().click();
+  const setup = page.locator('.joke-setup');
+  await expect(setup).toContainText(`Le contexte${context}`);
+  const [setupBottom, postitTop] = await page.evaluate(() => [
+    document.querySelector('.joke-setup')!.getBoundingClientRect().bottom,
+    document.querySelector('#joke-quote')!.getBoundingClientRect().top,
+  ]);
+  expect(setupBottom).toBeLessThanOrEqual(postitTop!);
+  await expect(page.getByText(/^Contexte : /)).toHaveCount(0);
+});
+
 test('lets the author fix the joke the same day, not a witness', async ({ page: first, team }) => {
   let page = first;
   const alex = await team.join('Alex');
@@ -156,11 +190,11 @@ test('lets the author fix the joke the same day, not a witness', async ({ page: 
   await page.getByRole('button', { name: /Modifier la blague · encore 2[34] h/ }).click();
   const form = page.getByRole('form', { name: 'Modifier la blague' });
   await form.getByLabel('La blague, mot pour mot').fill('Une blague corrigée');
-  await form.getByLabel('Contexte (facultatif)').fill('En daily');
+  await form.getByLabel('Le contexte (facultatif)').fill('En daily');
   await form.getByRole('button', { name: 'Enregistrer' }).click();
 
   await expect(page.locator('#joke-quote')).toHaveText('« Une blague corrigée »');
-  await expect(page.getByText('Contexte : En daily')).toBeVisible();
+  await expect(page.locator('.joke-setup')).toContainText('En daily');
   await expect(page.getByText(/modifiée/)).toBeVisible();
 });
 
@@ -583,7 +617,8 @@ test('downloads every bâton as a CSV file', async ({ page, team }) => {
   expect(file.suggestedFilename()).toMatch(/^batonator-\d{4}-\d{2}-\d{2}\.csv$/);
   const content = (await readFile(await file.path())).toString('utf8');
   expect(content.split('\r\n')[0]).toContain('Date de la blague;Bâton planté le;Auteur');
-  expect(content).toContain(`${sam.displayName};${alex.displayName};blague exportée`);
+  // The context column comes before the joke, as on the joke page (empty here).
+  expect(content).toContain(`${sam.displayName};${alex.displayName};;blague exportée`);
 });
 
 test('shows when a member’s bad jokes happen', async ({ page, team }) => {

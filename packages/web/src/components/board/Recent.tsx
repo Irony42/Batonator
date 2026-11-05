@@ -5,6 +5,7 @@ import { jokeText, plural, timeAgo } from '../../format';
 import { href } from '../../router';
 import { useWords } from '../../themes';
 import { Avatar } from '../Avatar';
+import { ContextLine } from '../JokeContext';
 
 const VALUES: Rating[] = [1, 2, 3, 4, 5];
 
@@ -67,6 +68,7 @@ export function Recent({ memberId }: { memberId: string }) {
                 <strong>{item.target.displayName}</strong>
                 <span className="muted"> · {timeAgo(item.givenAt)}</span>
               </span>
+              <ContextLine context={item.context} />
               <span className={item.quote === null ? 'feed-quote is-secret' : 'feed-quote'}>
                 {jokeText(item.quote)}
               </span>

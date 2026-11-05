@@ -27,6 +27,8 @@ export interface RewindPeriodInfo {
 export interface RewindJoke {
   id: BatonId;
   quote: string;
+  /** What it was about, shown before the joke; empty when none. */
+  context: string;
   author: MemberView;
   giver: MemberView;
   jokeDate: string;
@@ -232,6 +234,7 @@ function best(state: State, batons: Baton[], value: (b: Baton) => number): Rewin
   return {
     id: winner.id,
     quote: winner.quote,
+    context: winner.context,
     author: memberView(state, winner.targetId),
     giver: memberView(state, winner.giverId),
     jokeDate: winner.jokeDate,

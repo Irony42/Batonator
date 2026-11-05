@@ -5,6 +5,7 @@ import { formatDay, formatScore, jokeText, plural, timeAgo } from '../format';
 import { href } from '../router';
 import { JokeCalendar } from './JokeCalendar';
 import { Avatar } from './Avatar';
+import { ContextLine } from './JokeContext';
 import { AvatarControls } from './AvatarEditor';
 import { StarIcon } from './Stars';
 import { Tally } from './Tally';
@@ -105,6 +106,7 @@ export function MemberPage({ id, memberId, onGive, onStar }: Props) {
           {jokes.map((joke) => (
             <li key={joke.id}>
               <a href={href.joke(joke.id)} className="member-joke">
+                <ContextLine context={joke.context} />
                 <span
                   className={
                     joke.quote === null ? 'member-joke-quote is-secret' : 'member-joke-quote'

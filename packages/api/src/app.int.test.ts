@@ -571,10 +571,10 @@ describe('API', () => {
     expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]); // BOM: Excel reads it as UTF-8
     const lines = new TextDecoder().decode(bytes).split('\r\n');
     expect(lines[0]).toBe(
-      'Date de la blague;Bâton planté le;Auteur;Bâton de;Blague;Contexte;Témoins;Votes;Moyenne;Statut',
+      'Date de la blague;Bâton planté le;Auteur;Bâton de;Contexte;Blague;Témoins;Votes;Moyenne;Statut',
     );
     expect(lines[1]).toBe(
-      '2026-10-06;2026-10-06 11:00;Sam;Alex;"Je peux vous ""joindre"" ?";"revue; SQL";;1;4;actif',
+      '2026-10-06;2026-10-06 11:00;Sam;Alex;"revue; SQL";"Je peux vous ""joindre"" ?";;1;4;actif',
     );
 
     const anonymous = await (await app.request('/api/export.csv')).text();

@@ -4,7 +4,14 @@ import { addDays, RULES, type JokeView } from '@batonator/domain';
 import { api } from '../api';
 import { todayUtc } from '../format';
 import { useWords } from '../themes';
-import { focusFirst, FormFooter, MemberChoice, TextAreaField, useModal } from './GiveForm';
+import {
+  ContextField,
+  focusFirst,
+  FormFooter,
+  MemberChoice,
+  TextAreaField,
+  useModal,
+} from './GiveForm';
 
 interface Props {
   memberId: string;
@@ -87,6 +94,8 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
           error={shown ? errors.target : null}
         />
 
+        <ContextField id="give-context" value={context} onChange={setContext} />
+
         <TextAreaField
           id="give-quote"
           label="La blague, mot pour mot"
@@ -109,15 +118,6 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
 
         <details className="more">
           <summary>Plus de détails</summary>
-          <label htmlFor="give-context">Contexte (facultatif)</label>
-          <input
-            id="give-context"
-            maxLength={RULES.contextMax}
-            placeholder="En daily, pendant la revue de code…"
-            value={context}
-            onChange={(e) => setContext(e.target.value)}
-          />
-
           <label htmlFor="give-date">Quand ?</label>
           <input
             id="give-date"

@@ -14,6 +14,7 @@ const colleague = (displayName: string) => ({ id: displayName, displayName, avat
 const joke = (quote: string) => ({
   id: quote,
   quote,
+  context: '',
   author: colleague('Sam'),
   giver: colleague('Camille Rivière'),
   jokeDate: '2026-09-01',

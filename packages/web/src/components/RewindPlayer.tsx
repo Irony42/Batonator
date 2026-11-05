@@ -5,6 +5,7 @@ import { ofName } from '../format';
 import { href } from '../router';
 import { buildSlides, type Slide } from '../rewindSlides';
 import { RewindShare } from './RewindShare';
+import { ContextBox } from './JokeContext';
 
 /** Your Rewind, or a colleague's (`ownerId`) opened from the link they shared. */
 export function RewindPlayer({
@@ -80,6 +81,7 @@ export function SlideDeck({ slides }: { slides: Slide[] }) {
         {slide.big && <p className="slide-big hand">{slide.big}</p>}
         {slide.quote && (
           <figure className="slide-quote">
+            <ContextBox context={slide.quote.context} />
             <blockquote className="hand">« {slide.quote.text} »</blockquote>
             <figcaption>{slide.quote.meta}</figcaption>
           </figure>

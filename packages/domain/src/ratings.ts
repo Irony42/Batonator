@@ -22,6 +22,8 @@ export interface TopEntry {
   target: MemberView;
   giver: MemberView;
   quote: string;
+  /** What it was about, shown before the joke; empty when none. */
+  context: string;
   jokeDate: string;
   average: number;
   votes: number;
@@ -97,6 +99,7 @@ export function top(state: State, period: TopPeriod, now: Date): TopEntry[] {
       target: memberView(state, baton.targetId),
       giver: memberView(state, baton.giverId),
       quote: baton.quote,
+      context: baton.context,
       jokeDate: baton.jokeDate,
       average: summary.average ?? 0,
       votes: summary.count,

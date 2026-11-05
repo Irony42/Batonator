@@ -28,17 +28,24 @@ afterEach(() => vi.unstubAllGlobals());
 const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST');
 
 describe('GiveBaton', () => {
-  it('asks only who and what; the rest waits under "Plus de détails"', async () => {
+  it('asks who, then the context, then the joke; date and witnesses wait under "Plus de détails"', async () => {
     const who = await screen.findByRole('group', { name: 'Qui a fait la blague ?' });
     expect(within(who).getByRole('radio', { name: 'Sam' })).toBeInTheDocument();
     expect(
       within(who).getByRole('radio', { name: 'Alex (auto-dénonciation)' }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('La blague, mot pour mot')).toBeVisible();
-    expect(screen.getByLabelText('Contexte (facultatif)')).not.toBeVisible();
+    const context = screen.getByLabelText('Le contexte (facultatif)');
+    const quote = screen.getByLabelText('La blague, mot pour mot');
+    expect(context).toBeVisible();
+    expect(context).toHaveAccessibleDescription(
+      'De quoi on parlait ? Pour que la blague se comprenne.',
+    );
+    // The setup comes first, as on the joke page.
+    expect(context.compareDocumentPosition(quote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByLabelText('Quand ?')).not.toBeVisible();
 
     await userEvent.click(screen.getByText('Plus de détails'));
-    expect(screen.getByLabelText('Contexte (facultatif)')).toBeVisible();
+    expect(screen.getByLabelText('Quand ?')).toBeVisible();
   });
 
   it('explains what is missing in its own words, next to each field', async () => {

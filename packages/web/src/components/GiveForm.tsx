@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { MemberView } from '@batonator/domain';
+import { RULES, type MemberView } from '@batonator/domain';
 import { Avatar } from './Avatar';
 
 // What the "give a bâton" and "give a star" dialogs share.
@@ -138,6 +138,34 @@ export function FormFooter({ error, pending, submitLabel, onClose }: FormFooterP
           {submitLabel}
         </button>
       </div>
+    </>
+  );
+}
+
+/** What the joke was about: asked before the joke, so the joke reads with its setup. */
+export function ContextField({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <>
+      <label htmlFor={id}>Le contexte (facultatif)</label>
+      <input
+        id={id}
+        maxLength={RULES.contextMax}
+        placeholder="À propos du PC mis dans le riz pour sa batterie…"
+        value={value}
+        aria-describedby={`${id}-help`}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <p id={`${id}-help`} className="muted small">
+        De quoi on parlait ? Pour que la blague se comprenne.
+      </p>
     </>
   );
 }

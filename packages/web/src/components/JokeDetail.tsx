@@ -4,7 +4,8 @@ import { RATING_LABELS, RULES, type JokeView, type Rating } from '@batonator/dom
 import { api } from '../api';
 import { formatDay, formatScore, jokeText, plural, timeAgo } from '../format';
 import { href } from '../router';
-import { TextAreaField } from './GiveForm';
+import { ContextField, TextAreaField } from './GiveForm';
+import { ContextBox } from './JokeContext';
 import { RatingScale } from './RatingScale';
 
 export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
@@ -65,12 +66,15 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
           }}
         />
       ) : (
-        <blockquote
-          id="joke-quote"
-          className={view.quote === null ? 'postit hand is-secret' : 'postit hand'}
-        >
-          {jokeText(view.quote)}
-        </blockquote>
+        <>
+          <ContextBox context={view.context} />
+          <blockquote
+            id="joke-quote"
+            className={view.quote === null ? 'postit hand is-secret' : 'postit hand'}
+          >
+            {jokeText(view.quote)}
+          </blockquote>
+        </>
       )}
       {view.secret && view.quote !== null && (
         <p className="badge secret-badge">
@@ -90,7 +94,6 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
         {timeAgo(view.givenAt)} · racontée le {formatDay(view.jokeDate)}
         {view.editedAt && <> · modifiée {timeAgo(view.editedAt)}</>}
       </p>
-      {view.context && <p className="joke-context">Contexte : {view.context}</p>}
       {view.witnesses.length > 0 && (
         <p className="muted">Témoins : {view.witnesses.map((w) => w.displayName).join(', ')}</p>
       )}
@@ -105,8 +108,11 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
               className="btn btn-ghost btn-small"
               onClick={() => setEditing(true)}
             >
-              Modifier la blague
-              <span className="muted">{` · encore ${hoursLeft(view.editMsLeft)}`}</span>
+              {/* One inline span: the button is a flex box, which drops a leading space. */}
+              <span>
+                Modifier la blague
+                <span className="muted"> · encore {hoursLeft(view.editMsLeft)}</span>
+              </span>
             </button>
           )}
           <button
@@ -194,6 +200,7 @@ function EditJoke({
   };
   return (
     <form className="edit-joke" onSubmit={submit} noValidate aria-label="Modifier la blague">
+      <ContextField id="edit-context" value={context} onChange={setContext} />
       <TextAreaField
         id="edit-quote"
         label="La blague, mot pour mot"
@@ -201,13 +208,6 @@ function EditJoke({
         max={RULES.quoteMax}
         onChange={setQuote}
         error={tooShort ? `Écris la blague : ${RULES.quoteMin} caractères au moins.` : null}
-      />
-      <label htmlFor="edit-context">Contexte (facultatif)</label>
-      <input
-        id="edit-context"
-        maxLength={RULES.contextMax}
-        value={context}
-        onChange={(e) => setContext(e.target.value)}
       />
       {save.isError && (
         <p className="error" role="alert">

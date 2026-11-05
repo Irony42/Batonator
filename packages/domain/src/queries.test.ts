@@ -364,3 +364,30 @@ describe('edited jokes', () => {
     expect(jokeView(s.state, id, s.id('Alex'), s.ctx.now)?.editMsLeft).toBe(0);
   });
 });
+
+describe('context before the joke', () => {
+  it('comes with the joke in the feed, a member page and the Top 10', () => {
+    const s = setup();
+    const [e] = s.run(
+      giveBaton(
+        s.state,
+        s.id('Alex'),
+        {
+          targetId: s.id('Sam'),
+          quote: 'Oh oui, sûrement un problème de batt-riz',
+          context: 'À propos de mettre le PC dans du riz pour un problème de batterie',
+        },
+        s.ctx,
+      ),
+    );
+    const id = (e as BatonGiven).data.batonId;
+    const plain = s.give('Alex', 'Lou', 'Sans contexte');
+    for (const rater of ['Camille', 'Noé', 'Lou', 'Jo']) s.rate(rater, id, 4);
+    const context = 'À propos de mettre le PC dans du riz pour un problème de batterie';
+    const items = feed(s.state, s.id('Max'));
+    expect(items.find((j) => j.id === id)?.context).toBe(context);
+    expect(items.find((j) => j.id === plain)?.context).toBe('');
+    expect(memberProfile(s.state, s.id('Sam'), s.id('Max'))!.jokes[0]?.context).toBe(context);
+    expect(top(s.state, 'all', s.ctx.now)[0]).toMatchObject({ id, context });
+  });
+});

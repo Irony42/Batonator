@@ -8,6 +8,41 @@
   font-weight: 600;
 }
 
+/* The context sets the joke up: a quiet box above the post-it (joke page, Rewind). */
+.joke-setup {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+}
+
+.joke-setup-label {
+  font: 600 0.75rem/1.2 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.joke-setup-text {
+  margin: 0;
+  font-style: italic;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* In a list, one line above the joke; the joke page shows it all. */
+.feed-context {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-s);
+  color: var(--ink-soft);
+}
+
 /* Fixing the joke in place, where the post-it was (within a day of the bâton). */
 .edit-joke {
   display: grid;

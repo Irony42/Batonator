@@ -4,6 +4,7 @@ import { RULES, type TopEntry, type TopPeriod } from '@batonator/domain';
 import { api } from '../api';
 import { formatScore, plural } from '../format';
 import { href } from '../router';
+import { ContextLine } from './JokeContext';
 
 const PERIODS: { value: TopPeriod; label: string }[] = [
   { value: 'week', label: '7 jours' },
@@ -70,6 +71,7 @@ export function Top10() {
                 {entry.rank}
               </span>
               <a href={href.joke(entry.id)} className="top-body">
+                <ContextLine context={entry.context} />
                 <span className="top-quote">« {entry.quote} »</span>
                 <span className="muted small">
                   {entry.target.displayName} · bâton de {entry.giver.displayName} ·{' '}

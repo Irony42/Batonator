@@ -33,6 +33,8 @@ export interface FeedItem {
   giver: MemberView;
   /** Null for a secret joke the viewer may not read (#83). */
   quote: string | null;
+  /** What it was about, shown before the joke; empty when none, null with a hidden quote. */
+  context: string | null;
   /** Secret défense: only the author, the giver and the witnesses read it. */
   secret: boolean;
   jokeDate: string;
@@ -41,8 +43,6 @@ export interface FeedItem {
 }
 
 export interface JokeView extends FeedItem {
-  /** Null with the quote, for a secret joke the viewer may not read. */
-  context: string | null;
   witnesses: MemberView[];
   status: 'active' | 'undone';
   /** The viewer's own rating, if any. */
@@ -133,7 +133,6 @@ export function jokeView(
 
   return {
     ...feedItem(state, baton, viewerId),
-    context: canReadJoke(baton, viewerId) ? baton.context : null,
     witnesses: baton.witnesses.map((id) => memberView(state, id)),
     status: baton.status,
     myRating,
@@ -180,6 +179,7 @@ function feedItem(state: State, baton: Baton, viewerId: MemberId | null): FeedIt
     target: memberView(state, baton.targetId),
     giver: memberView(state, baton.giverId),
     quote: canReadJoke(baton, viewerId) ? baton.quote : null,
+    context: canReadJoke(baton, viewerId) ? baton.context : null,
     secret: baton.hidden,
     jokeDate: baton.jokeDate,
     givenAt: baton.givenAt,

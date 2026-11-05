@@ -3,6 +3,23 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.9.0] — 2026-11-05
+
+La version « Mise en situation ».
+
+### Modifié
+
+- **Le contexte passe avant la blague**, pour la mettre en situation : un encadré « Le contexte »
+  au-dessus du post-it sur la page de la blague et dans le Rewind, et une ligne d’amorce au-dessus
+  de la blague dans les derniers bâtons, la page d’un membre et le Top 10.
+- Pour mettre un bâton ou modifier une blague, le contexte se saisit avant la blague, hors de
+  « Plus de détails » : « De quoi on parlait ? Pour que la blague se comprenne. »
+- Export CSV : la colonne Contexte vient avant la colonne Blague.
+
+### Corrigé
+
+- L’espace manquait dans le bouton « Modifier la blague · encore 24 h ».
+
 ## [1.8.0] — 2026-11-05
 
 La version « Errare humanum est ».
@@ -227,6 +244,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.9.0]: https://github.com/Irony42/Batonator/releases/tag/v1.9.0
 [1.8.0]: https://github.com/Irony42/Batonator/releases/tag/v1.8.0
 [1.7.0]: https://github.com/Irony42/Batonator/releases/tag/v1.7.0
 [1.6.2]: https://github.com/Irony42/Batonator/releases/tag/v1.6.2

@@ -5,6 +5,7 @@ import { buildSlides, featuredRewind } from './rewindSlides';
 const joke = (quote: string, average: number) => ({
   id: quote,
   quote,
+  context: '',
   author: { id: 's', displayName: 'Sam', avatar: null },
   giver: { id: 'a', displayName: 'Alex', avatar: null },
   jokeDate: '2026-09-01',
@@ -89,6 +90,7 @@ describe('buildSlides', () => {
     ]);
     expect(slides.find((s) => s.id === 'signature')?.quote).toEqual({
       text: 'la pire',
+      context: '',
       meta: 'Moyenne 4,7/5 · 3 votes',
     });
   });

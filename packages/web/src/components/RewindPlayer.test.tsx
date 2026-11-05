@@ -12,7 +12,7 @@ const slides: Slide[] = [
     kicker: 'Ta blague signature',
     title: 'Celle qu’on n’oubliera pas',
     lines: [],
-    quote: { text: 'la pire', meta: 'Moyenne 4,7/5' },
+    quote: { text: 'la pire', meta: 'Moyenne 4,7/5', context: 'À propos du riz' },
   },
 ];
 

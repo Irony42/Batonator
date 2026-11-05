@@ -16,7 +16,7 @@ export interface Slide {
   /** A big number or word shown huge. */
   big?: string;
   lines: string[];
-  quote?: { text: string; meta: string };
+  quote?: { text: string; meta: string; context: string };
 }
 
 const MONTHLY = new Set(['intro', 'me', 'signature', 'archetype', 'team', 'outro']);
@@ -139,6 +139,7 @@ function jokeQuote(joke: RewindJoke, withAuthor = false) {
   const votes = plural(joke.votes, 'vote', 'votes');
   return {
     text: joke.quote,
+    context: joke.context,
     meta: withAuthor
       ? `${joke.author.displayName} · moyenne ${formatScore(joke.average)}/5 · ${votes}`
       : `Moyenne ${formatScore(joke.average)}/5 · ${votes}`,

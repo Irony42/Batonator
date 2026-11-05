@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { giveBaton, giveStar, joinMember, rateJoke, undoBaton, undoStar } from './commands.ts';
+import {
+  editJoke,
+  giveBaton,
+  giveStar,
+  joinMember,
+  rateJoke,
+  undoBaton,
+  undoStar,
+} from './commands.ts';
 import type { BatonGiven, MemberJoined, Rating, StarGiven } from './events.ts';
 import { listMembers } from './members.ts';
 import { board, feed, jokesToRate, jokeView, memberProfile } from './queries.ts';
@@ -322,5 +330,37 @@ describe('stars (#56)', () => {
     );
     expect(starView(s.state, id, s.id('Sam'), s.ctx.now)!.undoMsLeft).toBe(0);
     expect(starView(s.state, 'nope', null, s.ctx.now)).toBeNull();
+  });
+});
+
+describe('edited jokes', () => {
+  it('shows the new text everywhere, says it was edited, and keeps the votes', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam', 'Une blage');
+    s.rate('Lou', id, 4);
+    s.ctx.advance(60_000);
+    s.run(editJoke(s.state, s.id('Sam'), id, { quote: 'Une blague' }, s.ctx));
+    const view = jokeView(s.state, id, s.id('Lou'), s.ctx.now);
+    expect(view).toMatchObject({
+      quote: 'Une blague',
+      editedAt: s.ctx.now.toISOString(),
+      myRating: 4,
+    });
+    expect(feed(s.state, s.id('Lou')).find((j) => j.id === id)?.quote).toBe('Une blague');
+  });
+
+  it('tells the author and the giver how long they can still edit, nobody else', () => {
+    const s = setup();
+    const id = s.give('Alex', 'Sam');
+    s.ctx.advance(3_600_000);
+    const left = RULES.editWindowMs - 3_600_000;
+    expect(jokeView(s.state, id, s.id('Alex'), s.ctx.now)).toMatchObject({
+      editMsLeft: left,
+      editedAt: null,
+    });
+    expect(jokeView(s.state, id, s.id('Sam'), s.ctx.now)?.editMsLeft).toBe(left);
+    expect(jokeView(s.state, id, s.id('Lou'), s.ctx.now)?.editMsLeft).toBe(0);
+    s.ctx.advance(RULES.editWindowMs);
+    expect(jokeView(s.state, id, s.id('Alex'), s.ctx.now)?.editMsLeft).toBe(0);
   });
 });

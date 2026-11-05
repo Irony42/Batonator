@@ -8,6 +8,14 @@
   font-weight: 600;
 }
 
+/* Fixing the joke in place, where the post-it was (within a day of the bâton). */
+.edit-joke {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
 .postit {
   background: var(--postit);
   color: var(--postit-ink);

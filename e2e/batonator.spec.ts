@@ -139,6 +139,31 @@ test('shows the server message when a rule is broken', async ({ page, team }) =>
   await expect(dialog.getByRole('alert')).toContainText('déjà mis 2 bâtons à cette personne');
 });
 
+test('lets the author fix the joke the same day, not a witness', async ({ page: first, team }) => {
+  let page = first;
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const lou = await team.join('Lou');
+  const baton = await team.give(alex.id, sam.id, `Une blage ${team.name('')}`.trim());
+
+  await openAs(page, lou.id, `/#/blague/${baton.id}`);
+  await expect(page.locator('#joke-quote')).toContainText('Une blage');
+  await expect(page.getByRole('button', { name: /Modifier la blague/ })).toHaveCount(0);
+
+  // The author, in a fresh page: the same URL would not reload the first one.
+  page = await page.context().newPage();
+  await openAs(page, sam.id, `/#/blague/${baton.id}`);
+  await page.getByRole('button', { name: /Modifier la blague · encore 2[34] h/ }).click();
+  const form = page.getByRole('form', { name: 'Modifier la blague' });
+  await form.getByLabel('La blague, mot pour mot').fill('Une blague corrigée');
+  await form.getByLabel('Contexte (facultatif)').fill('En daily');
+  await form.getByRole('button', { name: 'Enregistrer' }).click();
+
+  await expect(page.locator('#joke-quote')).toHaveText('« Une blague corrigée »');
+  await expect(page.getByText('Contexte : En daily')).toBeVisible();
+  await expect(page.getByText(/modifiée/)).toBeVisible();
+});
+
 test('rates a joke, then sees the average and the Top 10', async ({ page, team }) => {
   const [alex, sam, a, b, c, rater] = await Promise.all(
     ['Alex', 'Sam', 'Camille', 'Noé', 'Lou', 'Jo'].map((n) => team.join(n)),

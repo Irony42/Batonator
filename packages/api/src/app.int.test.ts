@@ -325,6 +325,48 @@ describe('API', () => {
     expect(rows.find((r) => r.member.id === sam)?.received).toBe(0);
   });
 
+  it('lets the author and the giver edit the joke for a day only', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const lou = await join('Lou');
+    const id = (
+      (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'Une blage' } }))
+        .json as JokeView
+    ).id;
+    const path = `/batons/${id}/joke`;
+    expect((await call('PUT', path, { body: { quote: 'Une blague' } })).status).toBe(401);
+    expect((await call('PUT', path, { as: lou, body: { quote: 'Une blague' } })).status).toBe(403);
+    expect((await call('PUT', path, { as: alex, body: { quote: 'a' } })).status).toBe(422);
+    expect((await call('PUT', path, { as: alex, body: {} })).status).toBe(422);
+    expect(
+      (await call('PUT', '/batons/nope/joke', { as: alex, body: { quote: 'Une blague' } })).status,
+    ).toBe(404);
+
+    const edited = await call('PUT', path, {
+      as: sam,
+      body: { quote: 'Une blague', context: 'En daily' },
+    });
+    expect(edited.status).toBe(200);
+    expect(edited.json).toMatchObject({ quote: 'Une blague', context: 'En daily' });
+    expect((edited.json as JokeView).editedAt).not.toBeNull();
+    const seen = (await call('GET', `/batons/${id}`, { as: lou })).json as JokeView;
+    expect(seen).toMatchObject({ quote: 'Une blague', editMsLeft: 0 });
+
+    // A late retry of an older edit, with its key, gives the newer text back untouched.
+    await call('PUT', path, { as: alex, body: { quote: 'Première version' }, key: 'k-edit' });
+    await call('PUT', path, { as: sam, body: { quote: 'Version de Sam' } });
+    const retried = await call('PUT', path, {
+      as: alex,
+      body: { quote: 'Première version' },
+      key: 'k-edit',
+    });
+    expect((retried.json as JokeView).quote).toBe('Version de Sam');
+
+    now += RULES.editWindowMs + 1;
+    expect((await call('PUT', path, { as: alex, body: { quote: 'Trop tard' } })).status).toBe(409);
+  });
+
   it('undoes within 60 seconds only', async () => {
     const { call, join } = boot();
     const alex = await join('Alex');

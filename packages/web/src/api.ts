@@ -114,6 +114,18 @@ export const api = {
     request<JokeView>('POST', `/batons/${encodeURIComponent(id)}/${secret ? 'hide' : 'reveal'}`, {
       memberId,
     }),
+  /** The author or the giver fixes the joke's text or context, within a day. */
+  editJoke: (
+    memberId: string,
+    id: string,
+    input: { quote: string; context: string },
+    idempotencyKey: string,
+  ) =>
+    request<JokeView>('PUT', `/batons/${encodeURIComponent(id)}/joke`, {
+      body: input,
+      memberId,
+      idempotencyKey,
+    }),
   rate: (memberId: string, id: string, value: number) =>
     request<JokeView>('PUT', `/batons/${encodeURIComponent(id)}/rating`, {
       body: { value },

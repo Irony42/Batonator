@@ -18,6 +18,8 @@ export const RULES = {
   backdateDays: 7,
   undoWindowMs: MINUTE_MS,
   ratingWindowMs: 30 * DAY_MS,
+  /** The author and the giver may fix a joke's text this long after the bâton. */
+  editWindowMs: DAY_MS,
   /** Daily limits, counted on the UTC day of the bâton, active bâtons only. */
   maxGivenPerDay: 5,
   maxPerGiverAndTargetPerDay: 2,

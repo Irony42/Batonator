@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   board,
+  editJoke,
   feed,
   giveBaton,
   hideJoke,
@@ -21,8 +22,9 @@ const giveBody = z.object({
   secret: z.boolean().optional(),
 });
 const rateBody = z.object({ value: z.number() });
+const editBody = z.object({ quote: z.string(), context: z.string().optional() });
 
-/** Bâtons: the board, the feed, giving, undoing, rating and secret défense. */
+/** Bâtons: the board, the feed, giving, undoing, editing, rating and secret défense. */
 export function batonRoutes(r: Routes, onBatonGiven?: (batonId: string) => void) {
   const { api, service, whoAmI, fail, body, idempotencyKey, limit } = r;
 
@@ -85,6 +87,22 @@ export function batonRoutes(r: Routes, onBatonGiven?: (batonId: string) => void)
       return c.json(jokeView(service.state, batonId, actorId, service.now()));
     });
   }
+
+  // The author or the giver fixes the joke's text or context, within a day.
+  api.put('/batons/:id/joke', async (c) => {
+    const actorId = whoAmI(c);
+    if (!actorId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es.');
+    const input = await body(c, editBody);
+    if (!input) return fail(c, 'VALIDATION', 'Requête invalide.');
+    const batonId = c.req.param('id');
+    // One key per opened form: a late retry never overwrites a newer edit by the other party.
+    const result = service.execute(
+      (state, ctx) => editJoke(state, actorId, batonId, input, ctx),
+      idempotencyKey(c),
+    );
+    if (!result.ok) return fail(c, result.error.code, result.error.message);
+    return c.json(jokeView(service.state, batonId, actorId, service.now()));
+  });
 
   api.put('/batons/:id/rating', async (c) => {
     const raterId = whoAmI(c);

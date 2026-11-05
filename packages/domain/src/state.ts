@@ -24,6 +24,8 @@ export interface Baton {
   status: 'active' | 'undone';
   /** Secret défense (#83): only the author, the giver and the witnesses read it. */
   hidden: boolean;
+  /** When the text was last fixed (JokeEdited), null if never. */
+  editedAt: string | null;
   /** One rating per member, last value wins. */
   ratings: Map<MemberId, Rating>;
 }
@@ -98,12 +100,20 @@ export function apply(state: State, event: DomainEvent): void {
         witnesses: [...event.data.witnesses],
         status: 'active',
         hidden: false,
+        editedAt: null,
         ratings: new Map(),
       });
       break;
     case 'BatonUndone': {
       const baton = mustGetBaton(state, event.data.batonId, event.type);
       baton.status = 'undone';
+      break;
+    }
+    case 'JokeEdited': {
+      const baton = mustGetBaton(state, event.data.batonId, event.type);
+      baton.quote = event.data.quote;
+      baton.context = event.data.context;
+      baton.editedAt = event.occurredAt;
       break;
     }
     case 'JokeHidden':

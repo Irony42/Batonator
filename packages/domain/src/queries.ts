@@ -9,6 +9,7 @@ import {
   type RatingSummary,
 } from './ratings.ts';
 import { toStarView, type StarView } from './starViews.ts';
+import { RULES } from './rules.ts';
 import type { Baton, State } from './state.ts';
 import { undoMsLeftFor } from './undo.ts';
 
@@ -53,6 +54,10 @@ export interface JokeView extends FeedItem {
   score: number | null;
   /** Milliseconds left to undo, for the giver only. */
   undoMsLeft: number;
+  /** When the text was last fixed, null if never. */
+  editedAt: string | null;
+  /** Milliseconds left to fix the text, for the author and the giver only. */
+  editMsLeft: number;
 }
 
 export interface MemberJoke extends FeedItem {
@@ -136,7 +141,15 @@ export function jokeView(
     ratings: canSeeRatings ? summary : null,
     score: canSeeRatings && summary.average !== null ? bayesianScore(summary) : null,
     undoMsLeft,
+    editedAt: baton.editedAt,
+    editMsLeft: editMsLeftFor(baton, viewerId, now),
   };
+}
+
+function editMsLeftFor(baton: Baton, viewerId: MemberId | null, now: Date): number {
+  const party = viewerId === baton.targetId || viewerId === baton.giverId;
+  if (!party || baton.status !== 'active') return 0;
+  return Math.max(0, RULES.editWindowMs - (now.getTime() - Date.parse(baton.givenAt)));
 }
 
 export function memberProfile(

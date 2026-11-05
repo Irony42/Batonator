@@ -3,6 +3,17 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.8.0] — 2026-11-05
+
+La version « Errare humanum est ».
+
+### Ajouté
+
+- **Modifier une blague** : l’auteur de la blague et celui qui a mis le bâton peuvent corriger son
+  texte et son contexte pendant 24 h, depuis la page de la blague (« Modifier la blague · encore
+  23 h »). Les votes déjà faits sont conservés, et la blague affiche ensuite « modifiée ».
+  Personne d’autre ne peut la modifier, et un bâton annulé ne se modifie plus.
+
 ## [1.7.0] — 2026-11-03
 
 La version « Secret défense ».
@@ -216,6 +227,8 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.8.0]: https://github.com/Irony42/Batonator/releases/tag/v1.8.0
+[1.7.0]: https://github.com/Irony42/Batonator/releases/tag/v1.7.0
 [1.6.2]: https://github.com/Irony42/Batonator/releases/tag/v1.6.2
 [1.6.1]: https://github.com/Irony42/Batonator/releases/tag/v1.6.1
 [1.6.0]: https://github.com/Irony42/Batonator/releases/tag/v1.6.0

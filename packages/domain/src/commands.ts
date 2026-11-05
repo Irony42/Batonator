@@ -6,6 +6,7 @@ import {
   type BatonId,
   type BatonUndone,
   type DomainEvent,
+  type JokeEdited,
   type JokeHidden,
   type JokeRated,
   type JokeRevealed,
@@ -204,17 +205,9 @@ export function giveBaton(
     return fail('NOT_FOUND', 'La personne visée ne fait pas partie de l’équipe.');
   }
 
-  const quote = input.quote.trim();
-  if (quote.length < RULES.quoteMin || quote.length > RULES.quoteMax) {
-    return fail(
-      'VALIDATION',
-      `La blague doit faire entre ${RULES.quoteMin} et ${RULES.quoteMax} caractères.`,
-    );
-  }
-  const context = (input.context ?? '').trim();
-  if (context.length > RULES.contextMax) {
-    return fail('VALIDATION', `Le contexte ne doit pas dépasser ${RULES.contextMax} caractères.`);
-  }
+  const text = checkJokeText(input);
+  if (!text.ok) return text;
+  const { quote, context } = text.value;
 
   const today = utcDay(ctx.now);
   const jokeDate = input.jokeDate ?? today;
@@ -322,6 +315,65 @@ export function undoBaton(
     ...envelope(ctx, actorId),
     type: 'BatonUndone',
     data: { batonId, givenEventId: baton.givenEventId },
+  };
+  return ok([event]);
+}
+
+/** The same limits when a joke is given and when it is edited. */
+function checkJokeText(input: {
+  quote: string;
+  context?: string;
+}): Result<{ quote: string; context: string }> {
+  const quote = input.quote.trim();
+  if (quote.length < RULES.quoteMin || quote.length > RULES.quoteMax) {
+    return fail(
+      'VALIDATION',
+      `La blague doit faire entre ${RULES.quoteMin} et ${RULES.quoteMax} caractères.`,
+    );
+  }
+  const context = (input.context ?? '').trim();
+  if (context.length > RULES.contextMax) {
+    return fail('VALIDATION', `Le contexte ne doit pas dépasser ${RULES.contextMax} caractères.`);
+  }
+  return ok({ quote, context });
+}
+
+// ---------------------------------------------------------------- editing
+
+export interface EditJokeInput {
+  quote: string;
+  /** Leaving it out clears the context, like an empty field in the form. */
+  context?: string;
+}
+
+/** The author or the giver fixes the joke's text or context, within a day of the bâton. */
+export function editJoke(
+  state: State,
+  actorId: MemberId,
+  batonId: BatonId,
+  input: EditJokeInput,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const found = findActiveBaton(state, batonId);
+  if (!found.ok) return found;
+  const baton = found.value;
+  if (actorId !== baton.targetId && actorId !== baton.giverId) {
+    return fail(
+      'FORBIDDEN',
+      'Seuls l’auteur de la blague et la personne qui a mis le bâton peuvent la modifier.',
+    );
+  }
+  if (ctx.now.getTime() - Date.parse(baton.givenAt) > RULES.editWindowMs) {
+    return fail('EXPIRED', 'Trop tard pour modifier : une blague se corrige dans la journée.');
+  }
+  const text = checkJokeText(input);
+  if (!text.ok) return text;
+  const { quote, context } = text.value;
+  if (quote === baton.quote && context === baton.context) return ok([]);
+  const event: JokeEdited = {
+    ...envelope(ctx, actorId),
+    type: 'JokeEdited',
+    data: { batonId, quote, context },
   };
   return ok([event]);
 }

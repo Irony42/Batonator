@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   changeAvatar,
+  editJoke,
   giveBaton,
   giveStar,
   hideJoke,
@@ -24,6 +25,7 @@ type Op =
   | { kind: 'undo'; actor: number; pick: number }
   | { kind: 'rate'; rater: number; pick: number; value: number }
   | { kind: 'secret'; actor: number; pick: number; hide: boolean }
+  | { kind: 'edit'; actor: number; pick: number; quote: string }
   | { kind: 'link'; member: number; account: number }
   | { kind: 'star'; giver: number; target: number; reason: string }
   | { kind: 'unstar'; actor: number; pick: number }
@@ -63,6 +65,16 @@ const op: fc.Arbitrary<Op> = fc.oneof(
       actor: member,
       pick: fc.nat(),
       hide: fc.boolean(),
+    }),
+  },
+  {
+    // Only the author or the giver may edit, within a day: often enough that it happens.
+    weight: 2,
+    arbitrary: fc.record({
+      kind: fc.constant('edit' as const),
+      actor: member,
+      pick: fc.nat(),
+      quote: fc.string({ minLength: 0, maxLength: 12 }),
     }),
   },
   {
@@ -128,27 +140,29 @@ function simulate(ops: Op[]) {
             ? rateJoke(h.state, ids[o.rater]!, pick(o.pick), o.value, h.ctx)
             : o.kind === 'secret'
               ? (o.hide ? hideJoke : revealJoke)(h.state, ids[o.actor]!, pick(o.pick), h.ctx)
-              : o.kind === 'star'
-                ? giveStar(
-                    h.state,
-                    ids[o.giver]!,
-                    { targetId: ids[o.target]!, reason: o.reason },
-                    h.ctx,
-                  )
-                : o.kind === 'unstar'
-                  ? undoStar(h.state, ids[o.actor]!, pickStar(o.pick), h.ctx)
-                  : o.kind === 'link'
-                    ? linkAccount(
-                        h.state,
-                        { accountId: `acc-${o.account}`, email: `m${o.account}@shortways.com` },
-                        ids[o.member]!,
-                        h.ctx,
-                      )
-                    : o.kind === 'avatar'
-                      ? o.photo === 0
-                        ? removeAvatar(h.state, ids[o.member]!, h.ctx)
-                        : changeAvatar(h.state, ids[o.member]!, String(o.photo).repeat(64), h.ctx)
-                      : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
+              : o.kind === 'edit'
+                ? editJoke(h.state, ids[o.actor]!, pick(o.pick), { quote: o.quote }, h.ctx)
+                : o.kind === 'star'
+                  ? giveStar(
+                      h.state,
+                      ids[o.giver]!,
+                      { targetId: ids[o.target]!, reason: o.reason },
+                      h.ctx,
+                    )
+                  : o.kind === 'unstar'
+                    ? undoStar(h.state, ids[o.actor]!, pickStar(o.pick), h.ctx)
+                    : o.kind === 'link'
+                      ? linkAccount(
+                          h.state,
+                          { accountId: `acc-${o.account}`, email: `m${o.account}@shortways.com` },
+                          ids[o.member]!,
+                          h.ctx,
+                        )
+                      : o.kind === 'avatar'
+                        ? o.photo === 0
+                          ? removeAvatar(h.state, ids[o.member]!, h.ctx)
+                          : changeAvatar(h.state, ids[o.member]!, String(o.photo).repeat(64), h.ctx)
+                        : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
     if (result.ok) h.run(result);
     snapshots.push({ events: h.log.length, received: receivedByMember(h.state) });
   }

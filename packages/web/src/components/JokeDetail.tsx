@@ -1,8 +1,10 @@
+import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { RATING_LABELS, type Rating } from '@batonator/domain';
+import { RATING_LABELS, RULES, type JokeView, type Rating } from '@batonator/domain';
 import { api } from '../api';
 import { formatDay, formatScore, jokeText, plural, timeAgo } from '../format';
 import { href } from '../router';
+import { TextAreaField } from './GiveForm';
 import { RatingScale } from './RatingScale';
 
 export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
@@ -19,6 +21,7 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
       void queryClient.invalidateQueries({ queryKey: ['feed'] });
     },
   });
+  const [editing, setEditing] = useState(false);
   const secret = useMutation({
     mutationFn: (hidden: boolean) => api.setSecret(memberId, id, hidden),
     onSuccess: (view) => {
@@ -50,12 +53,25 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
         ← Tableau
       </a>
       <h1 className="sr-only">Blague de {view.target.displayName}</h1>
-      <blockquote
-        id="joke-quote"
-        className={view.quote === null ? 'postit hand is-secret' : 'postit hand'}
-      >
-        {jokeText(view.quote)}
-      </blockquote>
+      {editing ? (
+        <EditJoke
+          view={joke.data}
+          memberId={memberId}
+          onDone={(view) => {
+            if (view) queryClient.setQueryData(['baton', id, memberId], view);
+            if (view)
+              void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'baton' });
+            setEditing(false);
+          }}
+        />
+      ) : (
+        <blockquote
+          id="joke-quote"
+          className={view.quote === null ? 'postit hand is-secret' : 'postit hand'}
+        >
+          {jokeText(view.quote)}
+        </blockquote>
+      )}
       {view.secret && view.quote !== null && (
         <p className="badge secret-badge">
           🤐 Secret défense : seuls l’auteur, la personne qui a mis le bâton et les témoins la
@@ -72,6 +88,7 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
           <strong>{view.giver.displayName}</strong>
         </a>{' '}
         {timeAgo(view.givenAt)} · racontée le {formatDay(view.jokeDate)}
+        {view.editedAt && <> · modifiée {timeAgo(view.editedAt)}</>}
       </p>
       {view.context && <p className="joke-context">Contexte : {view.context}</p>}
       {view.witnesses.length > 0 && (
@@ -81,7 +98,17 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
         <p className="error">Ce bâton a été annulé, il ne compte plus.</p>
       )}
       {decides && (
-        <p>
+        <p className="row">
+          {view.editMsLeft > 0 && !editing && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={() => setEditing(true)}
+            >
+              Modifier la blague
+              <span className="muted">{` · encore ${hoursLeft(view.editMsLeft)}`}</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-ghost btn-small"
@@ -134,5 +161,67 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
         <p className="muted">La moyenne s’affiche après ton vote, pour ne pas suivre le groupe.</p>
       )}
     </article>
+  );
+}
+
+/** « 23 h », or « 12 min » in the last hour. */
+function hoursLeft(ms: number): string {
+  const minutes = Math.ceil(ms / 60_000);
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h` : `${minutes} min`;
+}
+
+/** Fixing a typo or a word: the author and the giver have a day (RULES.editWindowMs). */
+function EditJoke({
+  view,
+  memberId,
+  onDone,
+}: {
+  view: JokeView;
+  memberId: string;
+  onDone: (view: JokeView | null) => void;
+}) {
+  const [quote, setQuote] = useState(view.quote ?? '');
+  const [context, setContext] = useState(view.context ?? '');
+  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const save = useMutation({
+    mutationFn: () => api.editJoke(memberId, view.id, { quote, context }, idempotencyKey),
+    onSuccess: (updated) => onDone(updated),
+  });
+  const tooShort = quote.trim().length < RULES.quoteMin;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!tooShort) save.mutate();
+  };
+  return (
+    <form className="edit-joke" onSubmit={submit} noValidate aria-label="Modifier la blague">
+      <TextAreaField
+        id="edit-quote"
+        label="La blague, mot pour mot"
+        value={quote}
+        max={RULES.quoteMax}
+        onChange={setQuote}
+        error={tooShort ? `Écris la blague : ${RULES.quoteMin} caractères au moins.` : null}
+      />
+      <label htmlFor="edit-context">Contexte (facultatif)</label>
+      <input
+        id="edit-context"
+        maxLength={RULES.contextMax}
+        value={context}
+        onChange={(e) => setContext(e.target.value)}
+      />
+      {save.isError && (
+        <p className="error" role="alert">
+          {save.error.message}
+        </p>
+      )}
+      <div className="row end">
+        <button type="button" className="btn btn-ghost" onClick={() => onDone(null)}>
+          Annuler
+        </button>
+        <button type="submit" className="btn btn-red" disabled={save.isPending || tooShort}>
+          Enregistrer
+        </button>
+      </div>
+    </form>
   );
 }

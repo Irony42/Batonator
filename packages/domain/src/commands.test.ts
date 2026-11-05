@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { giveBaton, giveStar, joinMember, rateJoke, undoBaton, undoStar } from './commands.ts';
+import {
+  editJoke,
+  giveBaton,
+  giveStar,
+  joinMember,
+  rateJoke,
+  undoBaton,
+  undoStar,
+} from './commands.ts';
 import type { BatonGiven, DomainEvent, StarGiven } from './events.ts';
 import { DAY, RULES } from './rules.ts';
 import { harness } from './testing.ts';
@@ -370,5 +378,76 @@ describe('undoStar', () => {
     h.ctx.advance(RULES.undoWindowMs + 1);
     expect(undoStar(h.state, alex, h.starId, h.ctx)).toMatchObject({ error: { code: 'EXPIRED' } });
     expect(undoStar(h.state, alex, 'nope', h.ctx)).toMatchObject({ error: { code: 'NOT_FOUND' } });
+  });
+});
+
+describe('editJoke', () => {
+  it('lets the author and the giver fix the joke and its context for a day', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const id = give(h, alex, sam, 'Une blage');
+    const byGiver = editJoke(
+      h.state,
+      alex,
+      id,
+      { quote: '  Une blague  ', context: ' Daily ' },
+      h.ctx,
+    );
+    expect(byGiver).toMatchObject({
+      ok: true,
+      value: [
+        {
+          type: 'JokeEdited',
+          actorId: alex,
+          data: { batonId: id, quote: 'Une blague', context: 'Daily' },
+        },
+      ],
+    });
+    h.run(byGiver as never);
+    h.ctx.advance(RULES.editWindowMs);
+    expect(editJoke(h.state, sam, id, { quote: 'Une blague, mot pour mot' }, h.ctx).ok).toBe(true);
+  });
+
+  it('refuses anyone else, after a day, an undone bâton and a bad text', () => {
+    const h = team('Alex', 'Sam', 'Lou');
+    const [alex, sam, lou] = h.ids as [string, string, string];
+    const id = give(h, alex, sam);
+    expect(editJoke(h.state, lou, id, { quote: 'Une autre' }, h.ctx)).toMatchObject({
+      error: { code: 'FORBIDDEN' },
+    });
+    expect(editJoke(h.state, alex, id, { quote: 'a' }, h.ctx)).toMatchObject({
+      error: { code: 'VALIDATION' },
+    });
+    expect(
+      editJoke(
+        h.state,
+        alex,
+        id,
+        { quote: 'Une blague', context: 'x'.repeat(RULES.contextMax + 1) },
+        h.ctx,
+      ),
+    ).toMatchObject({ error: { code: 'VALIDATION' } });
+    expect(editJoke(h.state, alex, 'nope', { quote: 'Une autre' }, h.ctx)).toMatchObject({
+      error: { code: 'NOT_FOUND' },
+    });
+    h.ctx.advance(RULES.editWindowMs + 1);
+    expect(editJoke(h.state, alex, id, { quote: 'Une autre' }, h.ctx)).toMatchObject({
+      error: { code: 'EXPIRED' },
+    });
+    const undone = give(h, alex, sam, 'oups');
+    h.run(undoBaton(h.state, alex, undone, h.ctx));
+    expect(editJoke(h.state, alex, undone, { quote: 'Une autre' }, h.ctx)).toMatchObject({
+      error: { code: 'NOT_FOUND' },
+    });
+  });
+
+  it('records nothing when the text does not change', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const id = give(h, alex, sam, 'Une blague');
+    expect(editJoke(h.state, alex, id, { quote: ' Une blague ', context: '' }, h.ctx)).toEqual({
+      ok: true,
+      value: [],
+    });
   });
 });

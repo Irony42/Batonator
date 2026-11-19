@@ -109,11 +109,22 @@ export type AvatarChanged = Envelope<'AvatarChanged', { memberId: MemberId; avat
 /** Back to the initials. */
 export type AvatarRemoved = Envelope<'AvatarRemoved', { memberId: MemberId }>;
 
+/**
+ * A member chooses what their page shows first: up to three badges pinned in the showcase, and
+ * the badge whose title goes under their name. Badges themselves are never recorded: they are
+ * computed from the log (achievements.ts). This event only records a choice.
+ */
+export type ShowcaseChanged = Envelope<
+  'ShowcaseChanged',
+  { memberId: MemberId; pinned: string[]; title: string | null }
+>;
+
 export type DomainEvent =
   | MemberJoined
   | MemberLinked
   | AvatarChanged
   | AvatarRemoved
+  | ShowcaseChanged
   | BatonGiven
   | BatonUndone
   | JokeRated
@@ -143,6 +154,7 @@ const EVENT_TYPE_NAMES: { [T in EventType]: T } = {
   StarUndone: 'StarUndone',
   AvatarChanged: 'AvatarChanged',
   AvatarRemoved: 'AvatarRemoved',
+  ShowcaseChanged: 'ShowcaseChanged',
 };
 
 export const EVENT_TYPES: readonly EventType[] = Object.values(EVENT_TYPE_NAMES);

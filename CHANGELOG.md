@@ -3,6 +3,31 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+La version « Salle des trophées ».
+
+### Ajouté
+
+- **Badges** : une quarantaine de trophées pour les petits blagueurs les plus investis, calculés à
+  partir de tout l’historique : le Bûcheron (de la Brindille à la Forêt domaniale), Hat-trick,
+  À encadrer, Juge implacable, Lundi matin, Papillote d’or… certains à niveaux, quelques-uns
+  secrets (une énigme tant que personne ne les a trouvés). Chacun montre combien de membres de
+  l’équipe l’ont.
+- **Vitrine et salle des trophées** sur la page d’un membre : trois badges épinglés, puis tous les
+  badges, avec la progression vers le prochain niveau. « Modifier ma vitrine » choisit les badges
+  épinglés et le titre affiché sous son nom.
+- « Nouveau badge ! » : un petit message, qui ne bloque rien, quand on en décroche un. La première
+  visite dit combien on en avait déjà sans le savoir.
+- Le badge le plus rare de chacun à côté de son nom, dans le classement.
+- Chaque thème habille les badges à sa façon : feutre (Tableau), pin’s émaillé (Shortways),
+  pixels (Arcade néon), tampon (Néo-brutal), sticker (Album de stickers).
+
+### Modifié
+
+- **Les séries comptent en jours ouvrés** : un samedi ou un dimanche sans bâton ne casse plus la
+  série en cours, ni le record du calendrier, ni celui du Rewind.
+
 ## [1.10.0] — 2026-11-19
 
 La version « Dans le bon sens ».

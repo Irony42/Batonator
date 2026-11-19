@@ -13,6 +13,7 @@ import { GiveStar } from './components/GiveStar';
 import { IdentityPicker } from './components/IdentityPicker';
 import { JokeDetail } from './components/JokeDetail';
 import { MemberPage } from './components/MemberPage';
+import { BadgeToast } from './components/badges/BadgeToast';
 import { PackComplete } from './components/PackComplete';
 import { RewindList } from './components/RewindList';
 import { RewindPlayer } from './components/RewindPlayer';
@@ -228,6 +229,7 @@ export function App() {
           }}
         />
       )}
+      {identified && memberId && <BadgeToast key={memberId} memberId={memberId} />}
       {given && memberId && (
         <UndoToast key={given.item.id} memberId={memberId} given={given} onDone={clearGiven} />
       )}

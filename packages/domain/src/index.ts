@@ -11,6 +11,7 @@ export * from './time.ts';
 export * from './exports.ts';
 export * from './stats.ts';
 export * from './calendar.ts';
+export * from './achievements.ts';
 export * from './rewind.ts';
 export * from './rewindCard.ts';
 export * from './integrity.ts';

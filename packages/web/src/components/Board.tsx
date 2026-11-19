@@ -19,6 +19,11 @@ interface Props {
 /** The home page: a bento of tiles, each theme dresses them its own way. */
 export function Board({ memberId, litRow = null, onGive, onStar }: Props) {
   const board = useQuery({ queryKey: ['board'], queryFn: api.board, refetchInterval: 15_000 });
+  const badges = useQuery({
+    queryKey: ['team-achievements'],
+    queryFn: api.teamAchievements,
+    refetchInterval: 30_000,
+  });
   const leader = board.data?.[0]?.received ? board.data[0] : null;
 
   return (
@@ -29,6 +34,7 @@ export function Board({ memberId, litRow = null, onGive, onStar }: Props) {
 
       <Ranking
         rows={board.data}
+        badges={badges.data}
         loading={board.isPending}
         failed={board.isError}
         memberId={memberId}

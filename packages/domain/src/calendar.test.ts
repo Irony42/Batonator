@@ -71,9 +71,22 @@ describe('longestStreak', () => {
   it('finds the longest run of consecutive days', () => {
     expect(longestStreak([])).toBe(0);
     expect(longestStreak(['2026-10-01'])).toBe(1);
+    expect(longestStreak(['2026-09-29', '2026-09-30', '2026-10-01', '2026-09-30'])).toBe(3);
+    expect(longestStreak(['2026-09-29', '2026-10-01'])).toBe(1);
+  });
+
+  it('does not break on a weekend: nobody works, nobody jokes', () => {
+    // Wednesday, Thursday, Friday, then Monday: the empty Saturday and Sunday do not count.
     expect(
       longestStreak(['2026-10-05', '2026-09-30', '2026-10-01', '2026-10-02', '2026-10-05']),
-    ).toBe(3);
+    ).toBe(4);
+    // Thursday then Monday: the Friday was a working day without a bâton.
+    expect(longestStreak(['2026-10-01', '2026-10-05'])).toBe(1);
+  });
+
+  it('still counts a weekend day that has a bâton', () => {
+    // Friday, Saturday, Monday.
+    expect(longestStreak(['2026-10-02', '2026-10-03', '2026-10-05'])).toBe(3);
     expect(longestStreak(['2026-02-28', '2026-03-01'])).toBe(2);
   });
 });

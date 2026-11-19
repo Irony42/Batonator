@@ -16,6 +16,13 @@ export interface Member {
   email?: string;
   /** SHA-256 of the profile photo (AvatarChanged), unset for the initials. */
   avatarHash?: string;
+  /** Badges pinned on their page and the one whose title they wear (ShowcaseChanged). */
+  showcase?: Showcase;
+}
+
+export interface Showcase {
+  pinned: string[];
+  title: string | null;
 }
 
 export interface Baton {
@@ -35,6 +42,8 @@ export interface Baton {
   editedAt: string | null;
   /** One rating per member, last value wins, on today's scale (5 = best). */
   ratings: Map<MemberId, Rating>;
+  /** When each member first rated it (JokeRated), for the badges. */
+  ratedAt: Map<MemberId, string>;
 }
 
 export interface Star {
@@ -54,6 +63,8 @@ export interface State {
   stars: Map<StarId, Star>;
   /** Sign-in account id → member. */
   accounts: Map<string, MemberId>;
+  /** How many times each member changed a rating already given (RatingChanged). */
+  ratingChanges: Map<MemberId, number>;
   eventCount: number;
 }
 
@@ -63,6 +74,7 @@ export function emptyState(): State {
     batons: new Map(),
     stars: new Map(),
     accounts: new Map(),
+    ratingChanges: new Map(),
     eventCount: 0,
   };
 }
@@ -109,6 +121,7 @@ export function apply(state: State, event: DomainEvent): void {
         hidden: false,
         editedAt: null,
         ratings: new Map(),
+        ratedAt: new Map(),
       });
       break;
     case 'BatonUndone': {
@@ -130,9 +143,18 @@ export function apply(state: State, event: DomainEvent): void {
     case 'JokeRated':
     case 'RatingChanged': {
       const baton = mustGetBaton(state, event.data.batonId, event.type);
-      baton.ratings.set(event.data.raterId, ratingOf(event, event.data.value));
+      const { raterId } = event.data;
+      baton.ratings.set(raterId, ratingOf(event, event.data.value));
+      if (event.type === 'JokeRated') baton.ratedAt.set(raterId, event.occurredAt);
+      else state.ratingChanges.set(raterId, (state.ratingChanges.get(raterId) ?? 0) + 1);
       break;
     }
+    case 'ShowcaseChanged':
+      mustGetMember(state, event.data.memberId, event.type).showcase = {
+        pinned: [...event.data.pinned],
+        title: event.data.title,
+      };
+      break;
     case 'StarGiven':
       state.stars.set(event.data.starId, {
         id: event.data.starId,

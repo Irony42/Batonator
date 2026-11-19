@@ -3,7 +3,9 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.10.0] — 2026-11-19
+
+La version « Dans le bon sens ».
 
 ### Modifié
 

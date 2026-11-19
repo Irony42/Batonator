@@ -21,7 +21,9 @@ const giveBody = z.object({
   witnesses: z.array(z.string()).optional(),
   secret: z.boolean().optional(),
 });
-const rateBody = z.object({ value: z.number() });
+// `score` since the scale was turned around (5 = best, docs/adr/0009). A page loaded before that
+// still sends `value` on the old scale: refused, so its vote is not read upside down.
+const rateBody = z.union([z.object({ score: z.number() }), z.object({ value: z.number() })]);
 const editBody = z.object({ quote: z.string(), context: z.string().optional() });
 
 /** Bâtons: the board, the feed, giving, undoing, editing, rating and secret défense. */
@@ -109,9 +111,16 @@ export function batonRoutes(r: Routes, onBatonGiven?: (batonId: string) => void)
     if (!raterId) return fail(c, 'UNAUTHENTICATED', 'Choisis qui tu es pour noter.');
     const input = await body(c, rateBody);
     if (!input) return fail(c, 'VALIDATION', 'La note va de 1 à 5.');
+    if (!('score' in input)) {
+      return fail(
+        c,
+        'VALIDATION',
+        'Les notes ont changé de sens (5 = la meilleure blague) : recharge la page pour voter.',
+      );
+    }
     const batonId = c.req.param('id');
     const result = service.execute((state, ctx) =>
-      rateJoke(state, raterId, batonId, input.value, ctx),
+      rateJoke(state, raterId, batonId, input.score, ctx),
     );
     if (!result.ok) return fail(c, result.error.code, result.error.message);
     return c.json(jokeView(service.state, batonId, raterId, service.now()));

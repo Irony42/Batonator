@@ -3,7 +3,7 @@ import { memberView, type MemberView } from './members.ts';
 import { addDays, RULES, utcDay } from './rules.ts';
 import type { Baton, State } from './state.ts';
 
-// Ratings, the Bayesian score and the Top 10. Plain JSON, no Map.
+// Ratings, the Bayesian score and the two Top 10s. Plain JSON, no Map.
 
 export interface RatingSummary {
   count: number;
@@ -15,6 +15,11 @@ export interface RatingSummary {
 export type TopPeriod = 'week' | 'month' | 'year' | 'all';
 
 export const TOP_PERIODS: readonly TopPeriod[] = ['week', 'month', 'year', 'all'];
+
+/** The worst jokes (lowest scores) or the best ones (highest scores). */
+export type TopKind = 'worst' | 'best';
+
+export const TOP_KINDS: readonly TopKind[] = ['worst', 'best'];
 
 export interface TopEntry {
   rank: number;
@@ -65,7 +70,8 @@ export function ratingSummary(baton: Baton): RatingSummary {
 }
 
 /**
- * Bayesian average: a joke with one vote of 5 does not beat a joke at 3.9 with 12 votes.
+ * Bayesian average: a joke with one vote of 5 does not beat a joke at 3.9 with 12 votes, and one
+ * vote of 1 does not sink below a joke at 1.6 with 12 votes.
  * score = (v / (v + m)) * R + (m / (v + m)) * C
  */
 export function bayesianScore(
@@ -78,8 +84,10 @@ export function bayesianScore(
   return (v / (v + m)) * r + (m / (v + m)) * c;
 }
 
-export function top(state: State, period: TopPeriod, now: Date): TopEntry[] {
+export function top(state: State, period: TopPeriod, now: Date, kind: TopKind): TopEntry[] {
   const inPeriod = periodFilter(period, now);
+  // Worst first for 'worst', best first for 'best'. Ties: more votes, then the newest joke.
+  const direction = kind === 'best' ? 1 : -1;
   return [...state.batons.values()]
     .filter((b) => b.status === 'active' && !b.hidden && inPeriod(b.jokeDate))
     .map((b) => ({ baton: b, summary: ratingSummary(b) }))
@@ -87,7 +95,7 @@ export function top(state: State, period: TopPeriod, now: Date): TopEntry[] {
     .map(({ baton, summary }) => ({ baton, summary, score: bayesianScore(summary) }))
     .sort(
       (a, b) =>
-        b.score - a.score ||
+        direction * (b.score - a.score) ||
         b.summary.count - a.summary.count ||
         b.baton.jokeDate.localeCompare(a.baton.jokeDate) ||
         b.baton.givenAt.localeCompare(a.baton.givenAt),

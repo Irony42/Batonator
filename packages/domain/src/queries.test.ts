@@ -219,19 +219,34 @@ describe('top', () => {
     values.forEach((value, i) => s.rate(raters[i]!, id, value));
   }
 
-  it('ranks by Bayesian score and needs at least 4 votes', () => {
+  it('ranks the best jokes by Bayesian score and needs at least 4 votes', () => {
     const s = setup();
-    const legendary = s.give('Alex', 'Sam', 'légendaire');
-    const meh = s.give('Sam', 'Alex', 'bof');
+    const funny = s.give('Alex', 'Sam', 'drôle');
+    const awful = s.give('Sam', 'Alex', 'nulle');
     const few = s.give('Alex', 'Sam', 'trop peu de votes');
-    rateMany(s, legendary, [5, 5, 5, 4, 5]);
-    rateMany(s, meh, [2, 1, 2, 2]);
+    rateMany(s, funny, [5, 5, 5, 4, 5]);
+    rateMany(s, awful, [2, 1, 2, 2]);
     rateMany(s, few, [5, 5, 5]);
 
-    const entries = top(s.state, 'all', s.ctx.now);
-    expect(entries.map((e) => e.quote)).toEqual(['légendaire', 'bof']);
-    expect(entries[0]).toMatchObject({ rank: 1, votes: 5, average: 4.8, label: 'Infect' });
+    const entries = top(s.state, 'all', s.ctx.now, 'best');
+    expect(entries.map((e) => e.quote)).toEqual(['drôle', 'nulle']);
+    expect(entries[0]).toMatchObject({ rank: 1, votes: 5, average: 4.8, label: 'Pas mal' });
     expect(entries[0]!.score).toBeCloseTo((5 / 8) * 4.8 + (3 / 8) * 3);
+  });
+
+  it('ranks the worst jokes first in the other Top 10: lowest score wins', () => {
+    const s = setup();
+    const funny = s.give('Alex', 'Sam', 'drôle');
+    const awful = s.give('Sam', 'Alex', 'nulle');
+    const few = s.give('Alex', 'Sam', 'trop peu de votes');
+    rateMany(s, funny, [5, 5, 5, 4, 5]);
+    rateMany(s, awful, [1, 1, 2, 1, 1]);
+    rateMany(s, few, [1, 1, 1]);
+
+    const entries = top(s.state, 'all', s.ctx.now, 'worst');
+    expect(entries.map((e) => e.quote)).toEqual(['nulle', 'drôle']);
+    expect(entries[0]).toMatchObject({ rank: 1, votes: 5, average: 1.2, label: 'Pourrie' });
+    expect(entries[0]!.score).toBeCloseTo((5 / 8) * 1.2 + (3 / 8) * 3);
   });
 
   it('breaks ties on votes, then on the most recent joke', () => {
@@ -246,11 +261,13 @@ describe('top', () => {
     s.rate('Camille', moreVotes, 3);
     s.rate('Jo', moreVotes, 3);
     s.rate('Max', moreVotes, 3);
-    expect(top(s.state, 'all', s.ctx.now).map((e) => e.quote)).toEqual([
-      'plus de votes',
-      'récente',
-      'ancienne',
-    ]);
+    for (const kind of ['worst', 'best'] as const) {
+      expect(top(s.state, 'all', s.ctx.now, kind).map((e) => e.quote)).toEqual([
+        'plus de votes',
+        'récente',
+        'ancienne',
+      ]);
+    }
   });
 
   it('filters by period on the joke date and ignores undone bâtons', () => {
@@ -264,7 +281,7 @@ describe('top', () => {
     s.run(undoBaton(s.state, s.id('Max'), undone, s.ctx));
 
     const quotes = (period: 'week' | 'month' | 'year' | 'all') =>
-      top(s.state, period, s.ctx.now)
+      top(s.state, period, s.ctx.now, 'best')
         .map((e) => e.quote)
         .sort();
     expect(quotes('week')).toEqual(['cette semaine', 'le mois dernier']);
@@ -280,7 +297,8 @@ describe('top', () => {
       rateMany(s, id, [4, 4, 4, 4]);
       s.ctx.advance(DAY);
     }
-    expect(top(s.state, 'all', s.ctx.now)).toHaveLength(RULES.topSize);
+    expect(top(s.state, 'all', s.ctx.now, 'worst')).toHaveLength(RULES.topSize);
+    expect(top(s.state, 'all', s.ctx.now, 'best')).toHaveLength(RULES.topSize);
   });
 });
 
@@ -388,6 +406,6 @@ describe('context before the joke', () => {
     expect(items.find((j) => j.id === id)?.context).toBe(context);
     expect(items.find((j) => j.id === plain)?.context).toBe('');
     expect(memberProfile(s.state, s.id('Sam'), s.id('Max'))!.jokes[0]?.context).toBe(context);
-    expect(top(s.state, 'all', s.ctx.now)[0]).toMatchObject({ id, context });
+    expect(top(s.state, 'all', s.ctx.now, 'best')[0]).toMatchObject({ id, context });
   });
 });

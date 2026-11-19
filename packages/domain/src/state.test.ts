@@ -37,6 +37,94 @@ describe('apply', () => {
   });
 });
 
+describe('rating scale (docs/adr/0009)', () => {
+  const joke: DomainEvent[] = [
+    { ...base, eventId: 'e1', type: 'MemberJoined', data: { memberId: 'm1', displayName: 'Sam' } },
+    { ...base, eventId: 'e2', type: 'MemberJoined', data: { memberId: 'm2', displayName: 'Lou' } },
+    { ...base, eventId: 'e3', type: 'MemberJoined', data: { memberId: 'm3', displayName: 'Noé' } },
+    {
+      ...base,
+      eventId: 'e4',
+      type: 'BatonGiven',
+      data: {
+        batonId: 'b1',
+        targetId: 'm1',
+        giverId: 'm2',
+        quote: 'blague',
+        context: '',
+        jokeDate: '2026-10-06',
+        witnesses: [],
+      },
+    },
+  ];
+
+  it('reads a version 1 rating upside down: 5 was the worst joke, it is now 1', () => {
+    const state = replay([
+      ...joke,
+      {
+        ...base,
+        eventId: 'e5',
+        type: 'JokeRated',
+        data: { batonId: 'b1', raterId: 'm2', value: 5 },
+      },
+      {
+        ...base,
+        eventId: 'e6',
+        type: 'JokeRated',
+        data: { batonId: 'b1', raterId: 'm3', value: 4 },
+      },
+      {
+        ...base,
+        eventId: 'e7',
+        type: 'RatingChanged',
+        data: { batonId: 'b1', raterId: 'm3', value: 2, previous: 4 },
+      },
+    ]);
+    const ratings = state.batons.get('b1')!.ratings;
+    expect(ratings.get('m2')).toBe(1);
+    expect(ratings.get('m3')).toBe(4);
+  });
+
+  it('reads a version 2 rating as it is: 5 is the best joke', () => {
+    const v2 = { ...base, schemaVersion: 2 as const };
+    const state = replay([
+      ...joke,
+      { ...v2, eventId: 'e5', type: 'JokeRated', data: { batonId: 'b1', raterId: 'm2', value: 5 } },
+      {
+        ...v2,
+        eventId: 'e6',
+        type: 'RatingChanged',
+        data: { batonId: 'b1', raterId: 'm2', value: 2, previous: 5 },
+      },
+      { ...v2, eventId: 'e7', type: 'JokeRated', data: { batonId: 'b1', raterId: 'm3', value: 5 } },
+    ]);
+    const ratings = state.batons.get('b1')!.ratings;
+    expect(ratings.get('m2')).toBe(2);
+    expect(ratings.get('m3')).toBe(5);
+  });
+
+  it('mixes both versions: a vote changed after the switch is read on the new scale', () => {
+    const state = replay([
+      ...joke,
+      {
+        ...base,
+        eventId: 'e5',
+        type: 'JokeRated',
+        data: { batonId: 'b1', raterId: 'm2', value: 5 },
+      },
+      {
+        ...base,
+        schemaVersion: 2,
+        eventId: 'e6',
+        type: 'RatingChanged',
+        // `previous` is on the new scale too: the projection already held 1.
+        data: { batonId: 'b1', raterId: 'm2', value: 3, previous: 1 },
+      },
+    ]);
+    expect(state.batons.get('b1')!.ratings.get('m2')).toBe(3);
+  });
+});
+
 describe('dates', () => {
   it('works on UTC days', () => {
     expect(utcDay('2026-10-06T23:30:00.000+02:00')).toBe('2026-10-06');

@@ -1,8 +1,8 @@
 # Batonator — instructions for coding agents
 
 Batonator is the dev team's tally board of bad jokes. When someone tells a bad joke, a teammate gives
-them a **bâton** (a tally mark). Teammates rate the joke on the **Indice de Pourritude** (1–5), and the
-worst jokes make the **Top 10**. UI copy is French; code, comments and commit messages are English.
+them a **bâton** (a tally mark). Teammates rate the joke from 1 (worst) to 5 (best), and the worst
+and the best jokes make two **Top 10**s. UI copy is French; code, comments and commit messages are English.
 
 The one promise of this app: **never lose the count.** Read the invariants before changing anything.
 

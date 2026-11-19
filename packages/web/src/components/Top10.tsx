@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RULES, type TopEntry, type TopPeriod } from '@batonator/domain';
+import { RULES, type TopEntry, type TopKind, type TopPeriod } from '@batonator/domain';
 import { api } from '../api';
 import { formatScore, plural } from '../format';
 import { href } from '../router';
@@ -13,17 +13,46 @@ const PERIODS: { value: TopPeriod; label: string }[] = [
   { value: 'all', label: 'Depuis le début' },
 ];
 
-export function Top10() {
+const KINDS: { value: TopKind; label: string; title: string; href: string }[] = [
+  {
+    value: 'worst',
+    label: 'Les plus pourries 🤢',
+    title: 'Top 10 des blagues les plus pourries',
+    href: href.top,
+  },
+  {
+    value: 'best',
+    label: 'Les meilleures 🏆',
+    title: 'Top 10 des meilleures blagues',
+    href: href.topBest,
+  },
+];
+
+/** The two rankings: worst jokes (lowest scores) and best jokes (highest scores). */
+export function Top10({ kind }: { kind: TopKind }) {
   const [period, setPeriod] = useState<TopPeriod>('all');
-  const top = useQuery({ queryKey: ['top', period], queryFn: () => api.top(period) });
+  const top = useQuery({ queryKey: ['top', kind, period], queryFn: () => api.top(period, kind) });
+  const current = KINDS.find((k) => k.value === kind) ?? KINDS[0]!;
   const podium = top.data?.slice(0, 3) ?? [];
   const rest = top.data?.slice(3) ?? [];
 
   return (
     <section className="panel" aria-labelledby="top-title">
       <h1 id="top-title" className="hand">
-        Top 10 des blagues les plus pourries
+        {current.title}
       </h1>
+      <nav className="tabs" aria-label="Classement">
+        {KINDS.map((k) => (
+          <a
+            key={k.value}
+            href={k.href}
+            className={`tab top-kind${kind === k.value ? ' tab-on' : ''}`}
+            aria-current={kind === k.value ? 'page' : undefined}
+          >
+            {k.label}
+          </a>
+        ))}
+      </nav>
       <div className="tabs" role="tablist" aria-label="Période">
         {PERIODS.map((p) => (
           <button

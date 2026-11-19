@@ -3,6 +3,20 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Modifié
+
+- **Les notes changent de sens** : 1 pour la blague la plus nulle, 5 pour la meilleure (« Nulle à
+  pleurer », « Pourrie », « Bof », « Pas mal », « Drôle, en vrai »). Les votes déjà donnés sont
+  convertis (un ancien 5 « Légendaire » devient un 1), rien n’est perdu.
+- **Deux Top 10** : les blagues les plus pourries (les pires notes) et les meilleures blagues,
+  chacun à son adresse (`#/top` et `#/top/meilleures`).
+- Rewind : la blague signature et la blague de la période sont les pires notes, et l’équipe a
+  aussi sa meilleure blague du mois ou de l’année.
+- Une page ouverte avant la mise à jour ne peut plus voter : elle demande de recharger, pour ne
+  pas enregistrer une note à l’envers.
+
 ## [1.9.0] — 2026-11-05
 
 La version « Mise en situation ».

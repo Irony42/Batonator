@@ -24,19 +24,19 @@ function story() {
     h.run(rateJoke(h.state, id(rater), batonId, value, h.ctx));
 
   const s1 = give('Alex', 'Sam', 's1');
-  rate('Camille', s1, 5);
-  rate('Noé', s1, 5);
-  rate('Lou', s1, 4);
+  rate('Camille', s1, 1);
+  rate('Noé', s1, 1);
+  rate('Lou', s1, 2);
   const s2 = give('Camille', 'Sam', 's2');
-  rate('Alex', s2, 1);
-  rate('Noé', s2, 5);
-  rate('Lou', s2, 1);
+  rate('Alex', s2, 5);
+  rate('Noé', s2, 1);
+  rate('Lou', s2, 5);
   h.ctx.advance(DAY);
   const s3 = give('Noé', 'Sam', 's3');
-  rate('Alex', s3, 2);
+  rate('Alex', s3, 4);
   give('Sam', 'Alex', 'a1');
   const a2 = give('Lou', 'Alex', 'a2');
-  rate('Sam', a2, 4);
+  rate('Sam', a2, 2);
   const undone = give('Lou', 'Camille', 'annulée');
   h.run(undoBaton(h.state, id('Lou'), undone, h.ctx));
   h.ctx.advance(DAY);
@@ -71,19 +71,19 @@ describe('rewind', () => {
     expect(r.busiestHour).toBe(11);
     expect(r.duo).toMatchObject({ member: { displayName: 'Alex' }, exchanged: 2 });
     expect(r.ratingsGiven).toBe(1);
-    expect(r.averageGiven).toBe(4);
+    expect(r.averageGiven).toBe(2);
     expect(r.archetype.code).toBe('recidiviste');
   });
 
-  it('picks the signature joke (best score) and the most divisive one', () => {
+  it('picks the signature joke (lowest score) and the most divisive one', () => {
     const s = story();
     const r = rewind(s.state, s.id('Sam'), SEPTEMBER, s.ctx.now)!;
     expect(r.worstJoke).toMatchObject({ id: s.s1, quote: 'blague s1', votes: 3 });
-    expect(r.worstJoke?.average).toBeCloseTo(14 / 3);
+    expect(r.worstJoke?.average).toBeCloseTo(4 / 3);
     expect(r.divisiveJoke).toMatchObject({ id: s.s2, quote: 'blague s2' });
   });
 
-  it('gives the team picture: total, podium, joke of the period', () => {
+  it('gives the team picture: total, podium, worst and best jokes of the period', () => {
     const s = story();
     const r = rewind(s.state, s.id('Sam'), SEPTEMBER, s.ctx.now)!;
     expect(r.team.total).toBe(6);
@@ -92,6 +92,8 @@ describe('rewind', () => {
       ['Alex', 2],
     ]);
     expect(r.team.jokeOfPeriod?.id).toBe(s.s1);
+    // s2 (5, 1, 5) beats s3 (one 4): the Bayesian score does not trust a single vote.
+    expect(r.team.bestJoke?.id).toBe(s.s2);
   });
 
   it('covers the whole year, current month included', () => {
@@ -207,7 +209,7 @@ describe('archetypes', () => {
       ['E', 'A'],
     ]) {
       const joke = t.give(giver!, target!);
-      t.run(rateJoke(t.state, t.id('Juge'), joke, 5, t.ctx));
+      t.run(rateJoke(t.state, t.id('Juge'), joke, 1, t.ctx));
     }
     expect(t.archetype('Juge')).toBe('juge');
     expect(t.archetype('Honnête')).toBe('honnete');

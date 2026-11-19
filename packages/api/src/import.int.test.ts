@@ -79,4 +79,20 @@ describe('POST /api/admin/import (one-time migration)', () => {
     expect((await importLog(app, '')).status).toBe(422);
     expect(store.count()).toBe(0);
   });
+
+  it('refuses events without a schema version: a rating would be read on the wrong scale', async () => {
+    const { ndjson } = await localExport();
+    const { app, store } = boot();
+    const unversioned = ndjson
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => {
+        const event = JSON.parse(line) as Record<string, unknown>;
+        delete event.schemaVersion;
+        return JSON.stringify(event);
+      })
+      .join('\n');
+    expect((await importLog(app, unversioned)).status).toBe(422);
+    expect(store.count()).toBe(0);
+  });
 });

@@ -126,10 +126,10 @@ describe('Board', () => {
     expect(
       within(recent).queryByRole('group', { name: 'Noter « C’est un must. Elon MUST »' }),
     ).not.toBeInTheDocument();
-    await userEvent.click(within(scale).getByRole('button', { name: '4 sur 5 : Infect' }));
+    await userEvent.click(within(scale).getByRole('button', { name: '4 sur 5 : Pas mal' }));
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/batons/b-1/rating',
-      expect.objectContaining({ method: 'PUT', body: JSON.stringify({ value: 4 }) }),
+      expect.objectContaining({ method: 'PUT', body: JSON.stringify({ score: 4 }) }),
     );
   });
 

@@ -5,8 +5,10 @@ import {
   parseRewindKey,
   rewind,
   timeStats,
+  TOP_KINDS,
   TOP_PERIODS,
   top,
+  type TopKind,
   type TopPeriod,
 } from '@batonator/domain';
 import type { Routes } from './context.ts';
@@ -14,7 +16,7 @@ import type { Routes } from './context.ts';
 /** One year of bâtons, like a GitHub contribution graph. */
 const CALENDAR_WEEKS = 53;
 
-/** Read-only views computed from the log: calendar, Rewind, stats, Top 10. */
+/** Read-only views computed from the log: calendar, Rewind, stats, the two Top 10s. */
 export function insightRoutes({ api, service, whoAmI, fail }: Routes) {
   api.get('/calendar', (c) => {
     const member = c.req.query('member') || null;
@@ -47,6 +49,8 @@ export function insightRoutes({ api, service, whoAmI, fail }: Routes) {
   api.get('/top', (c) => {
     const period = (c.req.query('period') ?? 'all') as TopPeriod;
     if (!TOP_PERIODS.includes(period)) return fail(c, 'VALIDATION', 'Période inconnue.');
-    return c.json(top(service.state, period, service.now()));
+    const kind = (c.req.query('kind') ?? 'worst') as TopKind;
+    if (!TOP_KINDS.includes(kind)) return fail(c, 'VALIDATION', 'Classement inconnu.');
+    return c.json(top(service.state, period, service.now(), kind));
   });
 }

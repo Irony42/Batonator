@@ -1,5 +1,6 @@
 import {
   isRating,
+  RATING_SCHEMA_VERSION,
   type AvatarChanged,
   type AvatarRemoved,
   type BatonGiven,
@@ -513,14 +514,11 @@ export function rateJoke(
   const previous = baton.ratings.get(raterId);
   if (previous === value) return ok([]);
 
+  const head = { ...envelope(ctx, raterId), schemaVersion: RATING_SCHEMA_VERSION };
   const event: JokeRated | RatingChanged =
     previous === undefined
-      ? { ...envelope(ctx, raterId), type: 'JokeRated', data: { batonId, raterId, value } }
-      : {
-          ...envelope(ctx, raterId),
-          type: 'RatingChanged',
-          data: { batonId, raterId, value, previous },
-        };
+      ? { ...head, type: 'JokeRated', data: { batonId, raterId, value } }
+      : { ...head, type: 'RatingChanged', data: { batonId, raterId, value, previous } };
   return ok([event]);
 }
 

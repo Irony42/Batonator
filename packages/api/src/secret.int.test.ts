@@ -112,7 +112,7 @@ describe('secret défense (#83)', () => {
     for (const rater of ['camille', 'noe']) {
       const res = await t.call('PUT', `/batons/${t.batonId}/rating`, {
         as: rater,
-        body: { value: 4 },
+        body: { score: 4 },
       });
       expect(res.status).toBe(403);
     }

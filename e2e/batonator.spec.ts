@@ -198,29 +198,34 @@ test('lets the author fix the joke the same day, not a witness', async ({ page: 
   await expect(page.getByText(/modifiée/)).toBeVisible();
 });
 
-test('rates a joke, then sees the average and the Top 10', async ({ page, team }) => {
+test('rates a joke, then sees the average and the two Top 10s', async ({ page, team }) => {
   const [alex, sam, a, b, c, rater] = await Promise.all(
     ['Alex', 'Sam', 'Camille', 'Noé', 'Lou', 'Jo'].map((n) => team.join(n)),
   );
   const quote = `Une blague notée ${team.name('')}`.trim();
   const baton = await team.give(alex!.id, sam!.id, quote);
-  for (const voter of [a!, b!, c!]) await team.rate(voter.id, baton.id, 5);
+  for (const voter of [a!, b!, c!]) await team.rate(voter.id, baton.id, 1);
 
   await openAs(page, rater!.id, `/#/blague/${baton.id}`);
   await expect(page.getByText('La moyenne s’affiche après ton vote')).toBeVisible();
-  await page.getByRole('button', { name: /^4 sur 5/ }).click();
-  await expect(page.getByRole('button', { name: /^4 sur 5/ })).toHaveAttribute(
+  await page.getByRole('button', { name: /^2 sur 5/ }).click();
+  await expect(page.getByRole('button', { name: /^2 sur 5/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await expect(page.getByRole('status')).toContainText('Ta note : 4/5 · Infect');
+  await expect(page.getByRole('status')).toContainText('Ta note : 2/5 · Pourrie');
   await expect(page.getByText('4 votes')).toBeVisible();
 
+  // Low marks: the joke is in the Top 10 of the worst ones.
   await page.getByRole('link', { name: 'Top 10' }).click();
   await expect(
     page.getByRole('heading', { name: 'Top 10 des blagues les plus pourries' }),
   ).toBeVisible();
   await expect(page.getByText(`« ${quote} »`)).toBeVisible();
+
+  await page.getByRole('link', { name: /Les meilleures/ }).click();
+  await expect(page).toHaveURL(/#\/top\/meilleures$/);
+  await expect(page.getByRole('heading', { name: 'Top 10 des meilleures blagues' })).toBeVisible();
 });
 
 test('lets the one who gave the bâton rate the joke too (#67)', async ({ page, team }) => {
@@ -233,7 +238,7 @@ test('lets the one who gave the bâton rate the joke too (#67)', async ({ page, 
   await openAs(page, alex.id, `/#/blague/${baton.id}`);
   await expect(page.getByText('La moyenne s’affiche après ton vote')).toBeVisible();
   await page.getByRole('button', { name: /^3 sur 5/ }).click();
-  await expect(page.getByRole('status')).toContainText('Ta note : 3/5 · Pourri');
+  await expect(page.getByRole('status')).toContainText('Ta note : 3/5 · Bof');
   await expect(page.getByText('2 votes')).toBeVisible();
 });
 
@@ -250,7 +255,7 @@ test('rates the recent jokes waiting for my vote right from the list', async ({ 
   const joke = panel.getByText(`« ${quote} »`);
   await expect(joke).toBeVisible();
   const scale = panel.getByRole('group', { name: `Noter « ${quote} »` });
-  await scale.getByRole('button', { name: '5 sur 5 : Légendaire, à encadrer' }).click();
+  await scale.getByRole('button', { name: '5 sur 5 : Drôle, en vrai' }).click();
   // Rated: the joke stays in the list, its scale goes.
   await expect(scale).toBeHidden();
   await expect(joke).toBeVisible();
@@ -263,19 +268,13 @@ test('explains each rating value before voting', async ({ page, team }) => {
   const baton = await team.give(alex.id, sam.id, 'blague à expliquer');
   await openAs(page, lou.id, `/#/blague/${baton.id}`);
 
-  const scale = page.getByRole('group', { name: 'À quel point c’est pourri ?' });
-  for (const label of [
-    'Ça passe… presque drôle',
-    'Mou du genou',
-    'Pourri',
-    'Infect',
-    'Légendaire, à encadrer',
-  ]) {
+  const scale = page.getByRole('group', { name: 'Elle vaut combien, cette blague ?' });
+  for (const label of ['Nulle à pleurer', 'Pourrie', 'Bof', 'Pas mal', 'Drôle, en vrai']) {
     await expect(scale.getByText(label, { exact: true })).toBeVisible();
   }
-  await expect(page.getByRole('status')).toContainText('plus c’est haut, plus c’est pourri');
+  await expect(page.getByRole('status')).toContainText('1 pour la plus nulle, 5 pour la meilleure');
   await scale.getByRole('button', { name: /^5 sur 5/ }).focus();
-  await expect(page.getByRole('status')).toContainText('5/5 · Légendaire, à encadrer');
+  await expect(page.getByRole('status')).toContainText('5/5 · Drôle, en vrai');
 });
 
 test('lists the jokes a member told, from the board', async ({ page, team }) => {
@@ -299,9 +298,7 @@ test('lists the jokes a member told, from the board', async ({ page, team }) => 
   await expect(jokes).toHaveCount(2);
   await expect(jokes.first()).toContainText('deuxième de Sam');
   await expect(page.getByText('celle d’Alex')).toHaveCount(0);
-  await expect(jokes.filter({ hasText: 'première de Sam' })).toContainText(
-    'Ta note 2/5 · Mou du genou',
-  );
+  await expect(jokes.filter({ hasText: 'première de Sam' })).toContainText('Ta note 2/5 · Pourrie');
 
   await jokes.filter({ hasText: 'première de Sam' }).getByRole('link').click();
   await expect(page.getByText('« première de Sam »')).toBeVisible();

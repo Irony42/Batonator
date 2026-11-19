@@ -19,7 +19,7 @@ export interface Slide {
   quote?: { text: string; meta: string; context: string };
 }
 
-const MONTHLY = new Set(['intro', 'me', 'signature', 'archetype', 'team', 'outro']);
+const MONTHLY = new Set(['intro', 'me', 'signature', 'archetype', 'team', 'team-best', 'outro']);
 
 /**
  * The Rewind story, slide by slide. A month gets the short version. `own` is false for a
@@ -118,6 +118,14 @@ export function buildSlides(r: Rewind, own = true): Slide[] {
       ),
       quote: r.team.jokeOfPeriod ? jokeQuote(r.team.jokeOfPeriod, true) : undefined,
     },
+    r.team.bestJoke &&
+      r.team.bestJoke.id !== r.team.jokeOfPeriod?.id && {
+        id: 'team-best',
+        kicker: isYear ? 'La meilleure de l’année' : 'La meilleure du mois',
+        title: 'Celle qui a (presque) fait rire',
+        lines: [],
+        quote: jokeQuote(r.team.bestJoke, true),
+      },
     {
       id: 'outro',
       kicker: 'Fin',

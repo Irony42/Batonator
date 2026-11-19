@@ -11,7 +11,7 @@ import {
 import type { BatonGiven, MemberJoined, Rating } from './events.ts';
 import { exportRows } from './exports.ts';
 import { board, feed, jokesToRate, jokeView, memberProfile } from './queries.ts';
-import { TOP_PERIODS, top } from './ratings.ts';
+import { TOP_KINDS, TOP_PERIODS, top } from './ratings.ts';
 import { availableRewinds, parseRewindKey, rewind } from './rewind.ts';
 import { DAY } from './rules.ts';
 import { replay } from './state.ts';
@@ -184,7 +184,7 @@ describe('a secret joke is read only by its author, its giver and the witnesses'
       starFeed(s.state),
       timeStats(s.state, null),
       jokeCalendar(s.state, null, '2026-10-06', 53),
-      ...TOP_PERIODS.map((period) => top(s.state, period, now)),
+      ...TOP_PERIODS.flatMap((period) => TOP_KINDS.map((kind) => top(s.state, period, now, kind))),
     ];
     const rewinds = availableRewinds(s.state, now);
     for (const memberId of s.state.members.keys()) {
@@ -236,9 +236,11 @@ describe('nobody rates a secret joke', () => {
 describe('a secret joke stays out of the Top 10 and the Rewind', () => {
   it('is not ranked, and comes back once revealed', () => {
     const s = hiddenJoke();
-    expect(top(s.state, 'all', s.ctx.now)).toEqual([]);
+    expect(top(s.state, 'all', s.ctx.now, 'worst')).toEqual([]);
+    expect(top(s.state, 'all', s.ctx.now, 'best')).toEqual([]);
     s.reveal('Sam', s.batonId);
-    expect(top(s.state, 'all', s.ctx.now).map((e) => e.id)).toEqual([s.batonId]);
+    expect(top(s.state, 'all', s.ctx.now, 'worst').map((e) => e.id)).toEqual([s.batonId]);
+    expect(top(s.state, 'all', s.ctx.now, 'best').map((e) => e.id)).toEqual([s.batonId]);
   });
 
   it('is in no joke slide of the Rewind, while the bâton still counts there', () => {
@@ -251,6 +253,7 @@ describe('a secret joke stays out of the Top 10 and the Rewind', () => {
     expect(sam.worstJoke).toBeNull();
     expect(sam.divisiveJoke).toBeNull();
     expect(sam.team.jokeOfPeriod).toBeNull();
+    expect(sam.team.bestJoke).toBeNull();
     // The ratings given to a secret joke do not count either.
     const camille = rewind(s.state, s.id('Camille'), period, s.ctx.now)!;
     expect(camille.ratingsGiven).toBe(0);

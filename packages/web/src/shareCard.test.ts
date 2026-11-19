@@ -51,6 +51,7 @@ const rewind: Rewind = {
       { member: colleague('Sam'), received: 42 },
     ],
     jokeOfPeriod: joke('la blague de l’année'),
+    bestJoke: joke('la meilleure de l’année'),
   },
 };
 const COLLEAGUES = ['Camille', 'Noé', 'Lou', 'Max', 'bar'];

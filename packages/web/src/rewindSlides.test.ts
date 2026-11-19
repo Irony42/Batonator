@@ -25,14 +25,14 @@ const base: Rewind = {
   },
   member: { id: 's', displayName: 'Sam', avatar: null },
   me: { received: 4, given: 1, selfReported: 1, rank: 1, memberCount: 6 },
-  worstJoke: joke('la pire', 4.67),
+  worstJoke: joke('la pire', 1.33),
   divisiveJoke: joke('la clivante', 2.33),
   busiestWeekday: 1,
   busiestHour: 11,
   duo: { member: { id: 'a', displayName: 'Alex', avatar: null }, exchanged: 2 },
   longestStreak: 3,
   ratingsGiven: 1,
-  averageGiven: 4,
+  averageGiven: 2,
   archetype: { code: 'recidiviste', title: 'Récidiviste', description: 'Personne n’a fait pire.' },
   team: {
     total: 6,
@@ -40,7 +40,8 @@ const base: Rewind = {
       { member: { id: 's', displayName: 'Sam', avatar: null }, received: 4 },
       { member: { id: 'a', displayName: 'Alex', avatar: null }, received: 2 },
     ],
-    jokeOfPeriod: joke('la blague du mois', 4.67),
+    jokeOfPeriod: joke('la blague du mois', 1.33),
+    bestJoke: joke('la meilleure du mois', 4.33),
   },
 };
 
@@ -52,6 +53,7 @@ describe('buildSlides', () => {
       'signature',
       'archetype',
       'team',
+      'team-best',
       'outro',
     ]);
   });
@@ -73,6 +75,7 @@ describe('buildSlides', () => {
       'streak',
       'archetype',
       'team',
+      'team-best',
       'outro',
     ]);
     expect(slides.find((s) => s.id === 'when')?.title).toBe('Le mardi, vers 11 h');
@@ -91,7 +94,11 @@ describe('buildSlides', () => {
     expect(slides.find((s) => s.id === 'signature')?.quote).toEqual({
       text: 'la pire',
       context: '',
-      meta: 'Moyenne 4,7/5 · 3 votes',
+      meta: 'Moyenne 1,3/5 · 3 votes',
+    });
+    expect(slides.find((s) => s.id === 'team-best')).toMatchObject({
+      kicker: 'La meilleure du mois',
+      quote: { text: 'la meilleure du mois', meta: 'Sam · moyenne 4,3/5 · 3 votes' },
     });
   });
 
@@ -106,7 +113,7 @@ describe('buildSlides', () => {
       busiestHour: null,
       duo: null,
       longestStreak: 0,
-      team: { ...base.team, jokeOfPeriod: null },
+      team: { ...base.team, jokeOfPeriod: null, bestJoke: null },
     };
     expect(buildSlides(quiet).map((s) => s.id)).toEqual([
       'intro',

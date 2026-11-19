@@ -165,7 +165,7 @@ export function App() {
             <IdentityPicker onChoose={choose} />
           )
         ) : route.name === 'top' ? (
-          <Top10 />
+          <Top10 kind={route.kind} />
         ) : route.name === 'joke' ? (
           <JokeDetail id={route.id} memberId={memberId} />
         ) : route.name === 'rewinds' ? (

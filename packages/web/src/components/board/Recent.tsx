@@ -49,7 +49,8 @@ export function Recent({ memberId }: { memberId: string }) {
       </div>
       {waiting > 0 && (
         <p className="muted small">
-          Note de 1 ({RATING_LABELS[1]}) à 5 ({RATING_LABELS[5]}). La moyenne s’affiche après.
+          Note de 1 ({RATING_LABELS[1]}) à 5 ({RATING_LABELS[5]}) : plus c’est haut, meilleure est
+          la blague. La moyenne s’affiche après.
         </p>
       )}
       {exportCsv.isError && <p className="error">{exportCsv.error.message}</p>}

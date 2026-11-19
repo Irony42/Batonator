@@ -127,7 +127,7 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
       )}
       {secret.isError && <p className="error">{secret.error.message}</p>}
 
-      <h2>Indice de Pourritude</h2>
+      <h2>Note de la blague</h2>
       {view.cannotRate ? (
         <p className="muted">{view.cannotRate}</p>
       ) : (

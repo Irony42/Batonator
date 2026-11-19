@@ -1,4 +1,11 @@
-import type { BatonId, DomainEvent, MemberId, Rating, StarId } from './events.ts';
+import {
+  ratingOf,
+  type BatonId,
+  type DomainEvent,
+  type MemberId,
+  type Rating,
+  type StarId,
+} from './events.ts';
 
 export interface Member {
   id: MemberId;
@@ -26,7 +33,7 @@ export interface Baton {
   hidden: boolean;
   /** When the text was last fixed (JokeEdited), null if never. */
   editedAt: string | null;
-  /** One rating per member, last value wins. */
+  /** One rating per member, last value wins, on today's scale (5 = best). */
   ratings: Map<MemberId, Rating>;
 }
 
@@ -123,7 +130,7 @@ export function apply(state: State, event: DomainEvent): void {
     case 'JokeRated':
     case 'RatingChanged': {
       const baton = mustGetBaton(state, event.data.batonId, event.type);
-      baton.ratings.set(event.data.raterId, event.data.value);
+      baton.ratings.set(event.data.raterId, ratingOf(event, event.data.value));
       break;
     }
     case 'StarGiven':

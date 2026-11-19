@@ -47,6 +47,7 @@ describe('verifyLog', () => {
     expect(verifyLog([...log, log[0]!])).toEqual([expect.stringMatching(/en double/)]);
     const orphanUndo: DomainEvent = {
       ...log[0]!,
+      schemaVersion: 1,
       eventId: 'x',
       type: 'BatonUndone',
       data: { batonId: 'nope', givenEventId: 'nope' },
@@ -54,6 +55,7 @@ describe('verifyLog', () => {
     expect(verifyLog([...log, orphanUndo])).toEqual([expect.stringMatching(/unknown baton/)]);
     const orphanStarUndo: DomainEvent = {
       ...log[0]!,
+      schemaVersion: 1,
       eventId: 'y',
       type: 'StarUndone',
       data: { starId: 'nope', givenEventId: 'nope' },
@@ -61,6 +63,7 @@ describe('verifyLog', () => {
     expect(verifyLog([...log, orphanStarUndo])).toEqual([expect.stringMatching(/unknown star/)]);
     const orphanAvatar: DomainEvent = {
       ...log[0]!,
+      schemaVersion: 1,
       eventId: 'z',
       type: 'AvatarChanged',
       data: { memberId: 'ghost', avatarHash: 'c'.repeat(64) },

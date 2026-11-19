@@ -99,7 +99,7 @@ describe('API', () => {
     for (const [i, voter] of voters.entries()) {
       const rated = await call('PUT', `/batons/${baton.id}/rating`, {
         as: voter,
-        body: { value: 2 + i },
+        body: { score: 2 + i },
       });
       expect(rated.status).toBe(200);
       expect((rated.json as JokeView).myRating).toBe(2 + i);
@@ -112,6 +112,25 @@ describe('API', () => {
     expect(topAll).toHaveLength(1);
     expect(topAll[0]).toMatchObject({ votes: 4, average: 3.5 });
     expect((await call('GET', '/top?period=decade')).status).toBe(422);
+    // Two Top 10s since docs/adr/0009: worst by default, best on demand.
+    expect((await call('GET', '/top?period=all&kind=worst')).json).toEqual(topAll);
+    expect((await call('GET', '/top?period=all&kind=best')).json).toEqual(topAll);
+    expect((await call('GET', '/top?period=all&kind=funniest')).status).toBe(422);
+  });
+
+  it('refuses a vote on the old scale from a page loaded before the switch', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const lou = await join('Lou');
+    const { id } = (
+      await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'abc' } })
+    ).json as JokeView;
+    const stale = await call('PUT', `/batons/${id}/rating`, { as: lou, body: { value: 5 } });
+    expect(stale.status).toBe(422);
+    expect(JSON.stringify(stale.json)).toMatch(/recharge la page/);
+    const view = (await call('GET', `/batons/${id}`, { as: lou })).json as JokeView;
+    expect(view.myRating).toBeNull();
   });
 
   it('lists the jokes waiting for my vote, and only for a known member', async () => {
@@ -130,7 +149,7 @@ describe('API', () => {
     expect((waiting.json as JokeView[]).map((j) => j.id)).toEqual([id]);
     expect((await call('GET', '/batons/to-rate', { as: sam })).json as unknown[]).toEqual([]);
 
-    await call('PUT', `/batons/${id}/rating`, { as: lou, body: { value: 4 } });
+    await call('PUT', `/batons/${id}/rating`, { as: lou, body: { score: 4 } });
     expect((await call('GET', '/batons/to-rate', { as: lou })).json as unknown[]).toEqual([]);
     expect((await call('GET', '/batons/to-rate')).status).toBe(401);
   });
@@ -182,7 +201,7 @@ describe('API', () => {
       (await call('POST', '/batons', { as: 'ghost', body: { targetId: sam, quote: 'fantôme' } }))
         .status,
     ).toBe(401);
-    expect((await call('PUT', '/batons/x/rating', { body: { value: 3 } })).status).toBe(401);
+    expect((await call('PUT', '/batons/x/rating', { body: { score: 3 } })).status).toBe(401);
     expect((await call('POST', '/batons/x/undo', {})).status).toBe(401);
   });
 
@@ -201,7 +220,7 @@ describe('API', () => {
         .json as JokeView
     ).id;
     expect(
-      (await call('PUT', `/batons/${id}/rating`, { as: sam, body: { value: 5 } })).status,
+      (await call('PUT', `/batons/${id}/rating`, { as: sam, body: { score: 5 } })).status,
     ).toBe(403);
     await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'deux' } });
     const third = await call('POST', '/batons', {
@@ -436,7 +455,7 @@ describe('API', () => {
       (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'secret' } }))
         .json as JokeView
     ).id;
-    await call('PUT', `/batons/${id}/rating`, { as: camille, body: { value: 5 } });
+    await call('PUT', `/batons/${id}/rating`, { as: camille, body: { score: 5 } });
     expect(((await call('GET', `/batons/${id}`, { as: noe })).json as JokeView).ratings).toBeNull();
     expect(
       ((await call('GET', `/batons/${id}`, { as: camille })).json as JokeView).ratings?.count,
@@ -452,7 +471,7 @@ describe('API', () => {
       (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'la sienne' } }))
         .json as JokeView
     ).id;
-    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 3 } });
+    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { score: 3 } });
 
     const profile = await call('GET', `/members/${sam}`, { as: camille });
     expect(profile.status).toBe(200);
@@ -522,7 +541,7 @@ describe('API', () => {
       (await call('POST', '/batons', { as: alex, body: { targetId: sam, quote: 'partagée' } }))
         .json as JokeView
     ).id;
-    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 2 } });
+    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { score: 2 } });
 
     const own = (await call('GET', `/rewinds/2026-10?member=${camille}`, { as: camille }))
       .json as Rewind;
@@ -558,7 +577,7 @@ describe('API', () => {
         })
       ).json as JokeView
     ).id;
-    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { value: 4 } });
+    await call('PUT', `/batons/${joke}/rating`, { as: camille, body: { score: 4 } });
 
     const app = createApp({ service, avatars: store.avatars });
     const res = await app.request('/api/export.csv', { headers: { [MEMBER_HEADER]: camille } });

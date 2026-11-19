@@ -32,7 +32,8 @@ describe('format', () => {
 describe('router', () => {
   it('parses hash routes', () => {
     expect(parseHash('')).toEqual({ name: 'board' });
-    expect(parseHash('#/top')).toEqual({ name: 'top' });
+    expect(parseHash('#/top')).toEqual({ name: 'top', kind: 'worst' });
+    expect(parseHash('#/top/meilleures')).toEqual({ name: 'top', kind: 'best' });
     expect(parseHash('#/stats')).toEqual({ name: 'stats' });
     expect(parseHash('#/rewind')).toEqual({ name: 'rewinds' });
     expect(parseHash('#/rewind/2026-09')).toEqual({ name: 'rewind', key: '2026-09' });

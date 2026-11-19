@@ -5,10 +5,10 @@ export type MemberId = string;
 export type BatonId = string;
 export type StarId = string;
 
-interface Envelope<TType extends string, TData> {
+interface Envelope<TType extends string, TData, TVersion extends number = 1> {
   eventId: string;
   type: TType;
-  schemaVersion: 1;
+  schemaVersion: TVersion;
   occurredAt: string; // ISO 8601, server clock
   actorId: MemberId;
   data: TData;
@@ -32,15 +32,32 @@ export type BatonGiven = Envelope<
 /** Cancels a bâton within the undo window. The bâton stays in the log, it just stops counting. */
 export type BatonUndone = Envelope<'BatonUndone', { batonId: BatonId; givenEventId: string }>;
 
+/**
+ * The rating scale was turned around (schemaVersion 2): 1 is now the worst joke and 5 the best.
+ * In schemaVersion 1, the « Indice de Pourritude », 5 was the worst. Version 1 events stay in the
+ * log as they are; `ratingOf` reads them on today's scale (docs/adr/0009).
+ */
+export type RatingSchemaVersion = 1 | 2;
+
 export type JokeRated = Envelope<
   'JokeRated',
-  { batonId: BatonId; raterId: MemberId; value: Rating }
+  { batonId: BatonId; raterId: MemberId; value: Rating },
+  RatingSchemaVersion
 >;
 
 export type RatingChanged = Envelope<
   'RatingChanged',
-  { batonId: BatonId; raterId: MemberId; value: Rating; previous: Rating }
+  { batonId: BatonId; raterId: MemberId; value: Rating; previous: Rating },
+  RatingSchemaVersion
 >;
+
+/** Version of the rating events written today. */
+export const RATING_SCHEMA_VERSION = 2 as const;
+
+/** A rating event's value on today's scale (5 = best), whatever version wrote it. */
+export function ratingOf(event: Pick<JokeRated, 'schemaVersion'>, value: Rating): Rating {
+  return event.schemaVersion >= RATING_SCHEMA_VERSION ? value : ((6 - value) as Rating);
+}
 
 /**
  * A joke classified « secret défense » (#83): the bâton still counts, but only its author, its
@@ -132,13 +149,13 @@ export const EVENT_TYPES: readonly EventType[] = Object.values(EVENT_TYPE_NAMES)
 
 export type Rating = 1 | 2 | 3 | 4 | 5;
 
-/** L'Indice de Pourritude. */
+/** The rating scale: 1 is the worst joke, 5 the best. */
 export const RATING_LABELS: Record<Rating, string> = {
-  1: 'Ça passe… presque drôle',
-  2: 'Mou du genou',
-  3: 'Pourri',
-  4: 'Infect',
-  5: 'Légendaire, à encadrer',
+  1: 'Nulle à pleurer',
+  2: 'Pourrie',
+  3: 'Bof',
+  4: 'Pas mal',
+  5: 'Drôle, en vrai',
 };
 
 export function isRating(value: unknown): value is Rating {

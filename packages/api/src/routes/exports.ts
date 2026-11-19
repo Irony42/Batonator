@@ -83,6 +83,9 @@ function parseEventLines(text: string): DomainEvent[] | null {
       typeof event.occurredAt !== 'string' ||
       typeof event.actorId !== 'string' ||
       typeof event.data !== 'object' ||
+      // Rating events are read by version (docs/adr/0009): an unversioned one would be guessed.
+      !Number.isInteger(event.schemaVersion) ||
+      (event.schemaVersion ?? 0) < 1 ||
       !(EVENT_TYPES as readonly string[]).includes(String(event.type))
     ) {
       return null;

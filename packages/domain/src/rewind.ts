@@ -47,6 +47,7 @@ export interface Rewind {
   period: RewindPeriodInfo;
   member: MemberView;
   me: { received: number; given: number; selfReported: number; rank: number; memberCount: number };
+  /** The member's lowest-scored joke: their signature. */
   worstJoke: RewindJoke | null;
   divisiveJoke: RewindJoke | null;
   busiestWeekday: number | null;
@@ -59,7 +60,10 @@ export interface Rewind {
   team: {
     total: number;
     podium: { member: MemberView; received: number }[];
+    /** The team's lowest-scored joke of the period. */
     jokeOfPeriod: RewindJoke | null;
+    /** The team's highest-scored joke of the period. */
+    bestJoke: RewindJoke | null;
   };
 }
 
@@ -172,7 +176,7 @@ export function rewind(
     worstJoke: best(
       state,
       mine.filter((b) => !b.hidden && b.ratings.size > 0),
-      scoreOf,
+      lowScoreOf,
     ),
     divisiveJoke: best(
       state,
@@ -207,6 +211,11 @@ export function rewind(
       jokeOfPeriod: best(
         state,
         rated.filter((b) => b.ratings.size > 0),
+        lowScoreOf,
+      ),
+      bestJoke: best(
+        state,
+        rated.filter((b) => b.ratings.size > 0),
         scoreOf,
       ),
     },
@@ -215,6 +224,11 @@ export function rewind(
 
 function scoreOf(baton: Baton): number {
   return bayesianScore(ratingSummary(baton));
+}
+
+/** The lower the score, the worse the joke (5 = best since docs/adr/0009). */
+function lowScoreOf(baton: Baton): number {
+  return -scoreOf(baton);
 }
 
 /** Standard deviation of the ratings: how much the team disagrees. */
@@ -299,7 +313,7 @@ function archetypeOf(s: {
           ? 'recidiviste'
           : s.maxInOneDay >= 2
             ? 'eclair'
-            : s.ratingsGiven >= 5 && (s.averageGiven ?? 0) >= 4
+            : s.ratingsGiven >= 5 && s.averageGiven !== null && s.averageGiven <= 2
               ? 'juge'
               : s.selfReported > 0
                 ? 'honnete'

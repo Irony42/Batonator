@@ -34,7 +34,7 @@ export class Team {
   async rate(raterId: string, batonId: string, value: number) {
     const res = await this.request.put(`/api/batons/${batonId}/rating`, {
       headers: { 'x-member-id': raterId },
-      data: { value },
+      data: { score: value },
     });
     expect(res.status()).toBe(200);
   }

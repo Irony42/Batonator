@@ -12,6 +12,7 @@ import type {
   StarView,
   TimeStats,
   TopEntry,
+  TopKind,
   TopPeriod,
 } from '@batonator/domain';
 
@@ -126,9 +127,9 @@ export const api = {
       memberId,
       idempotencyKey,
     }),
-  rate: (memberId: string, id: string, value: number) =>
+  rate: (memberId: string, id: string, score: number) =>
     request<JokeView>('PUT', `/batons/${encodeURIComponent(id)}/rating`, {
-      body: { value },
+      body: { score },
       memberId,
     }),
   stars: (limit = 5) => request<StarView[]>('GET', `/stars?limit=${limit}`),
@@ -136,7 +137,8 @@ export const api = {
     request<StarView>('POST', '/stars', { body: input, memberId, idempotencyKey }),
   undoStar: (memberId: string, id: string) =>
     request<StarView>('POST', `/stars/${encodeURIComponent(id)}/undo`, { memberId }),
-  top: (period: TopPeriod) => request<TopEntry[]>('GET', `/top?period=${period}`),
+  top: (period: TopPeriod, kind: TopKind) =>
+    request<TopEntry[]>('GET', `/top?period=${period}&kind=${kind}`),
   rewinds: () =>
     request<{ months: RewindPeriodInfo[]; years: RewindPeriodInfo[] }>('GET', '/rewinds'),
   /** The viewer's Rewind, or a colleague's (`of`) through the link they shared. */

@@ -20,9 +20,10 @@ cinquième barrant les quatre autres. Batonator garde le rituel et l’emmène p
 
 - **on met un bâton** à l’auteur, avec la blague mot pour mot. Deux gestes depuis l’accueil, et
   60 secondes pour se raviser ;
-- **l’équipe note** sur l’**Indice de Pourritude**, de 1 (« Ça passe… presque drôle ») à
-  5 (« Légendaire, à encadrer »). La moyenne reste cachée tant qu’on n’a pas voté ;
-- les pires blagues montent au **Top 10**, le cinquième bâton déclenche un **« Paquet complet ! »**,
+- **l’équipe note** la blague, de 1 (« Nulle à pleurer ») à 5 (« Drôle, en vrai »). La moyenne
+  reste cachée tant qu’on n’a pas voté ;
+- les pires blagues montent au **Top 10 des plus pourries**, les meilleures au **Top 10 des
+  meilleures**, le cinquième bâton déclenche un **« Paquet complet ! »**,
   et chaque mois se termine par un **Rewind** en diapos.
 
 Une seule règle : **on rit des blagues, pas des personnes.**
@@ -54,10 +55,10 @@ fichier CSS et un petit dictionnaire de mots (voir `packages/web/AGENTS.md`).
     <td width="66%"><img src="docs/screenshots/paquet-complet.png" alt="Le moment « Paquet complet ! »"><br><sub><b>« Paquet complet ! »</b> Au cinquième bâton (et au dixième, et au quinzième…), on le fête. Sobrement.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/notation.png" alt="Noter une blague sur l’Indice de Pourritude"><br><sub><b>Noter.</b> Chaque note dit ce qu’elle veut dire. Les blagues qui attendent ton vote sont aussi notables directement depuis l’accueil, dans « À noter ».</sub></td>
+    <td colspan="2"><img src="docs/screenshots/notation.png" alt="Noter une blague de 1 à 5"><br><sub><b>Noter.</b> Chaque note dit ce qu’elle veut dire. Les blagues qui attendent ton vote sont aussi notables directement depuis l’accueil, dans « À noter ».</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/top10.png" alt="Top 10 avec podium"><br><sub><b>Top 10.</b> Un podium pour les trois pires. Moyenne pondérée : une blague à un seul vote de 5 ne double pas tout le monde. Par semaine, mois, année ou depuis le début.</sub></td>
+    <td colspan="2"><img src="docs/screenshots/top10.png" alt="Top 10 avec podium"><br><sub><b>Top 10.</b> Les plus pourries ou les meilleures, avec un podium. Moyenne pondérée : une blague à un seul vote ne double pas tout le monde. Par semaine, mois, année ou depuis le début.</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="docs/screenshots/rewind.png" alt="Rewind : la blague signature du mois"><br><sub><b>Rewind.</b> Ton compteur, ta blague signature, ton duo, ta plus longue série et le podium, en diapositives. Au mois et à l’année.</sub></td>
@@ -78,12 +79,12 @@ fichier CSS et un petit dictionnaire de mots (voir `packages/web/AGENTS.md`).
 |                            |                                                                                                                                     |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | 🖍️ **Mettre un bâton**     | Depuis le « + » de chaque collègue ou le gros bouton. Citation, contexte, date (7 jours en arrière), témoins. Annulable 60 s.       |
-| 🧾 **Noter**               | Indice de Pourritude de 1 à 5, une note par personne, modifiable 30 jours. L’auteur et le donneur ne votent pas.                    |
+| 🧾 **Noter**               | De 1 (la plus nulle) à 5 (la meilleure), une note par personne, modifiable 30 jours. L’auteur ne vote pas.                          |
 | 📥 **À noter**             | Les dernières blagues qui attendent ton vote, sur l’accueil, en un geste.                                                           |
 | 👑 **Le roi du moment**    | Le leader en grand, ses bâtons et sa progression vers le prochain paquet de cinq.                                                   |
 | 🎉 **Paquet complet !**    | Une célébration à chaque cinquième bâton, habillée par le thème.                                                                    |
 | 🔥 **Série en cours**      | Combien de jours de suite l’équipe a trouvé une blague à épingler, et le record.                                                    |
-| 🏆 **Top 10**              | Podium, moyenne bayésienne, au moins 4 votes, par période.                                                                          |
+| 🏆 **Top 10**              | Les plus pourries et les meilleures : podium, moyenne bayésienne, au moins 4 votes, par période.                                    |
 | 🔁 **Rewind**              | Récap du mois (court) et de l’année (complet).                                                                                      |
 | 📊 **Stats et calendrier** | Un carré par jour, par jour de la semaine et par heure, pour l’équipe ou une personne.                                              |
 | 🎨 **Thèmes**              | Tableau, Arcade néon, Néo-brutal, Album de stickers, Shortways. Chacun en clair et en sombre.                                       |

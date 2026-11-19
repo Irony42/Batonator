@@ -244,12 +244,15 @@ describe('rateJoke', () => {
     const h = team('Alex', 'Sam', 'Camille');
     const [alex, sam, camille] = h.ids as [string, string, string];
     const id = give(h, alex, sam);
+    // schemaVersion 2: 5 is the best joke (docs/adr/0009).
     expect(h.run(rateJoke(h.state, camille, id, 4, h.ctx))[0]).toMatchObject({
       type: 'JokeRated',
+      schemaVersion: 2,
       data: { value: 4 },
     });
     expect(h.run(rateJoke(h.state, camille, id, 2, h.ctx))[0]).toMatchObject({
       type: 'RatingChanged',
+      schemaVersion: 2,
       data: { value: 2, previous: 4 },
     });
     expect(rateJoke(h.state, camille, id, 2, h.ctx)).toEqual({ ok: true, value: [] });

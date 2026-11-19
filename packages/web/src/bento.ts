@@ -1,12 +1,19 @@
 // Small numbers the home page tiles show, computed from what the API already returns.
+import { isWorkingDay } from '@batonator/domain';
 
-/** Days in a row with at least one bâton, ending today, or yesterday if today is still quiet. */
+/**
+ * Days in a row with at least one bâton, ending today, or yesterday if today is still quiet.
+ * Saturdays and Sundays never break it: nobody works then, so nobody jokes.
+ */
 export function currentStreak(days: { day: string; count: number }[]): number {
-  const counts = days.map((d) => d.count);
-  let end = counts.length - 1;
-  if (end >= 0 && counts[end] === 0) end -= 1;
+  let i = days.length - 1;
+  if (i >= 0 && days[i]!.count === 0) i -= 1;
   let streak = 0;
-  for (let i = end; i >= 0 && counts[i]! > 0; i -= 1) streak += 1;
+  for (; i >= 0; i -= 1) {
+    const { day, count } = days[i]!;
+    if (count > 0) streak += 1;
+    else if (isWorkingDay(day)) break;
+  }
   return streak;
 }
 

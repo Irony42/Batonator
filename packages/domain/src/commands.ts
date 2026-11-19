@@ -15,10 +15,12 @@ import {
   type MemberJoined,
   type MemberLinked,
   type RatingChanged,
+  type ShowcaseChanged,
   type StarGiven,
   type StarId,
   type StarUndone,
 } from './events.ts';
+import { ACHIEVEMENT_RULES, isAchievementId, unlockedAchievements } from './achievements.ts';
 import { addDays, isValidDay, RULES, utcDay } from './rules.ts';
 import type { Baton, State } from './state.ts';
 
@@ -118,6 +120,46 @@ export function removeAvatar(
     ...envelope(ctx, actorId),
     type: 'AvatarRemoved',
     data: { memberId: actorId },
+  };
+  return ok([event]);
+}
+
+// ---------------------------------------------------------------- showcase
+
+export interface ShowcaseInput {
+  /** Badges pinned on one's page, in order. */
+  pinned: string[];
+  /** The badge whose title goes under one's name, or null for none. */
+  title: string | null;
+}
+
+/** Each member chooses their own showcase, among the badges they have unlocked. */
+export function changeShowcase(
+  state: State,
+  actorId: MemberId,
+  input: ShowcaseInput,
+  ctx: CommandContext,
+): Result<DomainEvent[]> {
+  const member = state.members.get(actorId);
+  if (!member) return fail('UNKNOWN_MEMBER', 'Membre inconnu.');
+  const pinned = [...new Set(input.pinned)];
+  if (pinned.length > ACHIEVEMENT_RULES.showcaseMax) {
+    return fail('VALIDATION', `La vitrine tient ${ACHIEVEMENT_RULES.showcaseMax} badges au plus.`);
+  }
+  const chosen = input.title === null ? pinned : [...pinned, input.title];
+  if (!chosen.every(isAchievementId)) return fail('VALIDATION', 'Badge inconnu.');
+  const unlocked = unlockedAchievements(state, actorId, ctx.now);
+  if (!chosen.every((id) => unlocked.has(id))) {
+    return fail('FORBIDDEN', 'Ce badge n’est pas encore débloqué.');
+  }
+  const current = member.showcase;
+  if (current && current.title === input.title && current.pinned.join('|') === pinned.join('|')) {
+    return ok([]);
+  }
+  const event: ShowcaseChanged = {
+    ...envelope(ctx, actorId),
+    type: 'ShowcaseChanged',
+    data: { memberId: actorId, pinned, title: input.title },
   };
   return ok([event]);
 }

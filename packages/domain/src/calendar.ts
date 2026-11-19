@@ -63,14 +63,29 @@ export function jokeCalendar(
   };
 }
 
-/** Longest run of consecutive calendar days in a list of YYYY-MM-DD (duplicates allowed). */
+/** Monday to Friday. Nobody works on Saturdays and Sundays, so nobody jokes either. */
+export function isWorkingDay(day: string): boolean {
+  return weekdayOf(day) < 5;
+}
+
+/**
+ * Longest run of days with a bâton, in working days: a Saturday or a Sunday without one never
+ * breaks it, and a weekend day with one still counts (duplicates allowed in `days`).
+ */
 export function longestStreak(days: string[]): number {
   const sorted = [...new Set(days)].sort();
   let best = 0;
   let run = 0;
   sorted.forEach((day, i) => {
-    run = i > 0 && addDays(sorted[i - 1]!, 1) === day ? run + 1 : 1;
+    run = i > 0 && day <= nextWorkingDay(sorted[i - 1]!) ? run + 1 : 1;
     best = Math.max(best, run);
   });
   return best;
+}
+
+/** The first working day after `day`. */
+function nextWorkingDay(day: string): string {
+  let next = addDays(day, 1);
+  while (!isWorkingDay(next)) next = addDays(next, 1);
+  return next;
 }

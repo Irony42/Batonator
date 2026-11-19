@@ -17,6 +17,13 @@ describe('currentStreak', () => {
     expect(currentStreak(days([1, 2, 1, 0]))).toBe(3);
   });
 
+  it('does not break on a quiet weekend', () => {
+    // Thursday, Friday, empty weekend, Monday 19 October.
+    expect(currentStreak(days([1, 1, 0, 0, 1], '2026-10-19'))).toBe(3);
+    // Same, Monday still quiet.
+    expect(currentStreak(days([1, 1, 0, 0, 0], '2026-10-19'))).toBe(2);
+  });
+
   it('is zero when yesterday and today were quiet', () => {
     expect(currentStreak(days([4, 0, 0]))).toBe(0);
     expect(currentStreak([])).toBe(0);

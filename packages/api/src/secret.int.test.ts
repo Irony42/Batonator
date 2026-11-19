@@ -125,6 +125,7 @@ describe('secret défense (#83)', () => {
       .map((route) => route.path.slice('/api'.length));
     // Every GET route is listed here, so a new one cannot slip past this test unnoticed.
     expect([...new Set(paths)].sort()).toEqual([
+      '/achievements',
       '/batons',
       '/batons/:id',
       '/batons/to-rate',
@@ -136,6 +137,7 @@ describe('secret défense (#83)', () => {
       '/me',
       '/members',
       '/members/:id',
+      '/members/:id/achievements',
       '/members/:id/avatar',
       '/rewinds',
       '/rewinds/:key',

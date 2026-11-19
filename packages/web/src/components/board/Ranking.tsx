@@ -1,13 +1,16 @@
-import type { BoardRow } from '@batonator/domain';
+import type { BoardRow, TeamAchievementRow } from '@batonator/domain';
 import { plural } from '../../format';
 import { href } from '../../router';
 import { useWords } from '../../themes';
 import { Avatar } from '../Avatar';
+import { BadgeArt } from '../badges/BadgeArt';
 import { StarIcon } from '../Stars';
 import { Tally } from '../Tally';
 
 interface Props {
   rows: BoardRow[] | undefined;
+  /** Each member's rarest badge, shown next to the name. */
+  badges?: TeamAchievementRow[];
   loading: boolean;
   failed: boolean;
   memberId: string;
@@ -17,8 +20,9 @@ interface Props {
 }
 
 /** The whole team, most bâtons first, with a + to give one from each row. */
-export function Ranking({ rows, loading, failed, memberId, litRow, onGive }: Props) {
+export function Ranking({ rows, badges, loading, failed, memberId, litRow, onGive }: Props) {
   const words = useWords();
+  const rarest = new Map(badges?.map((b) => [b.member.id, b.rarest]));
   return (
     <section className="tile tile-ranking" aria-labelledby="ranking-title">
       <h2 id="ranking-title" className="tile-title">
@@ -34,6 +38,7 @@ export function Ranking({ rows, loading, failed, memberId, litRow, onGive }: Pro
             row={row}
             isMe={row.member.id === memberId}
             lit={row.member.id === litRow}
+            rarest={rarest.get(row.member.id) ?? null}
             onGive={onGive}
           />
         ))}
@@ -49,11 +54,13 @@ function Row({
   row,
   isMe,
   lit,
+  rarest,
   onGive,
 }: {
   row: BoardRow;
   isMe: boolean;
   lit: boolean;
+  rarest: TeamAchievementRow['rarest'];
   onGive: (targetId: string) => void;
 }) {
   return (
@@ -71,6 +78,12 @@ function Row({
           {row.member.displayName}
         </a>
         {isMe && <span className="me-tag">toi</span>}
+        {rarest && (
+          <span className="rank-badge" title={`Son badge le plus rare : ${rarest.name}`}>
+            <BadgeArt badge={{ ...rarest, tier: 1, secret: false }} size="xs" />
+            <span className="sr-only">Badge le plus rare : {rarest.name}</span>
+          </span>
+        )}
         {row.stars > 0 && (
           <span className="star-count" title={plural(row.stars, 'étoile', 'étoiles')}>
             <StarIcon />

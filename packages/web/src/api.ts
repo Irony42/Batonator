@@ -1,5 +1,8 @@
 import type {
   BoardRow,
+  MemberAchievements,
+  ShowcaseInput,
+  TeamAchievementRow,
   FeedItem,
   JokeCalendar,
   GiveBatonInput,
@@ -164,6 +167,16 @@ export const api = {
     }),
   removeAvatar: (memberId: string) =>
     request<MemberView>('DELETE', `/members/${encodeURIComponent(memberId)}/avatar`, { memberId }),
+  achievements: (id: string) =>
+    request<MemberAchievements>('GET', `/members/${encodeURIComponent(id)}/achievements`),
+  teamAchievements: () => request<TeamAchievementRow[]>('GET', '/achievements'),
+  /** My own showcase: the server knows who I am, the body only says what I pin. */
+  setShowcase: (memberId: string, showcase: ShowcaseInput, idempotencyKey: string) =>
+    request<MemberAchievements>('PUT', '/me/showcase', {
+      body: showcase,
+      memberId,
+      idempotencyKey,
+    }),
   member: (id: string, memberId: string | null) =>
     request<MemberProfile>('GET', `/members/${encodeURIComponent(id)}`, { memberId }),
   /** Downloads the CSV export as a file (the identity header rules out a plain link). */

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import type { BatonatorService } from './service.ts';
 import type { AvatarStore } from './avatarStore.ts';
 import type { AccountReader } from './identity.ts';
+import { achievementRoutes } from './routes/achievements.ts';
 import { avatarRoutes } from './routes/avatars.ts';
 import { batonRoutes } from './routes/batons.ts';
 import { routes } from './routes/context.ts';
@@ -42,6 +43,7 @@ export function createApp({ service, avatars, account, onBatonGiven, onStarGiven
   batonRoutes(r, onBatonGiven);
   starRoutes(r, onStarGiven);
   insightRoutes(r);
+  achievementRoutes(r);
   exportRoutes(r);
 
   api.notFound((c) => r.fail(c, 'NOT_FOUND', 'Route inconnue.'));

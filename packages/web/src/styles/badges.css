@@ -1,0 +1,532 @@
+/* Badges (achievements): the drawing, the showcase, the trophy room, the toast.
+   The drawing is decorative (its name is always written next to it): its colours carry no text.
+   Default look = the whiteboard: a marker circle. Each theme dresses it below: enamel pin
+   (Shortways), pixels (Arcade), rubber stamp (Néo-brutal), sticker (Album). */
+
+.ach {
+  --fam: #2357c6;
+  --size: 64px;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+}
+.ach-xs {
+  --size: 22px;
+}
+.ach-s {
+  --size: 36px;
+}
+.ach-l {
+  --size: 88px;
+}
+
+.fam-recidive {
+  --fam: #d23b3b;
+}
+.fam-notes {
+  --fam: #6f8f1a;
+}
+.fam-jury {
+  --fam: #2357c6;
+}
+.fam-greffe {
+  --fam: #6b4fc2;
+}
+.fam-aveux {
+  --fam: #b03a8c;
+}
+.fam-etoiles {
+  --fam: #b07800;
+}
+.fam-calendrier {
+  --fam: #1d7f63;
+}
+.fam-citations {
+  --fam: #a35a00;
+}
+.fam-collection {
+  --fam: #1f2a44;
+}
+:root[data-theme='dark'] .ach {
+  --fam: #9db8ff;
+}
+:root[data-theme='dark'] .fam-recidive {
+  --fam: #ff8a7a;
+}
+:root[data-theme='dark'] .fam-notes {
+  --fam: #b9d66a;
+}
+:root[data-theme='dark'] .fam-greffe {
+  --fam: #c3b0ff;
+}
+:root[data-theme='dark'] .fam-aveux {
+  --fam: #f19ad6;
+}
+:root[data-theme='dark'] .fam-etoiles {
+  --fam: #ffd36b;
+}
+:root[data-theme='dark'] .fam-calendrier {
+  --fam: #6fe0bd;
+}
+:root[data-theme='dark'] .fam-citations {
+  --fam: #ffb46b;
+}
+:root[data-theme='dark'] .fam-collection {
+  --fam: #eef1f5;
+}
+
+/* Whiteboard: a marker circle drawn twice, a little crooked. */
+.ach-face {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: max(2px, calc(var(--size) * 0.05)) solid var(--fam);
+  background: color-mix(in srgb, var(--fam) 9%, var(--board));
+  color: var(--fam);
+}
+.ach-face::after {
+  content: '';
+  position: absolute;
+  inset: -7%;
+  border-radius: 50%;
+  border: max(1px, calc(var(--size) * 0.025)) solid var(--fam);
+  opacity: 0.45;
+  transform: rotate(14deg) scale(1.03, 0.96);
+}
+.ach-icon {
+  width: 46%;
+  height: 46%;
+}
+.ach.is-locked {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.ach-xs .ach-face::after {
+  display: none;
+}
+
+/* ---------- Member page: title, showcase, trophy room ---------- */
+
+.member-badge-title {
+  margin: -4px 0 8px;
+  font: 700 1.5rem/1.2 var(--title-font);
+  color: var(--marker-blue);
+}
+
+.trophies {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+.trophies-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.trophies-head h2 {
+  margin: 0;
+}
+.showcase {
+  list-style: none;
+  margin: 0;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  border: 2px dashed var(--line);
+  border-radius: var(--radius-l);
+}
+.showcase li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  text-align: center;
+}
+.rarity {
+  font-size: var(--fs-s);
+  color: var(--ink-soft);
+}
+.rarity.is-rare {
+  font-weight: 700;
+  color: var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trophy-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.trophy {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+}
+.trophy-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.trophy-text p {
+  margin: 0;
+}
+.trophy-family {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.trophy-name {
+  margin: 0;
+  font: 700 var(--fs-m) / 1.3 var(--sans);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.tag-secret {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+.trophy-flavor {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.tier-steps {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tier-steps li {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.tier-steps li.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.trophy-progress {
+  width: 100%;
+  height: 8px;
+  margin-top: 4px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+  accent-color: var(--marker-blue);
+}
+.trophy-progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.trophy-progress::-webkit-progress-value {
+  background: var(--marker-blue);
+  border-radius: var(--radius-pill);
+}
+.trophy-progress::-moz-progress-bar {
+  background: var(--marker-blue);
+  border-radius: var(--radius-pill);
+}
+.trophy-meta {
+  margin-top: 2px;
+}
+
+.showcase-edit fieldset {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.showcase-edit legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.showcase-choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+.showcase-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--target);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.showcase-choices input {
+  width: auto;
+  flex: none;
+  margin: 0;
+}
+.showcase-choices label.is-on {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.showcase-edit select {
+  width: 100%;
+  min-height: var(--target);
+  margin-bottom: 12px;
+}
+
+/* Ranking: the rarest badge next to the name. */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---------- « Nouveau badge ! » ---------- */
+
+.badge-toast {
+  position: fixed;
+  /* Under the undo toast (40): taking a bâton back matters more than a badge. */
+  z-index: 39;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-m);
+  animation: badge-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.badge-toast p {
+  margin: 0;
+  font-size: var(--fs-s);
+}
+.badge-toast-close {
+  align-self: start;
+  flex: none;
+  min-width: var(--target);
+  min-height: var(--target);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  /* Clear of the floating « Mettre un bâton » button on the right. */
+  .badge-toast {
+    right: 88px;
+    max-width: none;
+  }
+}
+@keyframes badge-in {
+  from {
+    transform: translateY(24px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* ---------- Shortways: enamel pin with a metal rim ---------- */
+
+:root[data-style='shortways'] .ach-face {
+  --metal: #8e98a3, #f4f6f8 38%, #8e98a3 58%, #f4f6f8 78%, #5f6a75;
+  border: max(2px, calc(var(--size) * 0.07)) solid transparent;
+  background:
+    radial-gradient(
+        circle at 35% 30%,
+        color-mix(in srgb, var(--fam) 65%, #fff) 0 16%,
+        var(--fam) 58%,
+        color-mix(in srgb, var(--fam) 70%, #000)
+      )
+      padding-box,
+    linear-gradient(135deg, var(--metal)) border-box;
+  color: #ffffff;
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.25),
+    0 5px 10px rgba(0, 0, 0, 0.25);
+}
+:root[data-style='shortways'] .ach-face::after {
+  inset: 8% 34% 58% 12%;
+  border: 0;
+  opacity: 1;
+  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  transform: rotate(-28deg);
+}
+:root[data-style='shortways'] :is(.tier-1, .tier-2) .ach-face {
+  --metal: #8a5a2b, #f0b97c 38%, #8a5a2b 58%, #f0b97c 78%, #5a3a1b;
+}
+:root[data-style='shortways'] :is(.tier-4, .tier-5) .ach-face {
+  --metal: #a07a12, #ffe58a 38%, #a07a12 58%, #ffe58a 78%, #6e5208;
+}
+
+:root[data-style='shortways'][data-theme='dark'] .ach-face {
+  color: #14171c;
+}
+
+/* ---------- Arcade: a pixel frame, neon in the dark ---------- */
+
+:root[data-style='arcade'] .ach-face {
+  inset: 6%;
+  border-radius: 0;
+  border: max(2px, calc(var(--size) * 0.06)) solid var(--fam);
+  background: #0d0221;
+  color: var(--fam);
+  box-shadow:
+    0 0 0 max(1px, calc(var(--size) * 0.03)) #0d0221,
+    inset 0 0 0 max(1px, calc(var(--size) * 0.03)) rgba(255, 255, 255, 0.08);
+}
+:root[data-style='arcade'] .ach-face::after {
+  display: none;
+}
+:root[data-style='arcade'] .ach-icon {
+  shape-rendering: crispEdges;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+:root[data-style='arcade'] .ach {
+  --fam: #00f0ff;
+}
+:root[data-style='arcade'] .fam-recidive {
+  --fam: #ff2e97;
+}
+:root[data-style='arcade'] .fam-notes {
+  --fam: #39ff14;
+}
+:root[data-style='arcade'] .fam-greffe {
+  --fam: #b388ff;
+}
+:root[data-style='arcade'] .fam-aveux {
+  --fam: #ff5ad1;
+}
+:root[data-style='arcade'] .fam-etoiles {
+  --fam: #f9f871;
+}
+:root[data-style='arcade'] .fam-calendrier {
+  --fam: #3dffb4;
+}
+:root[data-style='arcade'] .fam-citations {
+  --fam: #ff9f1c;
+}
+:root[data-style='arcade'] .fam-collection {
+  --fam: #ffffff;
+}
+:root[data-style='arcade'][data-theme='dark'] .ach-face {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--fam) 70%, transparent));
+}
+
+/* ---------- Néo-brutal: a rubber stamp ---------- */
+
+:root[data-style='brutal'] .ach-face {
+  inset: 4%;
+  border-width: max(2px, calc(var(--size) * 0.06));
+  background: transparent;
+  outline: max(1px, calc(var(--size) * 0.025)) solid var(--fam);
+  outline-offset: calc(var(--size) * -0.16);
+  transform: rotate(-9deg);
+}
+:root[data-style='brutal'] .ach-face::after {
+  display: none;
+}
+:root[data-style='brutal'] .ach-icon {
+  width: 38%;
+  height: 38%;
+  stroke-width: 3;
+}
+:root[data-style='brutal'] .fam-recidive,
+:root[data-style='brutal'] .fam-aveux {
+  --fam: #e0006b;
+}
+:root[data-style='brutal'] .fam-jury,
+:root[data-style='brutal'] .fam-greffe {
+  --fam: #2d5bff;
+}
+:root[data-style='brutal'][data-theme='dark'] .fam-recidive,
+:root[data-style='brutal'][data-theme='dark'] .fam-aveux {
+  --fam: #ff5caa;
+}
+:root[data-style='brutal'][data-theme='dark'] .fam-jury,
+:root[data-style='brutal'][data-theme='dark'] .fam-greffe {
+  --fam: #8ea8ff;
+}
+
+/* ---------- Album de stickers: a die-cut sticker ---------- */
+
+:root[data-style='stickers'] .ach-face {
+  inset: 9%;
+  border: max(2px, calc(var(--size) * 0.07)) solid #ffffff;
+  background: var(--fam);
+  color: #ffffff;
+  overflow: hidden;
+  transform: rotate(-6deg);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 4px 8px rgba(60, 40, 20, 0.28);
+  transition: transform 0.2s;
+}
+:root[data-style='stickers'] .ach-face::after {
+  inset: -20% 45% -20% -30%;
+  border: 0;
+  opacity: 1;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+  transform: rotate(20deg);
+}
+:root[data-style='stickers'] .trophy:hover .ach-face,
+:root[data-style='stickers'] .showcase li:hover .ach-face {
+  transform: rotate(4deg) translateY(-2px) scale(1.05);
+}
+:root[data-style='stickers'][data-theme='dark'] .ach-face {
+  border-color: #f4ecdf;
+  color: #1c140c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-toast {
+    animation: none;
+  }
+  :root[data-style='stickers'] .ach-face {
+    transition: none;
+  }
+}

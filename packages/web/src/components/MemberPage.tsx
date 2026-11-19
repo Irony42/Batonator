@@ -7,6 +7,7 @@ import { JokeCalendar } from './JokeCalendar';
 import { Avatar } from './Avatar';
 import { ContextLine } from './JokeContext';
 import { AvatarControls } from './AvatarEditor';
+import { Trophies } from './badges/Trophies';
 import { StarIcon } from './Stars';
 import { Tally } from './Tally';
 
@@ -27,6 +28,11 @@ export function MemberPage({ id, memberId, onGive, onStar }: Props) {
   const calendar = useQuery({
     queryKey: ['calendar', id],
     queryFn: () => api.calendar(id),
+  });
+
+  const badges = useQuery({
+    queryKey: ['achievements', id],
+    queryFn: () => api.achievements(id),
   });
 
   if (profile.isPending) return <p className="muted">Chargement…</p>;
@@ -51,6 +57,11 @@ export function MemberPage({ id, memberId, onGive, onStar }: Props) {
         <Avatar member={member} size="l" />
         {isMe ? `Tes blagues, ${member.displayName}` : `Les blagues de ${member.displayName}`}
       </h1>
+      {badges.data?.title && (
+        <p className="member-badge-title">
+          <span className="sr-only">Titre : </span>« {badges.data.title.text} »
+        </p>
+      )}
       {isMe && <AvatarControls member={member} />}
       <div className="member-tally">
         <Tally count={received} />
@@ -78,6 +89,8 @@ export function MemberPage({ id, memberId, onGive, onStar }: Props) {
           <strong>{stars}</strong> {stars > 1 ? 'étoiles' : 'étoile'}
         </li>
       </ul>
+
+      {badges.data && <Trophies data={badges.data} isMe={isMe} memberId={memberId} />}
 
       {starsReceived.length > 0 && (
         <section className="member-stars" aria-labelledby="member-stars-title">

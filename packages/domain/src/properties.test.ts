@@ -1,8 +1,10 @@
 // Property-based tests: the guarantees behind "never lose the count".
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { unlockedAchievements } from './achievements.ts';
 import {
   changeAvatar,
+  changeShowcase,
   editJoke,
   giveBaton,
   giveStar,
@@ -30,6 +32,7 @@ type Op =
   | { kind: 'star'; giver: number; target: number; reason: string }
   | { kind: 'unstar'; actor: number; pick: number }
   | { kind: 'avatar'; member: number; photo: number }
+  | { kind: 'showcase'; member: number; pick: number; title: boolean }
   | { kind: 'wait'; ms: number };
 
 const TEAM = 6;
@@ -108,6 +111,16 @@ const op: fc.Arbitrary<Op> = fc.oneof(
     }),
   },
   {
+    weight: 1,
+    // Pins one of the member's unlocked badges (none yet: an empty showcase, still a choice).
+    arbitrary: fc.record({
+      kind: fc.constant('showcase' as const),
+      member,
+      pick: fc.nat(),
+      title: fc.boolean(),
+    }),
+  },
+  {
     weight: 2,
     arbitrary: fc.record({
       kind: fc.constant('wait' as const),
@@ -158,15 +171,33 @@ function simulate(ops: Op[]) {
                           ids[o.member]!,
                           h.ctx,
                         )
-                      : o.kind === 'avatar'
-                        ? o.photo === 0
-                          ? removeAvatar(h.state, ids[o.member]!, h.ctx)
-                          : changeAvatar(h.state, ids[o.member]!, String(o.photo).repeat(64), h.ctx)
-                        : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
+                      : o.kind === 'showcase'
+                        ? showcase(h, ids[o.member]!, o.pick, o.title)
+                        : o.kind === 'avatar'
+                          ? o.photo === 0
+                            ? removeAvatar(h.state, ids[o.member]!, h.ctx)
+                            : changeAvatar(
+                                h.state,
+                                ids[o.member]!,
+                                String(o.photo).repeat(64),
+                                h.ctx,
+                              )
+                          : (h.ctx.advance(o.ms), { ok: true as const, value: [] });
     if (result.ok) h.run(result);
     snapshots.push({ events: h.log.length, received: receivedByMember(h.state) });
   }
   return { ...h, snapshots };
+}
+
+function showcase(h: ReturnType<typeof harness>, memberId: string, pick: number, title: boolean) {
+  const unlocked = [...unlockedAchievements(h.state, memberId, h.ctx.now)];
+  const pinned = unlocked.length ? [unlocked[pick % unlocked.length]!] : [];
+  return changeShowcase(
+    h.state,
+    memberId,
+    { pinned, title: title ? (pinned[0] ?? null) : null },
+    h.ctx,
+  );
 }
 
 /** Whether the joke was secret when this rating was recorded: replays the log up to it. */
@@ -185,10 +216,11 @@ function comparable(state: State) {
     members: [...state.members.entries()],
     batons: [...state.batons.entries()].map(([id, b]) => [
       id,
-      { ...b, ratings: [...b.ratings.entries()] },
+      { ...b, ratings: [...b.ratings.entries()], ratedAt: [...b.ratedAt.entries()] },
     ]),
     stars: [...state.stars.entries()],
     accounts: [...state.accounts.entries()],
+    ratingChanges: [...state.ratingChanges.entries()],
     eventCount: state.eventCount,
   };
 }

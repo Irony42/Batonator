@@ -11,6 +11,8 @@ import {
   type DomainEvent,
   type JokeCalendar,
   type JokeView,
+  type MemberAchievements,
+  type TeamAchievementRow,
   type Rewind,
   type RewindPeriodInfo,
   type MemberProfile,
@@ -599,6 +601,52 @@ describe('API', () => {
     const anonymous = await (await app.request('/api/export.csv')).text();
     expect(anonymous.split('\r\n')[1]?.endsWith(';1;;actif')).toBe(true);
     expect(store.count()).toBe(5);
+  });
+});
+
+describe('achievements', () => {
+  it('computes the badges and records the showcase of the member asking', async () => {
+    const { call, join, service } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'Toc toc. Qui est là ?' },
+    });
+
+    const mine = await call('GET', `/members/${sam}/achievements`);
+    expect(mine.status).toBe(200);
+    const badges = mine.json as MemberAchievements;
+    expect(badges).toMatchObject({ unlocked: 2, showcaseChosen: false, team: 2 });
+    expect(badges.showcase).toEqual(['toctoc', 'bucheron']);
+    expect((await call('GET', '/members/nobody/achievements')).status).toBe(404);
+
+    const team = (await call('GET', '/achievements')).json as TeamAchievementRow[];
+    expect(team.find((r) => r.member.id === sam)).toMatchObject({
+      unlocked: 2,
+      rarest: { id: 'toctoc' },
+    });
+
+    const showcase = { pinned: ['bucheron'], title: 'toctoc' };
+    expect((await call('PUT', '/me/showcase', { body: showcase })).status).toBe(401);
+    expect((await call('PUT', '/me/showcase', { as: sam, body: { pinned: 'x' } })).status).toBe(
+      422,
+    );
+    expect((await call('PUT', '/me/showcase', { as: alex, body: showcase })).status).toBe(403);
+    const chosen = await call('PUT', '/me/showcase', { as: sam, body: showcase });
+    expect(chosen.status).toBe(200);
+    expect(chosen.json).toMatchObject({
+      showcase: ['bucheron'],
+      showcaseChosen: true,
+      title: { id: 'toctoc', text: 'Portier' },
+    });
+
+    // The choice is in the log: a restart replays it.
+    const events = service.store.readAll();
+    expect(events.at(-1)).toMatchObject({ type: 'ShowcaseChanged', actorId: sam });
+    const restarted = boot();
+    const again = (await restarted.call('GET', `/members/${sam}/achievements`)).json;
+    expect(again).toMatchObject({ showcase: ['bucheron'], title: { id: 'toctoc' } });
   });
 });
 

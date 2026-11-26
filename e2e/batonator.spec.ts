@@ -124,6 +124,40 @@ test('keeps the line breaks of a joke and of a star reason (#66)', async ({ page
   expect(lines(await reason.innerText())).toEqual(['Mis en prod un vendredi.', 'Sans prévenir.']);
 });
 
+test('gives one bâton to every author of a joke told together (#96)', async ({ page, team }) => {
+  const alex = await team.join('Alex');
+  const sam = await team.join('Sam');
+  const lou = await team.join('Lou');
+  await openAs(page, alex.id, `/#/membre/${sam.id}`);
+  await page.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
+  const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
+  await dialog.getByText('La blague s’est faite à plusieurs ?').click();
+  await dialog.getByRole('checkbox', { name: lou.displayName }).check();
+  await dialog.getByLabel('La blague, mot pour mot').fill('Un problème de batt-riz, à deux voix');
+  await dialog.getByRole('button', { name: 'Mettre le bâton' }).click();
+
+  await expect(page.getByRole('status')).toContainText(
+    `Bâton mis à ${sam.displayName} et ${lou.displayName}`,
+  );
+  for (const author of [sam, lou]) {
+    const row = page.locator('.board-row', { hasText: author.displayName });
+    await expect(row.getByRole('img', { name: '1 bâton' })).toBeVisible();
+  }
+
+  // The co-author reads it as their own joke: no vote on it.
+  const other = await page.context().newPage();
+  const joke = page.locator('.feed li').filter({ hasText: 'à deux voix' }).getByRole('link');
+  const href = await joke.first().getAttribute('href');
+  await openAs(other, lou.id, `/${href}`);
+  await expect(
+    other.getByRole('heading', { name: `Blague de ${sam.displayName} et ${lou.displayName}` }),
+  ).toBeAttached();
+  await expect(other.locator('p.muted').first()).toContainText(
+    `Blague de ${sam.displayName} et ${lou.displayName}`,
+  );
+  await expect(other.getByText('On ne note pas sa propre blague. Plaide plutôt.')).toBeVisible();
+});
+
 test('shows the server message when a rule is broken', async ({ page, team }) => {
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');

@@ -83,4 +83,21 @@ describe('GiveBaton', () => {
       secret: true,
     });
   });
+
+  it('gives one bâton to several authors of the same joke (#96)', async () => {
+    await userEvent.click(await screen.findByRole('radio', { name: 'Sam' }));
+    await userEvent.click(screen.getByText('La blague s’est faite à plusieurs ?'));
+    const together = screen.getByRole('group', { name: /Avec qui \? Chacun prend le bâton/ });
+    expect(within(together).queryByRole('checkbox', { name: 'Sam' })).not.toBeInTheDocument();
+    await userEvent.click(within(together).getByRole('checkbox', { name: 'Lou' }));
+    await userEvent.click(screen.getByText('Plus de détails'));
+    const witnesses = screen.getByRole('group', { name: /Témoins/ });
+    expect(within(witnesses).queryByRole('checkbox', { name: 'Lou' })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('La blague, mot pour mot'), 'Le batt-riz');
+    await userEvent.click(screen.getByRole('button', { name: 'Mettre le bâton' }));
+    expect(JSON.parse(String(posts()[0]![1].body))).toMatchObject({
+      targetId: 'm-Sam',
+      coAuthorIds: ['m-Lou'],
+    });
+  });
 });

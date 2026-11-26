@@ -28,7 +28,10 @@ export interface Showcase {
 export interface Baton {
   id: BatonId;
   givenEventId: string;
+  /** The first author: the one named when the bâton was given. */
   targetId: MemberId;
+  /** Every author, targetId first (#96): each of them gets this bâton. */
+  authors: MemberId[];
   giverId: MemberId;
   quote: string;
   context: string;
@@ -111,6 +114,8 @@ export function apply(state: State, event: DomainEvent): void {
         id: event.data.batonId,
         givenEventId: event.eventId,
         targetId: event.data.targetId,
+        // A Set: a hand-made or imported log listing an author twice never counts them twice.
+        authors: [...new Set([event.data.targetId, ...(event.data.coAuthorIds ?? [])])],
         giverId: event.data.giverId,
         quote: event.data.quote,
         context: event.data.context,
@@ -196,4 +201,9 @@ function mustGetBaton(state: State, batonId: BatonId, type: string): Baton {
   const baton = state.batons.get(batonId);
   if (!baton) throw new Error(`${type} references unknown baton ${batonId}`);
   return baton;
+}
+
+/** Whether this member told the joke, alone or with others (#96). */
+export function isAuthor(baton: Baton, memberId: MemberId | null): boolean {
+  return memberId !== null && baton.authors.includes(memberId);
 }

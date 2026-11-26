@@ -813,53 +813,57 @@ function factsOf(state: State, now: Date): Map<MemberId, Facts> {
   const perMonth = new Map<string, Map<MemberId, number>>();
 
   for (const b of active) {
-    const target = of(b.targetId);
-    if (!target) continue;
-    const self = b.giverId === b.targetId;
     const local = localTime(b.givenAt);
     const weekday = weekdayOf(b.jokeDate);
-    push(receivedDays, b.targetId, b.jokeDate);
     const month = b.jokeDate.slice(0, 7);
-    const counts = perMonth.get(month) ?? new Map<MemberId, number>();
-    counts.set(b.targetId, (counts.get(b.targetId) ?? 0) + 1);
-    perMonth.set(month, counts);
-
-    if (self) {
-      target.selfReported += 1;
-      if (local.hour < ACHIEVEMENT_RULES.confessionBeforeHour) target.earlyConfession = true;
-    } else {
-      target.received += 1;
-      const key = `${b.targetId}|${b.jokeDate}`;
-      const n = (fromOthersPerDay.get(key) ?? 0) + 1;
-      fromOthersPerDay.set(key, n);
-      target.mostInADay = Math.max(target.mostInADay, n);
-      const giver = of(b.giverId);
-      if (giver) {
-        giver.given += 1;
-        const set = givenTo.get(b.giverId) ?? new Set<MemberId>();
-        set.add(b.targetId);
-        givenTo.set(b.giverId, set);
-      }
-      pairs.add(`${b.giverId}|${b.targetId}|${b.jokeDate}`);
-    }
+    // Once per joke: its witnesses, its raters, and the bâton its giver gave.
     for (const w of b.witnesses) {
       const witness = of(w);
       if (witness) witness.witnessed += 1;
     }
-    if (b.witnesses.length >= RULES.maxWitnesses) target.fullHouse = true;
+    raterFacts(b, of);
+    const giver = of(b.giverId);
+    if (giver && b.authors.some((a) => a !== b.giverId)) giver.given += 1;
 
-    if (b.jokeDate.slice(5) === '04-01') target.aprilFool = true;
-    if (b.jokeDate.slice(5, 7) === '12' && b.jokeDate.slice(8) >= '24') target.holidays = true;
-    if (b.jokeDate.slice(8) === '13' && weekday === 4) target.friday13 = true;
-    if (weekday >= 5) target.weekend = true;
-    if (weekdayOf(local.day) === 0 && local.hour < ACHIEVEMENT_RULES.mondayBeforeHour) {
-      target.mondayMorning = true;
+    // Once per author: a joke told together counts for each of them (#96).
+    for (const authorId of b.authors) {
+      const target = of(authorId);
+      if (!target) continue;
+      const self = b.giverId === authorId;
+      push(receivedDays, authorId, b.jokeDate);
+      const counts = perMonth.get(month) ?? new Map<MemberId, number>();
+      counts.set(authorId, (counts.get(authorId) ?? 0) + 1);
+      perMonth.set(month, counts);
+
+      if (self) {
+        target.selfReported += 1;
+        if (local.hour < ACHIEVEMENT_RULES.confessionBeforeHour) target.earlyConfession = true;
+      } else {
+        target.received += 1;
+        const key = `${authorId}|${b.jokeDate}`;
+        const n = (fromOthersPerDay.get(key) ?? 0) + 1;
+        fromOthersPerDay.set(key, n);
+        target.mostInADay = Math.max(target.mostInADay, n);
+        const set = givenTo.get(b.giverId) ?? new Set<MemberId>();
+        set.add(authorId);
+        givenTo.set(b.giverId, set);
+        pairs.add(`${b.giverId}|${authorId}|${b.jokeDate}`);
+      }
+      if (b.witnesses.length >= RULES.maxWitnesses) target.fullHouse = true;
+
+      if (b.jokeDate.slice(5) === '04-01') target.aprilFool = true;
+      if (b.jokeDate.slice(5, 7) === '12' && b.jokeDate.slice(8) >= '24') target.holidays = true;
+      if (b.jokeDate.slice(8) === '13' && weekday === 4) target.friday13 = true;
+      if (weekday >= 5) target.weekend = true;
+      if (weekdayOf(local.day) === 0 && local.hour < ACHIEVEMENT_RULES.mondayBeforeHour) {
+        target.mondayMorning = true;
+      }
+      if (local.hour >= ACHIEVEMENT_RULES.lateAfterHour) target.lateNight = true;
+
+      authorRatingFacts(b, target);
+      // The text of a secret joke stays between its authors, its giver and the witnesses (#83).
+      if (!b.hidden) quoteFacts(b, target);
     }
-    if (local.hour >= ACHIEVEMENT_RULES.lateAfterHour) target.lateNight = true;
-
-    rateFacts(b, target, of);
-    // The text of a secret joke stays between its author, its giver and the witnesses (#83).
-    if (!b.hidden) quoteFacts(b, target);
   }
 
   for (const b of state.batons.values()) {
@@ -896,9 +900,11 @@ function factsOf(state: State, now: Date): Map<MemberId, Facts> {
     for (const [id, n] of counts) if (n === most) of(id)!.mayor += 1;
   }
   for (const [kind, baton] of monthlyExtremes(active, thisMonth)) {
-    const f = of(baton.targetId);
-    if (f && kind === 'worst') f.worstOfMonth += 1;
-    if (f && kind === 'best') f.bestOfMonth += 1;
+    for (const authorId of baton.authors) {
+      const f = of(authorId);
+      if (f && kind === 'worst') f.worstOfMonth += 1;
+      if (f && kind === 'best') f.bestOfMonth += 1;
+    }
   }
 
   for (const [raterId, changes] of state.ratingChanges) {
@@ -933,8 +939,8 @@ function factsOf(state: State, now: Date): Map<MemberId, Facts> {
   return facts;
 }
 
-/** What the ratings of a joke say about its author, and about those who rated it. */
-function rateFacts(b: Baton, target: Facts, of: (id: MemberId) => Facts | undefined) {
+/** What the raters of a joke did: once per joke, however many authors it has. */
+function raterFacts(b: Baton, of: (id: MemberId) => Facts | undefined) {
   if (b.hidden) return;
   const givenAt = Date.parse(b.givenAt);
   for (const [raterId, value] of b.ratings) {
@@ -949,6 +955,11 @@ function rateFacts(b: Baton, target: Facts, of: (id: MemberId) => Facts | undefi
       if (delay >= ACHIEVEMENT_RULES.lateRatingMs) rater.lateRating = true;
     }
   }
+}
+
+/** What a joke's ratings say about each of its authors. */
+function authorRatingFacts(b: Baton, target: Facts) {
+  if (b.hidden) return;
   const summary = ratingSummary(b);
   if (summary.histogram[0] > 0 && summary.histogram[4] > 0) target.split = true;
   if (summary.count < ACHIEVEMENT_RULES.minVotes || summary.average === null) return;

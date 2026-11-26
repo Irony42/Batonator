@@ -6,6 +6,7 @@ const joke = (quote: string, average: number) => ({
   id: quote,
   quote,
   context: '',
+  coAuthors: [],
   author: { id: 's', displayName: 'Sam', avatar: null },
   giver: { id: 'a', displayName: 'Alex', avatar: null },
   jokeDate: '2026-09-01',

@@ -409,3 +409,37 @@ describe('context before the joke', () => {
     expect(top(s.state, 'all', s.ctx.now, 'best')[0]).toMatchObject({ id, context });
   });
 });
+
+describe('a joke told together (#96)', () => {
+  function together() {
+    const s = setup();
+    const [e] = s.run(
+      giveBaton(
+        s.state,
+        s.id('Alex'),
+        { targetId: s.id('Sam'), coAuthorIds: [s.id('Lou')], quote: 'Le batt-riz, à deux voix' },
+        s.ctx,
+      ),
+    );
+    return { ...s, batonId: (e as BatonGiven).data.batonId };
+  }
+
+  it('counts a bâton for each author, and one given for the giver', () => {
+    const s = together();
+    const row = (name: string) => board(s.state).find((r) => r.member.displayName === name)!;
+    expect(row('Sam').received).toBe(1);
+    expect(row('Lou').received).toBe(1);
+    expect(row('Alex').given).toBe(1);
+  });
+
+  it('shows one joke with all its authors, on each author page', () => {
+    const s = together();
+    const item = feed(s.state, s.id('Max')).find((j) => j.id === s.batonId)!;
+    expect(item).toMatchObject({
+      target: { displayName: 'Sam' },
+      coAuthors: [{ displayName: 'Lou' }],
+    });
+    expect(memberProfile(s.state, s.id('Lou'), null)!.jokes.map((j) => j.id)).toEqual([s.batonId]);
+    expect(jokeView(s.state, s.batonId, s.id('Lou'), s.ctx.now)?.cannotRate).toMatch(/propre/);
+  });
+});

@@ -6,7 +6,7 @@ import {
   type RewindJoke,
   type RewindPeriodInfo,
 } from '@batonator/domain';
-import { formatScore, ofName, plural } from './format';
+import { authorNames, formatScore, ofName, plural } from './format';
 import { ordinal } from './themes/words';
 
 export interface Slide {
@@ -149,7 +149,7 @@ function jokeQuote(joke: RewindJoke, withAuthor = false) {
     text: joke.quote,
     context: joke.context,
     meta: withAuthor
-      ? `${joke.author.displayName} · moyenne ${formatScore(joke.average)}/5 · ${votes}`
+      ? `${authorNames({ target: joke.author, coAuthors: joke.coAuthors })} · moyenne ${formatScore(joke.average)}/5 · ${votes}`
       : `Moyenne ${formatScore(joke.average)}/5 · ${votes}`,
   };
 }

@@ -37,12 +37,26 @@ export interface TeamsOptions {
 }
 
 /** The card posted in the channel: who got a bâton, never the joke itself (#50). */
-export function teamsMessage(tellerName: string, jokeUrl: string) {
+export function teamsMessage(tellerNames: string | string[], jokeUrl: string) {
+  const names = [tellerNames].flat();
+  // A joke told together (#96): « Sam et Lou se sont pris un bâton ».
+  const together = names.length > 1;
   return card(
-    `${tellerName} s’est pris un bâton sur Batonator !`,
-    'Viens vite découvrir sa blague, et pense à la noter !',
+    together
+      ? `${joinNames(names)} se sont pris un bâton sur Batonator !`
+      : `${names[0]} s’est pris un bâton sur Batonator !`,
+    together
+      ? 'Viens vite découvrir leur blague, et pense à la noter !'
+      : 'Viens vite découvrir sa blague, et pense à la noter !',
     { title: 'Voir la blague', url: jokeUrl },
   );
+}
+
+/** « Sam », « Sam et Lou », « Sam, Lou et Max ». */
+function joinNames(names: string[]): string {
+  return names.length < 2
+    ? (names[0] ?? '')
+    : `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
 }
 
 /** The card for a star: who made a blunder; the reason waits on their page (#56). */
@@ -140,11 +154,11 @@ export class TeamsNotifier {
     }
     const baton = state.batons.get(id);
     if (!baton) return undefined;
-    const teller = memberView(state, baton.targetId).displayName;
+    const tellers = baton.authors.map((id) => memberView(state, id).displayName);
     return {
       ...baton,
       secret: baton.hidden,
-      message: () => teamsMessage(teller, this.link('blague', baton.id)),
+      message: () => teamsMessage(tellers, this.link('blague', baton.id)),
     };
   }
 

@@ -26,6 +26,11 @@ export type BatonGiven = Envelope<
     context: string;
     jokeDate: string; // YYYY-MM-DD, when the joke was told
     witnesses: MemberId[];
+    /**
+     * The other authors of a joke told together (#96): each of them gets the bâton too. Absent on
+     * a joke with one author, and on every bâton given before #96.
+     */
+    coAuthorIds?: MemberId[];
   }
 >;
 

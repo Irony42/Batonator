@@ -203,14 +203,15 @@ export function App() {
             // Back to the board, where the new bâton shows, its row lit up for a moment.
             setLitRow(baton.target.id);
             window.location.hash = href.board;
-            // A fifth bâton (tenth…) completes a pack: celebrate it.
+            // A fifth bâton (tenth…) completes a pack: celebrate it, for any of the authors (#96).
+            const authorIds = [baton.target, ...baton.coAuthors].map((a) => a.id);
             void queryClient
               .fetchQuery({ queryKey: ['board'], queryFn: api.board })
               .then((rows) => {
-                const row = rows.find((r) => r.member.id === baton.target.id);
-                if (row && packProgress(row.received).complete) {
-                  setMoment({ member: row.member, count: row.received });
-                }
+                const row = rows.find(
+                  (r) => authorIds.includes(r.member.id) && packProgress(r.received).complete,
+                );
+                if (row) setMoment({ member: row.member, count: row.received });
               });
           }}
         />

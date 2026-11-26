@@ -30,6 +30,8 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const today = todayUtc();
   const [targetId, setTargetId] = useState(initialTargetId);
+  // A joke told together (#96): the others who get the bâton too.
+  const [coAuthorIds, setCoAuthorIds] = useState<string[]>([]);
   const [quote, setQuote] = useState('');
   const [context, setContext] = useState('');
   const [jokeDate, setJokeDate] = useState(today);
@@ -38,7 +40,11 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
 
   const give = useMutation({
     mutationFn: () =>
-      api.give(memberId, { targetId, quote, context, jokeDate, witnesses, secret }, idempotencyKey),
+      api.give(
+        memberId,
+        { targetId, coAuthorIds, quote, context, jokeDate, witnesses, secret },
+        idempotencyKey,
+      ),
     onSuccess: (baton) => {
       void queryClient.invalidateQueries();
       onGiven(baton);
@@ -69,7 +75,10 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
   };
 
   const others = (members.data ?? []).filter((m) => m.id !== targetId);
+  // An author is not a witness of their own joke.
+  const witnessable = others.filter((m) => !coAuthorIds.includes(m.id));
   const fullWitnesses = witnesses.length >= RULES.maxWitnesses;
+  const fullAuthors = coAuthorIds.length >= RULES.maxAuthors - 1;
 
   return (
     <dialog ref={dialog} className="dialog" aria-labelledby="give-title" onClose={onClose}>
@@ -89,10 +98,43 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
           value={targetId}
           onChange={(id) => {
             setTargetId(id);
+            setCoAuthorIds((current) => current.filter((a) => a !== id));
             setWitnesses((current) => current.filter((w) => w !== id));
           }}
           error={shown ? errors.target : null}
         />
+
+        {targetId && others.length > 0 && (
+          <details className="more together" open={coAuthorIds.length > 0}>
+            <summary>La blague s’est faite à plusieurs ?</summary>
+            <fieldset className="witnesses">
+              <legend>Avec qui ? Chacun prend le bâton ({RULES.maxAuthors - 1} au maximum)</legend>
+              {others.map((m) => {
+                const checked = coAuthorIds.includes(m.id);
+                return (
+                  <label key={m.id} className="check">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={!checked && fullAuthors}
+                      onChange={(e) => {
+                        setCoAuthorIds((current) =>
+                          e.target.checked
+                            ? [...current, m.id]
+                            : current.filter((id) => id !== m.id),
+                        );
+                        if (e.target.checked) {
+                          setWitnesses((current) => current.filter((w) => w !== m.id));
+                        }
+                      }}
+                    />
+                    {m.id === memberId ? `${m.displayName} (auto-dénonciation)` : m.displayName}
+                  </label>
+                );
+              })}
+            </fieldset>
+          </details>
+        )}
 
         <ContextField id="give-context" value={context} onChange={setContext} />
 
@@ -128,10 +170,10 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
             onChange={(e) => setJokeDate(e.target.value || today)}
           />
 
-          {others.length > 0 && (
+          {witnessable.length > 0 && (
             <fieldset className="witnesses">
               <legend>Témoins (facultatif, {RULES.maxWitnesses} au maximum)</legend>
-              {others.map((m) => {
+              {witnessable.map((m) => {
                 const checked = witnesses.includes(m.id);
                 return (
                   <label key={m.id} className="check">

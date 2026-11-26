@@ -388,6 +388,34 @@ describe('API', () => {
     expect((await call('PUT', path, { as: alex, body: { quote: 'Trop tard' } })).status).toBe(409);
   });
 
+  it('gives one bâton to the authors of a joke told together (#96)', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const lou = await join('Lou');
+    const given = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, coAuthorIds: [lou], quote: 'Le batt-riz, à deux voix' },
+    });
+    expect(given.status).toBe(201);
+    expect(given.json).toMatchObject({ target: { id: sam }, coAuthors: [{ id: lou }] });
+    const rows = (await call('GET', '/board')).json as BoardRow[];
+    expect(rows.find((r) => r.member.id === sam)?.received).toBe(1);
+    expect(rows.find((r) => r.member.id === lou)?.received).toBe(1);
+    const id = (given.json as JokeView).id;
+    expect(
+      (await call('PUT', `/batons/${id}/rating`, { as: lou, body: { score: 3 } })).status,
+    ).toBe(403);
+    expect(
+      (
+        await call('POST', '/batons', {
+          as: alex,
+          body: { targetId: sam, coAuthorIds: ['nobody'], quote: 'Fantôme' },
+        })
+      ).status,
+    ).toBe(404);
+  });
+
   it('undoes within 60 seconds only', async () => {
     const { call, join } = boot();
     const alex = await join('Alex');

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RATING_LABELS, RULES, type JokeView, type Rating } from '@batonator/domain';
 import { api } from '../api';
-import { formatDay, formatScore, jokeText, plural, timeAgo } from '../format';
+import { authorNames, formatDay, formatScore, jokeText, plural, timeAgo } from '../format';
 import { href } from '../router';
 import { ContextField, TextAreaField } from './GiveForm';
 import { ContextBox } from './JokeContext';
@@ -46,14 +46,17 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
   const max = ratings ? Math.max(1, ...ratings.histogram) : 1;
   // Only the author and the giver decide on the secret (#83).
   const decides =
-    view.status === 'active' && (memberId === view.target.id || memberId === view.giver.id);
+    view.status === 'active' &&
+    (memberId === view.target.id ||
+      view.coAuthors.some((a) => a.id === memberId) ||
+      memberId === view.giver.id);
 
   return (
     <article className="panel joke" aria-labelledby="joke-quote">
       <a href={href.board} className="back">
         ← Tableau
       </a>
-      <h1 className="sr-only">Blague de {view.target.displayName}</h1>
+      <h1 className="sr-only">Blague de {authorNames(view)}</h1>
       {editing ? (
         <EditJoke
           view={joke.data}
@@ -84,9 +87,14 @@ export function JokeDetail({ id, memberId }: { id: string; memberId: string }) {
       )}
       <p className="muted">
         Blague de{' '}
-        <a href={href.member(view.target.id)}>
-          <strong>{view.target.displayName}</strong>
-        </a>{' '}
+        {[view.target, ...view.coAuthors].map((author, i, all) => (
+          <span key={author.id}>
+            {i > 0 && (i === all.length - 1 ? ' et ' : ', ')}
+            <a href={href.member(author.id)}>
+              <strong>{author.displayName}</strong>
+            </a>
+          </span>
+        ))}{' '}
         · bâton mis par{' '}
         <a href={href.member(view.giver.id)}>
           <strong>{view.giver.displayName}</strong>

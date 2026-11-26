@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RATING_LABELS, type Rating } from '@batonator/domain';
 import { api } from '../../api';
-import { jokeText, plural, timeAgo } from '../../format';
+import { authorNames, jokeText, plural, timeAgo } from '../../format';
 import { href } from '../../router';
 import { useWords } from '../../themes';
 import { Avatar } from '../Avatar';
@@ -66,7 +66,7 @@ export function Recent({ memberId }: { memberId: string }) {
               {/* The teller first: the joke is theirs; who gave the bâton comes after (#38). */}
               <span className="feed-who">
                 <Avatar member={item.target} size="s" />
-                <strong>{item.target.displayName}</strong>
+                <strong>{authorNames(item)}</strong>
                 <span className="muted"> · {timeAgo(item.givenAt)}</span>
               </span>
               <ContextLine context={item.context} />

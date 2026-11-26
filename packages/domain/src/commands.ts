@@ -22,7 +22,7 @@ import {
 } from './events.ts';
 import { ACHIEVEMENT_RULES, isAchievementId, unlockedAchievements } from './achievements.ts';
 import { addDays, isValidDay, RULES, utcDay } from './rules.ts';
-import type { Baton, State } from './state.ts';
+import { isAuthor, type Baton, type State } from './state.ts';
 
 export type DomainErrorCode =
   'VALIDATION' | 'UNKNOWN_MEMBER' | 'NOT_FOUND' | 'FORBIDDEN' | 'QUOTA' | 'EXPIRED' | 'CONFLICT';
@@ -228,6 +228,8 @@ function checkAccount(state: State, account: Account): Result<never> | null {
 
 export interface GiveBatonInput {
   targetId: MemberId;
+  /** The other authors of a joke told together (#96). */
+  coAuthorIds?: MemberId[];
   quote: string;
   context?: string;
   /** YYYY-MM-DD; defaults to today (UTC). */
@@ -246,6 +248,15 @@ export function giveBaton(
   if (!state.members.has(giverId)) return fail('UNKNOWN_MEMBER', 'Membre inconnu.');
   if (!state.members.has(input.targetId)) {
     return fail('NOT_FOUND', 'La personne visée ne fait pas partie de l’équipe.');
+  }
+  // A joke told together (#96): every author gets the bâton, the first one named leads.
+  const coAuthorIds = [...new Set(input.coAuthorIds ?? [])].filter((id) => id !== input.targetId);
+  const authors = [input.targetId, ...coAuthorIds];
+  if (authors.length > RULES.maxAuthors) {
+    return fail('VALIDATION', `${RULES.maxAuthors} auteurs au maximum pour une même blague.`);
+  }
+  if (coAuthorIds.some((id) => !state.members.has(id))) {
+    return fail('NOT_FOUND', 'Un des auteurs ne fait pas partie de l’équipe.');
   }
 
   const text = checkJokeText(input);
@@ -270,11 +281,11 @@ export function giveBaton(
   if (witnesses.some((id) => !state.members.has(id))) {
     return fail('VALIDATION', 'Un témoin ne fait pas partie de l’équipe.');
   }
-  if (witnesses.includes(input.targetId)) {
+  if (witnesses.some((id) => authors.includes(id))) {
     return fail('VALIDATION', 'L’auteur de la blague ne peut pas être son propre témoin.');
   }
 
-  const quota = checkQuotas(state, giverId, input.targetId, today);
+  const quota = checkQuotas(state, giverId, authors, today);
   if (!quota.ok) return quota;
 
   const event: BatonGiven = {
@@ -288,6 +299,8 @@ export function giveBaton(
       context,
       jokeDate,
       witnesses,
+      // Left out for one author: the event keeps the shape it always had.
+      ...(coAuthorIds.length > 0 ? { coAuthorIds } : {}),
     },
   };
   if (!input.secret) return ok([event]);
@@ -302,42 +315,53 @@ export function giveBaton(
 function checkQuotas(
   state: State,
   giverId: MemberId,
-  targetId: MemberId,
+  authors: MemberId[],
   today: string,
 ): Result<true> {
   let givenToOthers = 0;
-  let givenToTarget = 0;
-  let receivedByTarget = 0;
+  const givenTo = new Map<MemberId, number>();
+  const received = new Map<MemberId, number>();
   for (const baton of state.batons.values()) {
     if (baton.status !== 'active' || utcDay(baton.givenAt) !== today) continue;
-    const isSelf = baton.giverId === baton.targetId;
-    if (baton.giverId === giverId && !isSelf) givenToOthers += 1;
-    if (baton.giverId === giverId && baton.targetId === targetId) givenToTarget += 1;
-    if (baton.targetId === targetId) receivedByTarget += 1;
+    if (baton.giverId === giverId && baton.authors.some((a) => a !== giverId)) givenToOthers += 1;
+    for (const author of baton.authors) {
+      if (baton.giverId === giverId) givenTo.set(author, (givenTo.get(author) ?? 0) + 1);
+      received.set(author, (received.get(author) ?? 0) + 1);
+    }
   }
 
-  if (giverId === targetId) {
-    if (givenToTarget >= RULES.maxSelfPerDay) {
-      return fail('QUOTA', `Auto-dénonciation limitée à ${RULES.maxSelfPerDay} par jour.`);
-    }
-  } else {
-    if (givenToOthers >= RULES.maxGivenPerDay) {
-      return fail('QUOTA', `Tu as déjà mis ${RULES.maxGivenPerDay} bâtons aujourd’hui.`);
-    }
-    if (givenToTarget >= RULES.maxPerGiverAndTargetPerDay) {
+  // One joke counts once in the giver's day, even when it has several authors (#96).
+  if (authors.some((a) => a !== giverId) && givenToOthers >= RULES.maxGivenPerDay) {
+    return fail('QUOTA', `Tu as déjà mis ${RULES.maxGivenPerDay} bâtons aujourd’hui.`);
+  }
+  for (const author of authors) {
+    const fromGiver = givenTo.get(author) ?? 0;
+    if (author === giverId) {
+      if (fromGiver >= RULES.maxSelfPerDay) {
+        return fail('QUOTA', `Auto-dénonciation limitée à ${RULES.maxSelfPerDay} par jour.`);
+      }
+    } else if (fromGiver >= RULES.maxPerGiverAndTargetPerDay) {
       return fail(
         'QUOTA',
-        `Tu as déjà mis ${RULES.maxPerGiverAndTargetPerDay} bâtons à cette personne aujourd’hui.`,
+        authors.length > 1
+          ? `Tu as déjà mis ${RULES.maxPerGiverAndTargetPerDay} bâtons à ${displayName(state, author)} aujourd’hui.`
+          : `Tu as déjà mis ${RULES.maxPerGiverAndTargetPerDay} bâtons à cette personne aujourd’hui.`,
+      );
+    }
+    if ((received.get(author) ?? 0) >= RULES.maxReceivedPerDay) {
+      return fail(
+        'QUOTA',
+        authors.length > 1
+          ? `${displayName(state, author)} a déjà reçu ${RULES.maxReceivedPerDay} bâtons aujourd’hui. Laissez-la respirer.`
+          : `Cette personne a déjà reçu ${RULES.maxReceivedPerDay} bâtons aujourd’hui. Laissez-la respirer.`,
       );
     }
   }
-  if (receivedByTarget >= RULES.maxReceivedPerDay) {
-    return fail(
-      'QUOTA',
-      `Cette personne a déjà reçu ${RULES.maxReceivedPerDay} bâtons aujourd’hui. Laissez-la respirer.`,
-    );
-  }
   return ok(true);
+}
+
+function displayName(state: State, id: MemberId): string {
+  return state.members.get(id)?.displayName ?? 'Quelqu’un';
 }
 
 export function undoBaton(
@@ -400,7 +424,7 @@ export function editJoke(
   const found = findActiveBaton(state, batonId);
   if (!found.ok) return found;
   const baton = found.value;
-  if (actorId !== baton.targetId && actorId !== baton.giverId) {
+  if (!isAuthor(baton, actorId) && actorId !== baton.giverId) {
     return fail(
       'FORBIDDEN',
       'Seuls l’auteur de la blague et la personne qui a mis le bâton peuvent la modifier.',
@@ -453,7 +477,7 @@ function setSecret(
   const found = findActiveBaton(state, batonId);
   if (!found.ok) return found;
   const baton = found.value;
-  if (actorId !== baton.targetId && actorId !== baton.giverId) {
+  if (!isAuthor(baton, actorId) && actorId !== baton.giverId) {
     return fail(
       'FORBIDDEN',
       'Seuls l’auteur de la blague et la personne qui a mis le bâton décident du secret défense.',
@@ -570,7 +594,7 @@ export function cannotRateReason(baton: Baton, raterId: MemberId, now: Date): Do
   if (baton.hidden) {
     return { code: 'FORBIDDEN', message: 'Blague classée secret défense : on ne la note pas.' };
   }
-  if (raterId === baton.targetId) {
+  if (isAuthor(baton, raterId)) {
     return { code: 'FORBIDDEN', message: 'On ne note pas sa propre blague. Plaide plutôt.' };
   }
   if (now.getTime() - Date.parse(baton.givenAt) > RULES.ratingWindowMs) {

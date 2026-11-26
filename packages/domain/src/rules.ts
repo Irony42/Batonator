@@ -8,6 +8,8 @@ export const RULES = {
   quoteMax: 280,
   contextMax: 500,
   maxWitnesses: 5,
+  /** A joke told together (#96): this many authors at most, each gets the bâton. */
+  maxAuthors: 5,
   starReasonMin: 3,
   starReasonMax: 280,
   /** Profile photo (#72): the browser crops it square and reduces it to this side, in pixels. */

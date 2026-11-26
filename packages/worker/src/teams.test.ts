@@ -44,6 +44,7 @@ function setup(status: 'active' | 'undone' = 'active') {
         {
           id: 'b-1',
           targetId: 'm-pierre',
+          authors: ['m-pierre'],
           giverId: 'm-sam',
           quote: 'Le rHAMAS miettes !',
           givenAt: new Date(GIVEN_AT).toISOString(),
@@ -169,5 +170,12 @@ describe('TeamsNotifier (#50)', () => {
     expect(card.actions).toEqual([
       { type: 'Action.OpenUrl', title: 'Voir pourquoi', url: 'https://x/#/membre/m-2' },
     ]);
+  });
+
+  it('names every author of a joke told together (#96)', () => {
+    const body = JSON.stringify(teamsMessage(['Sam', 'Lou', 'Max'], 'https://x/#/blague/b-3'));
+    expect(body).toContain('Sam, Lou et Max se sont pris un bâton sur Batonator !');
+    expect(body).toContain('leur blague');
+    expect(JSON.stringify(teamsMessage(['Sam'], 'https://x'))).toContain('Sam s’est pris un bâton');
   });
 });

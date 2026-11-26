@@ -9,12 +9,14 @@ import {
   jokeView,
   rateJoke,
   revealJoke,
+  RULES,
   undoBaton,
 } from '@batonator/domain';
 import type { Routes } from './context.ts';
 
 const giveBody = z.object({
   targetId: z.string().min(1),
+  coAuthorIds: z.array(z.string()).max(RULES.maxAuthors).optional(),
   quote: z.string(),
   context: z.string().optional(),
   jokeDate: z.string().optional(),

@@ -1,6 +1,6 @@
 import type { MemberId } from './events.ts';
 import { memberView, type MemberView } from './members.ts';
-import type { State } from './state.ts';
+import { isAuthor, type State } from './state.ts';
 import { localTime, weekdayOf } from './time.ts';
 
 export const WEEKDAYS_FR = [
@@ -34,7 +34,7 @@ export function timeStats(state: State, memberId: MemberId | null): TimeStats | 
   let total = 0;
   for (const baton of state.batons.values()) {
     if (baton.status !== 'active') continue;
-    if (memberId !== null && baton.targetId !== memberId) continue;
+    if (memberId !== null && !isAuthor(baton, memberId)) continue;
     total += 1;
     byWeekday[weekdayOf(baton.jokeDate)]! += 1;
     byHour[localTime(baton.givenAt).hour]! += 1;

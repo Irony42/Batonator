@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { JokeView, StarView } from '@batonator/domain';
 import { api } from '../api';
+import { authorNames } from '../format';
 import { href } from '../router';
 
 /** What was just given: a bâton or a star (#56), both undoable for a minute. */
@@ -44,7 +45,7 @@ export function UndoToast({ memberId, given, onDone }: Props) {
     <div className="toast" role="status">
       <span>
         {given.kind === 'baton' ? 'Bâton mis à' : 'Étoile donnée à'}{' '}
-        <strong>{item.target.displayName}</strong>.{' '}
+        <strong>{given.kind === 'baton' ? authorNames(item) : item.target.displayName}</strong>.{' '}
         <a
           href={given.kind === 'baton' ? href.joke(item.id) : href.member(item.target.id)}
           onClick={onDone}

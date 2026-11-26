@@ -454,3 +454,78 @@ describe('editJoke', () => {
     });
   });
 });
+
+describe('a joke told together (#96)', () => {
+  it('gives one bâton to several authors, the first one named leading', () => {
+    const h = team('Alex', 'Sam', 'Lou');
+    const [alex, sam, lou] = h.ids as [string, string, string];
+    const result = giveBaton(
+      h.state,
+      alex,
+      { targetId: sam, coAuthorIds: [lou, sam, lou], quote: 'Une blague à deux' },
+      h.ctx,
+    );
+    expect(result.ok && result.value[0]).toMatchObject({
+      type: 'BatonGiven',
+      data: { targetId: sam, coAuthorIds: [lou], quote: 'Une blague à deux' },
+    });
+  });
+
+  it('keeps the old event shape for one author', () => {
+    const h = team('Alex', 'Sam');
+    const [alex, sam] = h.ids as [string, string];
+    const result = giveBaton(
+      h.state,
+      alex,
+      { targetId: sam, quote: 'Seul', coAuthorIds: [] },
+      h.ctx,
+    );
+    expect(result.ok && (result.value[0] as BatonGiven).data).not.toHaveProperty('coAuthorIds');
+  });
+
+  it('refuses an unknown author, too many authors and an author as witness', () => {
+    const h = team('Alex', 'Sam', 'Lou', 'Max', 'Noé', 'Jo', 'Camille');
+    const [alex, sam, lou, max, noe, jo, camille] = h.ids as string[] as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    const give = (coAuthorIds: string[], witnesses: string[] = []) =>
+      giveBaton(
+        h.state,
+        alex,
+        { targetId: sam, coAuthorIds, witnesses, quote: 'À plusieurs' },
+        h.ctx,
+      );
+    expect(give(['nobody'])).toMatchObject({ error: { code: 'NOT_FOUND' } });
+    expect(give([lou, max, noe, jo, camille])).toMatchObject({ error: { code: 'VALIDATION' } });
+    expect(give([lou], [lou])).toMatchObject({ error: { code: 'VALIDATION' } });
+  });
+
+  it('checks the daily limits for each author, by name', () => {
+    const h = team('Alex', 'Sam', 'Lou', 'Max', 'Noé');
+    const [alex, sam, lou, max, noe] = h.ids as [string, string, string, string, string];
+    for (const giver of [max, noe, sam]) {
+      h.run(giveBaton(h.state, giver, { targetId: lou, quote: 'Encore Lou' }, h.ctx));
+    }
+    expect(
+      giveBaton(h.state, alex, { targetId: sam, coAuthorIds: [lou], quote: 'Ensemble' }, h.ctx),
+    ).toMatchObject({ error: { code: 'QUOTA', message: expect.stringContaining('Lou') } });
+  });
+
+  it('lets no author rate it, and any author or the giver fix or hide it', () => {
+    const h = team('Alex', 'Sam', 'Lou', 'Max');
+    const [alex, sam, lou, max] = h.ids as [string, string, string, string];
+    const [e] = h.run(
+      giveBaton(h.state, alex, { targetId: sam, coAuthorIds: [lou], quote: 'À deux' }, h.ctx),
+    );
+    const id = (e as BatonGiven).data.batonId;
+    expect(rateJoke(h.state, lou, id, 4, h.ctx)).toMatchObject({ error: { code: 'FORBIDDEN' } });
+    expect(rateJoke(h.state, max, id, 4, h.ctx).ok).toBe(true);
+    expect(editJoke(h.state, lou, id, { quote: 'À deux, corrigée' }, h.ctx).ok).toBe(true);
+  });
+});

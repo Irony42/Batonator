@@ -6,7 +6,7 @@ import type { BatonId, MemberId } from './events.ts';
 import { memberView, type MemberView } from './members.ts';
 import { bayesianScore, ratingSummary } from './ratings.ts';
 import { addDays } from './rules.ts';
-import type { Baton, State } from './state.ts';
+import { isAuthor, type Baton, type State } from './state.ts';
 import { localTime, weekdayOf } from './time.ts';
 
 export type RewindPeriod =
@@ -30,6 +30,8 @@ export interface RewindJoke {
   /** What it was about, shown before the joke; empty when none. */
   context: string;
   author: MemberView;
+  /** The other authors of a joke told together (#96). */
+  coAuthors: MemberView[];
   giver: MemberView;
   jokeDate: string;
   votes: number;
@@ -142,9 +144,11 @@ export function rewind(
   );
 
   const receivedBy = new Map<MemberId, number>([...state.members.keys()].map((id) => [id, 0]));
-  for (const b of batons) receivedBy.set(b.targetId, (receivedBy.get(b.targetId) ?? 0) + 1);
+  for (const b of batons) {
+    for (const a of b.authors) receivedBy.set(a, (receivedBy.get(a) ?? 0) + 1);
+  }
 
-  const mine = batons.filter((b) => b.targetId === memberId);
+  const mine = batons.filter((b) => isAuthor(b, memberId));
   const received = mine.length;
   const rank = 1 + [...receivedBy.values()].filter((n) => n > received).length;
 
@@ -160,7 +164,8 @@ export function rewind(
 
   const me = {
     received,
-    given: batons.filter((b) => b.giverId === memberId && b.targetId !== memberId).length,
+    given: batons.filter((b) => b.giverId === memberId && b.authors.some((a) => a !== memberId))
+      .length,
     selfReported: mine.filter((b) => b.giverId === memberId).length,
     rank,
     memberCount: state.members.size,
@@ -250,6 +255,7 @@ function best(state: State, batons: Baton[], value: (b: Baton) => number): Rewin
     quote: winner.quote,
     context: winner.context,
     author: memberView(state, winner.targetId),
+    coAuthors: winner.authors.slice(1).map((id) => memberView(state, id)),
     giver: memberView(state, winner.giverId),
     jokeDate: winner.jokeDate,
     votes: summary.count,
@@ -274,9 +280,12 @@ function mostFrequent(values: number[]): number | null {
 function duoOf(state: State, memberId: MemberId, batons: Baton[]) {
   const exchanged = new Map<MemberId, number>();
   for (const b of batons) {
-    if (b.giverId === b.targetId) continue;
-    const other = b.giverId === memberId ? b.targetId : b.targetId === memberId ? b.giverId : null;
-    if (other) exchanged.set(other, (exchanged.get(other) ?? 0) + 1);
+    // Each author of a joke told together exchanged this bâton with its giver (#96).
+    for (const author of b.authors) {
+      if (author === b.giverId) continue;
+      const other = b.giverId === memberId ? author : author === memberId ? b.giverId : null;
+      if (other) exchanged.set(other, (exchanged.get(other) ?? 0) + 1);
+    }
   }
   const [top] = [...exchanged.entries()].sort(
     ([a, na], [b, nb]) =>

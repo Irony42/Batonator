@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatScore, plural, timeAgo, todayUtc, ofName } from './format';
+import { authorNames, formatDay, formatScore, plural, timeAgo, todayUtc, ofName } from './format';
 import { href, parseHash } from './router';
 
 describe('ofName', () => {
@@ -46,5 +46,16 @@ describe('router', () => {
     expect(parseHash('#/blague/abc%20d')).toEqual({ name: 'joke', id: 'abc d' });
     expect(parseHash('#/membre/m-1')).toEqual({ name: 'member', id: 'm-1' });
     expect(parseHash('#/inconnu')).toEqual({ name: 'board' });
+  });
+});
+
+describe('authorNames (#96)', () => {
+  const m = (displayName: string) => ({ displayName });
+  it('says the authors the way people do', () => {
+    expect(authorNames({ target: m('Sam') })).toBe('Sam');
+    expect(authorNames({ target: m('Sam'), coAuthors: [m('Lou')] })).toBe('Sam et Lou');
+    expect(authorNames({ target: m('Sam'), coAuthors: [m('Lou'), m('Max')] })).toBe(
+      'Sam, Lou et Max',
+    );
   });
 });

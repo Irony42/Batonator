@@ -57,3 +57,12 @@ export function todayUtc(now: Date = new Date()): string {
 export function jokeText(quote: string | null): string {
   return quote === null ? SECRET_JOKE_LABEL : `« ${quote} »`;
 }
+
+/** The authors of a joke, as people say them: « Sam », « Sam et Lou », « Sam, Lou et Max » (#96). */
+export function authorNames(joke: {
+  target: { displayName: string };
+  coAuthors?: { displayName: string }[];
+}): string {
+  const names = [joke.target, ...(joke.coAuthors ?? [])].map((m) => m.displayName);
+  return names.length < 2 ? names[0]! : `${names.slice(0, -1).join(', ')} et ${names.at(-1)}`;
+}

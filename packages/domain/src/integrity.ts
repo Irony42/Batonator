@@ -36,7 +36,12 @@ function referencedMembers(event: DomainEvent): MemberId[] {
     case 'ShowcaseChanged':
       return [event.data.memberId];
     case 'BatonGiven':
-      return [event.data.targetId, event.data.giverId, ...event.data.witnesses];
+      return [
+        event.data.targetId,
+        ...(event.data.coAuthorIds ?? []),
+        event.data.giverId,
+        ...event.data.witnesses,
+      ];
     case 'BatonUndone':
     case 'StarUndone':
     case 'JokeHidden':

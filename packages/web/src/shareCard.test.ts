@@ -15,6 +15,7 @@ const joke = (quote: string) => ({
   id: quote,
   quote,
   context: '',
+  coAuthors: [],
   author: colleague('Sam'),
   giver: colleague('Camille Rivière'),
   jokeDate: '2026-09-01',

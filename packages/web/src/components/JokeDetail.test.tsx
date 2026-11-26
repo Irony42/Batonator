@@ -7,6 +7,7 @@ import { JokeDetail } from './JokeDetail';
 const secretJoke = (quote: string | null) => ({
   id: 'b-1',
   target: { id: 'm-sam', displayName: 'Sam' },
+  coAuthors: [],
   giver: { id: 'm-alex', displayName: 'Alex' },
   quote,
   secret: true,

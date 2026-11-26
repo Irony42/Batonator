@@ -32,7 +32,7 @@ export function exportRows(state: State, viewerId: MemberId | null): ExportRow[]
         id: baton.id,
         jokeDate: baton.jokeDate,
         givenAt: localDateTime(baton.givenAt),
-        author: memberView(state, baton.targetId).displayName,
+        author: baton.authors.map((id) => memberView(state, id).displayName).join(', '),
         giver: memberView(state, baton.giverId).displayName,
         quote: readable ? baton.quote : SECRET_JOKE_LABEL,
         context: readable ? baton.context : '',

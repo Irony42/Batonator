@@ -1,7 +1,7 @@
 import type { MemberId } from './events.ts';
 import { memberView, type MemberView } from './members.ts';
 import { addDays } from './rules.ts';
-import type { State } from './state.ts';
+import { isAuthor, type State } from './state.ts';
 import { weekdayOf } from './time.ts';
 
 export interface CalendarDay {
@@ -35,7 +35,7 @@ export function jokeCalendar(
   const counts = new Map<string, number>();
   for (const baton of state.batons.values()) {
     if (baton.status !== 'active') continue;
-    if (memberId !== null && baton.targetId !== memberId) continue;
+    if (memberId !== null && !isAuthor(baton, memberId)) continue;
     if (baton.jokeDate < from || baton.jokeDate > today) continue;
     counts.set(baton.jokeDate, (counts.get(baton.jokeDate) ?? 0) + 1);
   }

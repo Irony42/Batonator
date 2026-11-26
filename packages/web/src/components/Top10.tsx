@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RULES, type TopEntry, type TopKind, type TopPeriod } from '@batonator/domain';
 import { api } from '../api';
-import { formatScore, plural } from '../format';
+import { authorNames, formatScore, plural } from '../format';
 import { href } from '../router';
 import { ContextLine } from './JokeContext';
 
@@ -81,7 +81,7 @@ export function Top10({ kind }: { kind: TopKind }) {
               <a href={href.joke(entry.id)} className="podium-note">
                 <span className="podium-quote hand">« {entry.quote} »</span>
                 <span className="podium-meta small">
-                  {entry.target.displayName} · {plural(entry.votes, 'vote', 'votes')}
+                  {authorNames(entry)} · {plural(entry.votes, 'vote', 'votes')}
                 </span>
                 <Score entry={entry} />
               </a>
@@ -103,7 +103,7 @@ export function Top10({ kind }: { kind: TopKind }) {
                 <ContextLine context={entry.context} />
                 <span className="top-quote">« {entry.quote} »</span>
                 <span className="muted small">
-                  {entry.target.displayName} · bâton de {entry.giver.displayName} ·{' '}
+                  {authorNames(entry)} · bâton de {entry.giver.displayName} ·{' '}
                   {plural(entry.votes, 'vote', 'votes')}
                 </span>
               </a>

@@ -1,7 +1,7 @@
 import { RATING_LABELS, type BatonId, type MemberId, type Rating } from './events.ts';
 import { memberView, type MemberView } from './members.ts';
 import { addDays, RULES, utcDay } from './rules.ts';
-import type { Baton, State } from './state.ts';
+import { isAuthor, type Baton, type State } from './state.ts';
 
 // Ratings, the Bayesian score and the two Top 10s. Plain JSON, no Map.
 
@@ -25,6 +25,8 @@ export interface TopEntry {
   rank: number;
   id: BatonId;
   target: MemberView;
+  /** The other authors of a joke told together (#96). */
+  coAuthors: MemberView[];
   giver: MemberView;
   quote: string;
   /** What it was about, shown before the joke; empty when none. */
@@ -44,7 +46,7 @@ export function canReadJoke(baton: Baton, viewerId: MemberId | null): boolean {
   if (!baton.hidden) return true;
   if (!viewerId) return false;
   return (
-    viewerId === baton.targetId || viewerId === baton.giverId || baton.witnesses.includes(viewerId)
+    isAuthor(baton, viewerId) || viewerId === baton.giverId || baton.witnesses.includes(viewerId)
   );
 }
 
@@ -55,7 +57,7 @@ export function canReadJoke(baton: Baton, viewerId: MemberId | null): boolean {
  */
 export function canSeeRatingsOf(baton: Baton, viewerId: MemberId | null): boolean {
   if (!viewerId || baton.hidden) return false;
-  return baton.ratings.has(viewerId) || viewerId === baton.targetId;
+  return baton.ratings.has(viewerId) || isAuthor(baton, viewerId);
 }
 
 export function ratingSummary(baton: Baton): RatingSummary {
@@ -105,6 +107,7 @@ export function top(state: State, period: TopPeriod, now: Date, kind: TopKind): 
       rank: index + 1,
       id: baton.id,
       target: memberView(state, baton.targetId),
+      coAuthors: baton.authors.slice(1).map((id) => memberView(state, id)),
       giver: memberView(state, baton.giverId),
       quote: baton.quote,
       context: baton.context,

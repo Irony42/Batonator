@@ -23,7 +23,7 @@ import { replay, type State } from './state.ts';
 import { harness } from './testing.ts';
 
 type Op =
-  | { kind: 'give'; giver: number; target: number; quote: string }
+  | { kind: 'give'; giver: number; target: number; quote: string; coAuthors: number[] }
   | { kind: 'undo'; actor: number; pick: number }
   | { kind: 'rate'; rater: number; pick: number; value: number }
   | { kind: 'secret'; actor: number; pick: number; hide: boolean }
@@ -45,6 +45,11 @@ const op: fc.Arbitrary<Op> = fc.oneof(
       giver: member,
       target: member,
       quote: fc.string({ minLength: 0, maxLength: 12 }),
+      // Mostly one author, sometimes a joke told together (#96).
+      coAuthors: fc.oneof(
+        { weight: 3, arbitrary: fc.constant<number[]>([]) },
+        { weight: 1, arbitrary: fc.array(member, { maxLength: 3 }) },
+      ),
     }),
   },
   {
@@ -146,7 +151,16 @@ function simulate(ops: Op[]) {
     const pickStar = (n: number) => stars[n % Math.max(1, stars.length)] ?? 'none';
     const result =
       o.kind === 'give'
-        ? giveBaton(h.state, ids[o.giver]!, { targetId: ids[o.target]!, quote: o.quote }, h.ctx)
+        ? giveBaton(
+            h.state,
+            ids[o.giver]!,
+            {
+              targetId: ids[o.target]!,
+              quote: o.quote,
+              coAuthorIds: o.coAuthors.map((i) => ids[i]!),
+            },
+            h.ctx,
+          )
         : o.kind === 'undo'
           ? undoBaton(h.state, ids[o.actor]!, pick(o.pick), h.ctx)
           : o.kind === 'rate'
@@ -284,14 +298,21 @@ describe('event log properties', () => {
     );
   });
 
-  it('the board total always equals the number of active bâtons', () => {
+  it('the board total always equals the authors of the active bâtons', () => {
     fc.assert(
       fc.property(fc.array(op, { maxLength: 80 }), (ops) => {
         const { state, log } = simulate(ops);
-        const given = log.filter((e) => e.type === 'BatonGiven').length;
-        const undone = log.filter((e) => e.type === 'BatonUndone').length;
+        // Each author of a joke told together gets the bâton (#96).
+        const authors = (e: DomainEvent) =>
+          e.type === 'BatonGiven' ? 1 + (e.data.coAuthorIds?.length ?? 0) : 0;
+        const undoneIds = new Set(
+          log.flatMap((e) => (e.type === 'BatonUndone' ? [e.data.batonId] : [])),
+        );
+        const expected = log
+          .filter((e) => e.type === 'BatonGiven' && !undoneIds.has(e.data.batonId))
+          .reduce((sum, e) => sum + authors(e), 0);
         const total = board(state).reduce((sum, row) => sum + row.received, 0);
-        expect(total).toBe(given - undone);
+        expect(total).toBe(expected);
       }),
       { numRuns: 300 },
     );

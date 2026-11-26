@@ -10,7 +10,7 @@ import {
 } from './ratings.ts';
 import { toStarView, type StarView } from './starViews.ts';
 import { RULES } from './rules.ts';
-import type { Baton, State } from './state.ts';
+import { isAuthor, type Baton, type State } from './state.ts';
 import { undoMsLeftFor } from './undo.ts';
 
 // Read models of the board: the ranking, the feed, a joke, a member. Plain JSON, no Map.
@@ -30,6 +30,8 @@ export interface BoardRow {
 export interface FeedItem {
   id: BatonId;
   target: MemberView;
+  /** The other authors of a joke told together (#96), empty for one author. */
+  coAuthors: MemberView[];
   giver: MemberView;
   /** Null for a secret joke the viewer may not read (#83). */
   quote: string | null;
@@ -81,11 +83,14 @@ export function board(state: State): BoardRow[] {
   }
   for (const baton of state.batons.values()) {
     if (baton.status !== 'active') continue;
-    const target = rows.get(baton.targetId);
-    if (target) target.received += 1;
-    if (baton.giverId === baton.targetId) {
-      if (target) target.selfReported += 1;
-    } else {
+    // Each author gets the bâton (#96); the giver gave one, however many authors it has.
+    for (const author of baton.authors) {
+      const row = rows.get(author);
+      if (!row) continue;
+      row.received += 1;
+      if (author === baton.giverId) row.selfReported += 1;
+    }
+    if (baton.authors.some((a) => a !== baton.giverId)) {
       const giver = rows.get(baton.giverId);
       if (giver) giver.given += 1;
     }
@@ -146,7 +151,7 @@ export function jokeView(
 }
 
 function editMsLeftFor(baton: Baton, viewerId: MemberId | null, now: Date): number {
-  const party = viewerId === baton.targetId || viewerId === baton.giverId;
+  const party = isAuthor(baton, viewerId) || viewerId === baton.giverId;
   if (!party || baton.status !== 'active') return 0;
   return Math.max(0, RULES.editWindowMs - (now.getTime() - Date.parse(baton.givenAt)));
 }
@@ -159,7 +164,7 @@ export function memberProfile(
   const row = board(state).find((r) => r.member.id === memberId);
   if (!row) return null;
   const jokes = [...state.batons.values()]
-    .filter((b) => b.status === 'active' && b.targetId === memberId)
+    .filter((b) => b.status === 'active' && isAuthor(b, memberId))
     .sort((a, b) => b.givenAt.localeCompare(a.givenAt))
     .map((baton) => ({
       ...feedItem(state, baton, viewerId),
@@ -177,6 +182,7 @@ function feedItem(state: State, baton: Baton, viewerId: MemberId | null): FeedIt
   return {
     id: baton.id,
     target: memberView(state, baton.targetId),
+    coAuthors: baton.authors.slice(1).map((id) => memberView(state, id)),
     giver: memberView(state, baton.giverId),
     quote: canReadJoke(baton, viewerId) ? baton.quote : null,
     context: canReadJoke(baton, viewerId) ? baton.context : null,

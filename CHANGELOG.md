@@ -3,7 +3,19 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.11.0] — 2026-11-26
+
+La version « À plusieurs voix ».
+
+### Ajouté
+
+- **Une blague à plusieurs** : un bâton peut viser jusqu’à 5 auteurs pour une même blague (« La
+  blague s’est faite à plusieurs ? » dans le formulaire). Chacun prend le bâton, au classement,
+  dans les limites du jour, le Rewind, le calendrier et les badges. Ça reste une seule blague :
+  une seule note, une seule place au Top 10, un seul message Teams (« Sam et Lou se sont pris un
+  bâton »). Aucun des auteurs ne la note (#96).
+
+## [1.10.0] — 2026-11-19
 
 La version « Salle des trophées ».
 
@@ -285,6 +297,8 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.11.0]: https://github.com/Irony42/Batonator/releases/tag/v1.11.0
+[1.10.0]: https://github.com/Irony42/Batonator/releases/tag/v1.10.0
 [1.9.0]: https://github.com/Irony42/Batonator/releases/tag/v1.9.0
 [1.8.0]: https://github.com/Irony42/Batonator/releases/tag/v1.8.0
 [1.7.0]: https://github.com/Irony42/Batonator/releases/tag/v1.7.0

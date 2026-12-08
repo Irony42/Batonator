@@ -3,6 +3,13 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.12.1] — 2026-12-08
+
+### Modifié
+
+- Le thème Pull moche ne se choisit plus que du 1er au 31 décembre. Le reste de l’année, il
+  disparaît des choix, et qui l’avait gardé retrouve le thème Tableau.
+
 ## [1.12.0] — 2026-12-08
 
 La version « Pull moche ».
@@ -311,6 +318,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.12.1]: https://github.com/Irony42/Batonator/releases/tag/v1.12.1
 [1.12.0]: https://github.com/Irony42/Batonator/releases/tag/v1.12.0
 [1.11.0]: https://github.com/Irony42/Batonator/releases/tag/v1.11.0
 [1.10.0]: https://github.com/Irony42/Batonator/releases/tag/v1.10.0

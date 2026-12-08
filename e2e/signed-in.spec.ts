@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { seasonFor } from './fixtures.ts';
 
 const BASE = 'http://127.0.0.1:4174';
 
@@ -113,6 +114,7 @@ for (const theme of [
 ]) {
   test(`keeps the signed-in header whole in the ${theme} theme`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name.includes('mobile'), 'desktop header');
+    await seasonFor(page, theme);
     const me = await signIn(page, testInfo, 'head');
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`${BASE}/`);

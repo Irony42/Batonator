@@ -19,6 +19,8 @@
         document.documentElement.dataset.theme = theme;
         try {
           var style = localStorage.getItem('batonator.style');
+          // Seasonal themes, as in src/themes/index.ts: Pull moche in December only.
+          if (style === 'pullmoche' && new Date().getMonth() !== 11) style = null;
           if (style) document.documentElement.dataset.style = style;
         } catch (e) {}
       })();

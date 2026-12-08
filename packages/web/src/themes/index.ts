@@ -5,7 +5,8 @@ import { ordinal, TABLEAU_WORDS, type Words } from './words';
 // Themes anyone can pick for themselves, each in light and dark. A theme is a skin over the same
 // screens: a CSS file in this folder whose rules apply under html[data-style='<id>'] (and
 // [data-theme='dark']), its words, and its assets under public/themes/<id>/ when it has some.
-// To add one: the CSS file imported in main.tsx, an entry below.
+// To add one: the CSS file imported in main.tsx, an entry below. A seasonal theme names its month:
+// outside it, nobody can pick it and whoever had it is back on the default one.
 export interface ThemeDef {
   id: string;
   label: string;
@@ -13,6 +14,8 @@ export interface ThemeDef {
   logo?: { src: string; alt: string };
   /** Only what differs from the default words. */
   words?: Partial<Words>;
+  /** The only month (1 to 12) when it is offered. index.html applies the same rule before paint. */
+  month?: number;
 }
 
 export const THEMES: readonly ThemeDef[] = [
@@ -88,6 +91,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'pullmoche',
     label: 'Pull moche',
+    month: 12,
     words: {
       heroKicker: 'Le Père Fouettard de la blague',
       packProgress: (inPack, nextPack) => `${inPack}/5 vers son ${ordinal(nextPack)} paquet cadeau`,
@@ -113,13 +117,23 @@ export const THEMES: readonly ThemeDef[] = [
 ];
 
 const DEFAULT = THEMES[0]!;
+
+/** The themes anyone can pick today, in the browser's own calendar. */
+export function offeredThemes(): ThemeDef[] {
+  const month = new Date().getMonth() + 1;
+  return THEMES.filter((t) => t.month === undefined || t.month === month);
+}
+
+function offered(id: string | null): ThemeDef {
+  return offeredThemes().find((t) => t.id === id) ?? DEFAULT;
+}
+
 // index.html applies the stored theme before the first paint, with the same key.
 const KEY = 'batonator.style';
 
 function stored(): ThemeDef {
   try {
-    const id = localStorage.getItem(KEY);
-    return THEMES.find((t) => t.id === id) ?? DEFAULT;
+    return offered(localStorage.getItem(KEY));
   } catch {
     return DEFAULT;
   }
@@ -140,7 +154,7 @@ function snapshot(): ThemeDef {
 }
 
 export function chooseTheme(id: string) {
-  const next = THEMES.find((t) => t.id === id) ?? DEFAULT;
+  const next = offered(id);
   try {
     localStorage.setItem(KEY, next.id);
   } catch {

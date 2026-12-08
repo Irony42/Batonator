@@ -3,6 +3,20 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.12.0] — 2026-12-08
+
+La version « Pull moche ».
+
+### Ajouté
+
+- **Thème Pull moche**, en clair (laine crème) et en sombre (nuit de Noël) : tuiles tricotées avec
+  leur couture, bandeau jacquard de sapins et de flocons, neige qui tombe derrière le tableau
+  (immobile si le système demande moins d’animations). Les bâtons du roi du moment sont des sucres
+  d’orge, noués d’un ruban vert au cinquième.
+- Ses mots : le Père Fouettard de la blague, la liste des pas sages, la guirlande en cours (une
+  ampoule par jour), le bêtisier, et « Hotte pleine ! » à chaque paquet de cinq.
+- Les badges deviennent des boules de Noël, et la carte du Rewind existe aussi en pull moche.
+
 ## [1.11.0] — 2026-11-26
 
 La version « À plusieurs voix ».
@@ -297,6 +311,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.12.0]: https://github.com/Irony42/Batonator/releases/tag/v1.12.0
 [1.11.0]: https://github.com/Irony42/Batonator/releases/tag/v1.11.0
 [1.10.0]: https://github.com/Irony42/Batonator/releases/tag/v1.10.0
 [1.9.0]: https://github.com/Irony42/Batonator/releases/tag/v1.9.0

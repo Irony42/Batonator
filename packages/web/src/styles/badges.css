@@ -1,7 +1,7 @@
 /* Badges (achievements): the drawing, the showcase, the trophy room, the toast.
    The drawing is decorative (its name is always written next to it): its colours carry no text.
    Default look = the whiteboard: a marker circle. Each theme dresses it below: enamel pin
-   (Shortways), pixels (Arcade), rubber stamp (Néo-brutal), sticker (Album). */
+   (Shortways), pixels (Arcade), rubber stamp (Néo-brutal), sticker (Album), bauble (Pull moche). */
 
 .ach {
   --fam: #2357c6;
@@ -520,6 +520,57 @@
 :root[data-style='stickers'][data-theme='dark'] .ach-face {
   border-color: #f4ecdf;
   color: #1c140c;
+}
+
+/* ---------- Pull moche: a Christmas bauble ---------- */
+
+:root[data-style='pullmoche'] .ach-face {
+  inset: 16% 10% 4%;
+  border: 0;
+  background:
+    radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.45) 0 12%, transparent 13%), var(--fam);
+  color: #fff8ef;
+  box-shadow: inset calc(var(--size) * -0.06) calc(var(--size) * -0.06) 0 rgb(0 0 0 / 0.18);
+}
+/* The cap and its ring. */
+:root[data-style='pullmoche'] .ach-face::after {
+  inset: auto;
+  top: -14%;
+  left: 38%;
+  width: 24%;
+  height: 14%;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  background: #e8b33a;
+  opacity: 1;
+  transform: none;
+}
+:root[data-style='pullmoche'] .ach-xs .ach-face::after {
+  display: block;
+}
+:root[data-style='pullmoche'] .ach-icon {
+  width: 44%;
+  height: 44%;
+}
+:root[data-style='pullmoche'] .ach,
+:root[data-style='pullmoche'] .fam-recidive {
+  --fam: #b3202a;
+}
+:root[data-style='pullmoche'] .fam-notes,
+:root[data-style='pullmoche'] .fam-calendrier {
+  --fam: #1e6b3c;
+}
+:root[data-style='pullmoche'] .fam-jury,
+:root[data-style='pullmoche'] .fam-collection {
+  --fam: #1c2a4a;
+}
+:root[data-style='pullmoche'] .fam-greffe,
+:root[data-style='pullmoche'] .fam-aveux {
+  --fam: #6d2a5c;
+}
+:root[data-style='pullmoche'] .fam-etoiles,
+:root[data-style='pullmoche'] .fam-citations {
+  --fam: #b5730a;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -152,6 +152,7 @@ try {
     ['brutal', 'light'],
     ['stickers', 'light'],
     ['shortways', 'light'],
+    ['pullmoche', 'light'],
   ] as const) {
     await shot(await themed(style, scheme, desk), `theme-${style}`, '#/');
   }

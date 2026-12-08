@@ -16,6 +16,7 @@ import '@fontsource/caveat/700.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';
+import '@fontsource/mountains-of-christmas/700.css';
 import '@fontsource/press-start-2p/400.css';
 import '@fontsource/silkscreen/400.css';
 import '@fontsource/silkscreen/700.css';
@@ -28,6 +29,7 @@ import './themes/shortways.css';
 import './themes/arcade.css';
 import './themes/brutal.css';
 import './themes/stickers.css';
+import './themes/pullmoche.css';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },

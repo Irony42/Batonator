@@ -103,7 +103,14 @@ test('the welcome screen has no detectable accessibility violations', async ({
 
 // Signed in, the header also holds « Se déconnecter »: it must stay on one line on a desktop,
 // with every control whole (issues #47, #48).
-for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+for (const theme of [
+  'Tableau',
+  'Shortways',
+  'Arcade néon',
+  'Néo-brutal',
+  'Album de stickers',
+  'Pull moche',
+]) {
   test(`keeps the signed-in header whole in the ${theme} theme`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name.includes('mobile'), 'desktop header');
     const me = await signIn(page, testInfo, 'head');

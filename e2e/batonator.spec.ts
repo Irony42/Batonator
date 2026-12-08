@@ -469,7 +469,14 @@ test('puts the member title under the back link in every theme (#80)', async ({ 
   await openAs(page, alex.id, `/#/membre/${alex.id}`);
   const back = page.getByRole('link', { name: '← Tableau' });
   const title = page.getByRole('heading', { level: 1, name: /Tes blagues/ });
-  for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+  for (const theme of [
+    'Tableau',
+    'Shortways',
+    'Arcade néon',
+    'Néo-brutal',
+    'Album de stickers',
+    'Pull moche',
+  ]) {
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
     const link = (await back.boundingBox())!;
     const heading = (await title.boundingBox())!;
@@ -479,7 +486,14 @@ test('puts the member title under the back link in every theme (#80)', async ({ 
   }
 });
 
-for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+for (const theme of [
+  'Tableau',
+  'Shortways',
+  'Arcade néon',
+  'Néo-brutal',
+  'Album de stickers',
+  'Pull moche',
+]) {
   test(`keeps the ${theme} theme readable in light and dark`, async ({ page, team }) => {
     test.setTimeout(90_000);
     const alex = await team.join('Alex');
@@ -508,7 +522,14 @@ for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Alb
 }
 
 // A big team makes the give form taller than the screen: it must scroll to its button in every theme.
-for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+for (const theme of [
+  'Tableau',
+  'Shortways',
+  'Arcade néon',
+  'Néo-brutal',
+  'Album de stickers',
+  'Pull moche',
+]) {
   test(`keeps the give form usable with a big team in the ${theme} theme`, async ({
     page,
     team,
@@ -529,7 +550,7 @@ for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Alb
 }
 
 // The undo toast floats over everything, whatever the theme stacks in its tiles.
-for (const theme of ['Tableau', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+for (const theme of ['Tableau', 'Arcade néon', 'Néo-brutal', 'Album de stickers', 'Pull moche']) {
   test(`keeps the undo toast on top in the ${theme} theme`, async ({ page, team }) => {
     const alex = await team.join('Alex');
     const sam = await team.join('Sam');
@@ -783,7 +804,14 @@ test('opens a colleague’s Rewind from their link, then shares one’s own card
 });
 
 // The card exists in every theme, with the reader's light or dark: readable at 375 px wide.
-for (const theme of ['Tableau', 'Shortways', 'Arcade néon', 'Néo-brutal', 'Album de stickers']) {
+for (const theme of [
+  'Tableau',
+  'Shortways',
+  'Arcade néon',
+  'Néo-brutal',
+  'Album de stickers',
+  'Pull moche',
+]) {
   test(`draws the Rewind card in the ${theme} theme, light and dark`, async ({ page, team }) => {
     test.setTimeout(60_000);
     const alex = await team.join('Alex');

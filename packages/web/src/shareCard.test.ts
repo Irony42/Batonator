@@ -69,6 +69,7 @@ describe('cardSvg', () => {
     arcade: 'REPLAY 2026',
     brutal: 'REWIND 2026',
     stickers: 'SOUVENIRS 2026',
+    pullmoche: 'BÊTISIER 2026',
   };
 
   for (const theme of THEMES) {

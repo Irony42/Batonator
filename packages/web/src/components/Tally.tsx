@@ -29,6 +29,16 @@ export function Tally({ count }: { count: number }) {
                 y2={30 - (i % 2)}
               />
             ))}
+            {/* The tip of each stroke: hidden, a theme may light it (the New Year's sparklers). */}
+            {Array.from({ length: Math.min(strokes, 4) }, (_, i) => (
+              <circle
+                key={`tip-${i}`}
+                className="tally-tip"
+                cx={x0 + i * 8 + 1}
+                cy={4 + (i % 2)}
+                r={1.3}
+              />
+            ))}
             {strokes === 5 && (
               <line className="tally-stroke tally-cross" x1={x0 - 5} y1={25} x2={x0 + 30} y2={9} />
             )}

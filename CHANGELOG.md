@@ -3,6 +3,25 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.13.0] — 2026-12-11
+
+La version « Nouvel an ».
+
+### Ajouté
+
+- **Thème Nouvel an**, de saison : proposé du 1er au 31 janvier, il est celui de tout le monde
+  jusqu’à ce qu’on ait vu son accueil. Le 1er février, chacun retrouve son thème d’avant.
+- **La surprise du Nouvel an** : à la première visite de janvier, un compte à rebours, l’année en
+  or sous les feux d’artifice et les confettis, puis le choix de l’ambiance du mois, ou « Garder
+  mon thème habituel ». Une fois par an.
+- Deux ambiances : **Minuit doré** en sombre (ciel étoilé, feux d’artifice à chaque arrivée, verre
+  fumé, or qui brille, bâtons en cierges magiques qui crépitent) et **Champagne** en clair (ivoire
+  et nacre, bulles qui montent, le roi du moment dans une coupe de champagne). Les tuiles entrent
+  une à une. Rien ne bouge si le système demande moins d’animations.
+- Ses mots : le roi du réveillon, le palmarès, la série pétillante, les étoiles du réveillon,
+  « Bouquet final ! » à chaque paquet de cinq, et la carte du Rétro aux couleurs du thème.
+- `?apercu=nouvel-an` dans l’adresse montre le Nouvel an avant janvier.
+
 ## [1.12.0] — 2026-12-08
 
 La version « Pull moche ».

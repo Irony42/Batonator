@@ -47,6 +47,11 @@ qui change, ce sont les couleurs, les polices, le décor… et le vocabulaire.
   </tr>
 </table>
 
+Tout le mois de janvier s’ajoute **Nouvel an** : à la première visite de l’année, un compte à
+rebours et un feu d’artifice, puis chacun choisit entre « Minuit doré » (sombre : ciel étoilé, or,
+bâtons en cierges magiques) et « Champagne » (clair : nacre et bulles), ou garde son thème. Il
+disparaît le 1er février et chacun retrouve le sien. Pour le voir avant : `?apercu=nouvel-an`.
+
 Il y a aussi **Shortways**, aux couleurs de la charte de l’entreprise. Ajouter un thème, c’est un
 fichier CSS et un petit dictionnaire de mots (voir `packages/web/AGENTS.md`).
 

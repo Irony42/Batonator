@@ -1,0 +1,1537 @@
+/* Nouvel an: all January (themes/index.ts, season), everyone's theme until its welcome is seen.
+   Dark is « Minuit doré »: a night sky, stars and fireworks behind smoked-glass tiles, gold that
+   shines. Light is « Champagne »: ivory and mother-of-pearl, bubbles rising, the leader's tile a
+   glass of champagne. Each arrival on the page has its moment (a salvo of fireworks, a rush of
+   bubbles, the tiles rising one after the other); nothing moves when less motion is asked.
+   Text sits on flat or near-flat colour: gold text has a plain gold colour under its shine, so the
+   contrast checks read the colour actually seen. */
+
+:root[data-style='nouvelan'] {
+  --gold-1: #b8862b;
+  --gold-2: #e9c46a;
+  --gold-3: #fff4cf;
+  --pearl: rgb(255 253 247 / 0.82);
+  --bg: #fbf6ea;
+  --surface: #fffdf7;
+  --board: #fffdf7;
+  --board-frame: #ead9b4;
+  --ink: #2a1b06;
+  --ink-soft: #6b5330;
+  --line: #ead9b4;
+  --marker-blue: #2a1b06;
+  --marker-red: #1b1209;
+  --on-red: #fff4cf;
+  --error: #a3141e;
+  --postit: #fbe7bf;
+  --postit-ink: #2a1b06;
+  --podium-2: #f3ead6;
+  --podium-3: #f6dfc6;
+  --focus: #8a5a00;
+  --bar-fill: linear-gradient(180deg, #e9c46a, #b8862b);
+  --star: #b8862b;
+  --hand: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --title-font: var(--hand);
+  --display-font: var(--hand);
+  --title-weight: 700;
+  --radius-s: 12px;
+  --radius-m: 18px;
+  --radius-l: 26px;
+  --tile-bg: var(--pearl);
+  --tile-ink: var(--ink);
+  --tile-border: 1px solid rgb(201 160 80 / 0.3);
+  --tile-radius: 26px;
+  --tile-shadow:
+    inset 0 1px 0 #ffffff, 0 1px 2px rgb(90 60 10 / 0.06), 0 22px 48px rgb(120 84 20 / 0.12);
+  --hero-bg: #e3b95c;
+  --hero-ink: #1f1404;
+  --hero-border: 0;
+  --rank-bg: var(--pearl);
+  --rank-border: 1px solid rgb(201 160 80 / 0.3);
+  --streak-bg: var(--pearl);
+  --streak-ink: var(--ink);
+  --rewind-bg: #1b1209;
+  --rewind-ink: #fff4cf;
+  --moment-bg: #e3b95c;
+  --moment-ink: #1f1404;
+  --avatar-0: #8a5a12;
+  --avatar-1: #8a2a46;
+  --avatar-2: #2f526e;
+  --avatar-3: #2a1b06;
+  --avatar-4: #3d6640;
+  --avatar-5: #7a3f1c;
+  --avatar-ink: #fff8e6;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] {
+  --gold-1: #d9a93f;
+  --gold-2: #f6dc8a;
+  --gold-3: #fffaf0;
+  --glass: rgb(18 19 42 / 0.74);
+  --bg: #070814;
+  --surface: #12132a;
+  --board: #12132a;
+  --board-frame: #2e2f55;
+  --ink: #f7f1e1;
+  --ink-soft: #c8bfa8;
+  --line: #2e2f55;
+  --marker-blue: #f3d77a;
+  --marker-red: #f3d27a;
+  --on-red: #1a1204;
+  --error: #ffb3a8;
+  --postit: #f3e3b0;
+  --postit-ink: #1a1204;
+  --podium-2: #e3e6f7;
+  --podium-3: #f6dfc6;
+  --focus: #ffe9a6;
+  --bar-fill: linear-gradient(180deg, #fff1c4, #d9a93f);
+  --star: #f3d77a;
+  --hand: 'Playfair Display', Georgia, serif;
+  --tile-bg:
+    linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015)), var(--glass);
+  --tile-ink: var(--ink);
+  --tile-border: 1px solid rgb(255 255 255 / 0.11);
+  --tile-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 24px 60px rgb(0 0 0 / 0.45);
+  --hero-bg: #12132a;
+  --hero-ink: #f7f1e1;
+  --rank-bg: var(--tile-bg);
+  --rank-border: var(--tile-border);
+  --streak-bg: var(--tile-bg);
+  --streak-ink: var(--ink);
+  --rewind-bg: #12132a;
+  --rewind-ink: #f7f1e1;
+  --moment-bg: #12132a;
+  --moment-ink: #f7f1e1;
+  --avatar-0: #f3d77a;
+  --avatar-1: #ffb3cd;
+  --avatar-2: #a9c6ff;
+  --avatar-3: #c6b2ff;
+  --avatar-4: #a6e6c4;
+  --avatar-5: #ffc59a;
+  --avatar-ink: #12132a;
+}
+
+/* ---------------------------------------------------------------- the page */
+
+:root[data-style='nouvelan'] body {
+  background:
+    radial-gradient(ellipse 55% 40% at 12% 0%, #fbe7bc, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 100% 100%, #f6dfae, transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] body {
+  background:
+    radial-gradient(ellipse 70% 50% at 20% -5%, #1e1850, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 95% 105%, #2c1a08, transparent 70%), var(--bg);
+  background-attachment: fixed;
+}
+
+/* The sky: behind everything, never in the way. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky-star {
+  position: absolute;
+  width: var(--star-size);
+  height: var(--star-size);
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.55;
+  box-shadow: 0 0 4px rgb(255 255 255 / 0.6);
+}
+
+.sky-bubble {
+  position: absolute;
+  bottom: -40px;
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  border-radius: 50%;
+  border: 1px solid rgb(184 134 43 / 0.35);
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgb(255 255 255 / 0.95) 0 16%,
+    rgb(255 244 207 / 0.25) 40%,
+    transparent 68%
+  );
+  opacity: 0;
+}
+
+.sky-bubble-rush {
+  border-color: rgb(184 134 43 / 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-star {
+    animation: ny-twinkle 4s ease-in-out infinite;
+  }
+
+  .sky-bubble {
+    animation: ny-bubble linear infinite;
+  }
+
+  .sky-bubble-rush {
+    animation: ny-bubble-rush ease-in both;
+  }
+}
+
+@keyframes ny-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes ny-bubble {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(14px, -55vh);
+  }
+  100% {
+    transform: translate(-10px, -112vh);
+    opacity: 0;
+  }
+}
+
+@keyframes ny-bubble-rush {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(8px, -110vh) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* The arrival's salvo, over the page: it never takes a click. */
+.sky-front {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- fireworks */
+
+.fw {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: ny-fall 2.6s ease-in both;
+}
+
+.fw-rocket {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 120px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--fw-colour), transparent);
+  opacity: 0;
+  animation: ny-rocket 2.6s ease-out both;
+}
+
+.fw-flash {
+  position: absolute;
+  left: -90px;
+  top: -90px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--fw-colour), transparent 66%);
+  opacity: 0;
+  animation: ny-flash 2.6s ease-out both;
+}
+
+.fw-arm {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--fw-angle));
+}
+
+.fw-spark {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 40px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--fw-colour) 65%, #ffffff);
+  box-shadow: 0 0 10px var(--fw-colour);
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: ny-spark 2.6s cubic-bezier(0.12, 0.8, 0.25, 1) both;
+}
+
+.fw-spark-short {
+  --fw-reach: 0.62;
+}
+
+@keyframes ny-rocket {
+  0% {
+    transform: translateY(45vh) scaleY(0.6);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  24% {
+    transform: translateY(0) scaleY(0.15);
+    opacity: 0.9;
+  }
+  26%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ny-flash {
+  0%,
+  24% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  27% {
+    opacity: 0.75;
+  }
+  50%,
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes ny-spark {
+  0%,
+  24% {
+    transform: translateX(0) scaleX(0.1);
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(calc(var(--fw-size) * var(--fw-reach, 1) * 0.6)) scaleX(1);
+  }
+  70% {
+    opacity: 0.9;
+  }
+  /* The embers glitter as they fade. */
+  80% {
+    opacity: 0.35;
+  }
+  86% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(calc(var(--fw-size) * var(--fw-reach, 1))) scaleX(0.15);
+    opacity: 0;
+  }
+}
+
+@keyframes ny-fall {
+  0%,
+  26% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(46px);
+  }
+}
+
+/* Lining figures: the serif's old-style ones dance (« 3 » drops below the line). */
+:root[data-style='nouvelan']
+  :is(.hero-count, .board-count, .streak-value, .moment-title, .ny-year, .to-rate-value) {
+  font-variant-numeric: lining-nums;
+}
+
+/* ---------------------------------------------------------------- top bar */
+
+:root[data-style='nouvelan'] .topbar {
+  /* A floating bar: room above and below, the page starts under it, not against it. */
+  margin-top: 14px;
+  margin-bottom: 20px;
+  padding: 10px 12px 10px 22px;
+  border: var(--tile-border);
+  border-radius: 22px;
+  /* No backdrop-filter here: it would become the containing block of the fixed give button. */
+  background: rgb(255 253 247 / 0.94);
+  box-shadow: var(--tile-shadow);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .topbar {
+  background: rgb(16 17 40 / 0.92);
+}
+
+:root[data-style='nouvelan'] .logo {
+  font: 700 2.3rem/1 var(--hand);
+  letter-spacing: 0;
+  color: #6b4a14;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .logo {
+  font-size: 2.1rem;
+}
+
+.logo-year {
+  display: none;
+}
+
+:root[data-style='nouvelan'] .logo-year {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid rgb(184 134 43 / 0.55);
+  border-radius: 999px;
+  font: 700 0.75rem/1 var(--sans);
+  letter-spacing: 0.18em;
+  color: #6b4a14;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .logo-year {
+  border-color: rgb(243 215 122 / 0.55);
+  color: #f3d77a;
+}
+
+:root[data-style='nouvelan'] .nav a[aria-current='page'] {
+  border-bottom: 2px solid var(--gold-1);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .nav a[aria-current='page'] {
+  border-bottom-color: #f3d77a;
+}
+
+:root[data-style='nouvelan'] .theme-toggle,
+:root[data-style='nouvelan'] .chip {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+/* Gold that shines: a plain gold colour underneath, the shine drawn over it. */
+:root[data-style='nouvelan'][data-theme='dark']
+  :is(.logo, .hero-name, .streak-value strong, .moment-title, .panel h1:not(.sr-only)) {
+  color: #f3d77a;
+  background: linear-gradient(
+      100deg,
+      #e4b54c 0%,
+      #f6dc8a 22%,
+      #fffaf0 32%,
+      #f0c95f 46%,
+      #e4b54c 66%,
+      #f6dc8a 86%,
+      #e4b54c 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Light: deep ink with a satin sheen passing over it. */
+:root[data-style='nouvelan']:not([data-theme='dark']) :is(.hero-name, .streak-value strong) {
+  color: #2a1b06;
+  background: linear-gradient(
+      100deg,
+      #2a1b06 0%,
+      #2a1b06 40%,
+      #7a5414 50%,
+      #2a1b06 60%,
+      #2a1b06 100%
+    )
+    0 0 / 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='nouvelan']
+    :is(.logo, .hero-name, .streak-value strong, .moment-title, .panel h1:not(.sr-only)) {
+    animation: ny-shine 7s linear infinite;
+  }
+}
+
+@keyframes ny-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* ---------------------------------------------------------------- buttons and chips */
+
+:root[data-style='nouvelan'] .btn {
+  font-weight: 700;
+}
+
+:root[data-style='nouvelan'] .btn-red {
+  color: #fff4cf;
+  background: #1b1209;
+  box-shadow: 0 10px 24px rgb(27 18 9 / 0.22);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .btn-red {
+  color: #1a1204;
+  background: linear-gradient(100deg, #d9a93f, #f6dc8a 30%, #fffaf0 45%, #f0c95f 60%, #d9a93f) 0 0 /
+    220% 100%;
+  background-color: #f3d27a;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 250 240 / 0.5),
+    0 8px 30px rgb(243 215 122 / 0.3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='nouvelan'][data-theme='dark'] .btn-red {
+    animation: ny-shine 5s linear infinite;
+  }
+}
+
+:root[data-style='nouvelan'] :is(.chip[aria-pressed='true'], .tab-on) {
+  background: #1b1209;
+  border-color: #1b1209;
+  color: #fff4cf;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] :is(.chip[aria-pressed='true'], .tab-on) {
+  background: #f3d77a;
+  border-color: #f3d77a;
+  color: #1a1204;
+}
+
+/* ---------------------------------------------------------------- tiles */
+
+:root[data-style='nouvelan'] .tile {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+:root[data-style='nouvelan'] .panel {
+  border: var(--tile-border);
+  border-radius: var(--radius-l);
+  background: var(--tile-bg);
+  box-shadow: var(--tile-shadow);
+}
+
+:root[data-style='nouvelan'] .tile-title {
+  font-size: 1.9rem;
+  line-height: 1.05;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .tile-title {
+  font-size: 1.65rem;
+}
+
+:root[data-style='nouvelan'] .tile-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  opacity: 1;
+}
+
+/* Every arrival: the tiles rise one after the other. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='nouvelan'] .bento > .tile {
+    animation: ny-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  :root[data-style='nouvelan'] .bento > .tile:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  :root[data-style='nouvelan'] .bento > .tile:nth-child(4) {
+    animation-delay: 0.16s;
+  }
+
+  :root[data-style='nouvelan'] .bento > .tile:nth-child(5) {
+    animation-delay: 0.24s;
+  }
+
+  :root[data-style='nouvelan'] .bento > .tile:nth-child(6) {
+    animation-delay: 0.32s;
+  }
+
+  :root[data-style='nouvelan'] .bento > .tile:nth-child(7) {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes ny-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.98);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the leader */
+
+/* Light: a glass of champagne, bubbles rising inside. */
+:root[data-style='nouvelan'] .tile-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 30px;
+  background: linear-gradient(180deg, #f9e8b8 0%, #efd08a 30%, #ddb055 72%, #c39232 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -40px 70px rgb(120 80 10 / 0.22),
+    0 30px 60px rgb(150 100 20 / 0.3);
+}
+
+:root[data-style='nouvelan'] .tile-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.85) 0 2.5px, transparent 4px),
+    radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.7) 0 1.8px, transparent 3px),
+    radial-gradient(circle at 45% 85%, rgb(255 255 255 / 0.8) 0 3px, transparent 4.5px),
+    radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.6) 0 1.5px, transparent 2.5px);
+  background-size:
+    90px 140px,
+    130px 170px,
+    170px 210px,
+    60px 110px;
+}
+
+/* A sheen crosses the tile once, on arrival. */
+:root[data-style='nouvelan'] .tile-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgb(255 255 255 / 0.55) 48%,
+    transparent 60%
+  );
+  transform: translateX(-120%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='nouvelan'] .tile-hero::before {
+    animation: ny-fizz 9s linear infinite;
+  }
+
+  :root[data-style='nouvelan'] .tile-hero::after {
+    animation: ny-sheen 1.6s ease-out 0.5s both;
+  }
+}
+
+@keyframes ny-fizz {
+  from {
+    background-position:
+      0 0,
+      0 0,
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      6px -420px,
+      -8px -510px,
+      4px -630px,
+      -3px -330px;
+  }
+}
+
+@keyframes ny-sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* Dark: smoked glass, a gold edge and a glow in its corner. */
+:root[data-style='nouvelan'][data-theme='dark'] .tile-hero {
+  border: 1px solid transparent;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(243 215 122 / 0.2), transparent 45%) padding-box,
+    linear-gradient(160deg, rgb(32 26 74 / 0.96), rgb(9 8 22 / 0.97)) padding-box,
+    linear-gradient(135deg, #fff2b0, #8a6a1f 30%, #f6dc8a 55%, #5a4413 80%, #f6dc8a) border-box;
+  box-shadow:
+    0 0 70px rgb(243 215 122 / 0.16),
+    0 30px 70px rgb(0 0 0 / 0.5);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .tile-hero::before {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 241 196 / 0.55) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 70% 60%, rgb(255 255 255 / 0.4) 0 1px, transparent 1.8px);
+  background-size:
+    70px 70px,
+    110px 110px;
+  animation: none;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .tile-hero::after {
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgb(255 241 196 / 0.16) 48%,
+    transparent 58%
+  );
+}
+
+:root[data-style='nouvelan'] .tile-hero .tile-kicker {
+  color: #3b2608;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .tile-hero .tile-kicker {
+  color: #f3d77a;
+}
+
+:root[data-style='nouvelan'] .hero-name {
+  font-size: clamp(3.6rem, 9vw, 6.4rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .hero-name {
+  font-size: clamp(3.2rem, 8vw, 5.6rem);
+  font-weight: 800;
+}
+
+:root[data-style='nouvelan'] .hero-count strong {
+  font-size: 3rem;
+}
+
+:root[data-style='nouvelan'] .hero-tally {
+  justify-content: center;
+  padding: 18px 16px 14px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 20px;
+  background: rgb(255 248 226 / 0.4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .hero-tally {
+  border-color: rgb(243 215 122 / 0.16);
+  background:
+    radial-gradient(ellipse at 50% 130%, rgb(243 215 122 / 0.14), transparent 60%),
+    rgb(0 0 0 / 0.35);
+  box-shadow: none;
+}
+
+/* Light: satin bâtons, the fifth tied by an ivory ribbon. */
+:root[data-style='nouvelan'] :is(.hero-tally, .moment-tally) .tally-stroke {
+  stroke: #2a1b06;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 2px 2px rgb(60 40 5 / 0.3));
+}
+
+:root[data-style='nouvelan'] :is(.hero-tally, .moment-tally) .tally-cross {
+  stroke: #fffaf0;
+  stroke-width: 3.4;
+}
+
+/* Dark: sparklers. Gold rods, a white-hot tip that crackles; the fifth, a gold ribbon. */
+:root[data-style='nouvelan'][data-theme='dark'] :is(.hero-tally, .moment-tally) .tally-stroke {
+  stroke: #f3d77a;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 2px rgb(243 215 122 / 0.8));
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] :is(.hero-tally, .moment-tally) .tally-cross {
+  stroke: #fff1c4;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 4px rgb(255 241 196 / 0.9));
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] :is(.hero-tally, .moment-tally) .tally-tip {
+  display: block;
+  fill: #ffffff;
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 5px #ffd978);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='nouvelan'][data-theme='dark'] :is(.hero-tally, .moment-tally) .tally-tip {
+    animation: ny-crackle 0.45s ease-in-out infinite alternate;
+  }
+
+  :root[data-style='nouvelan'][data-theme='dark']
+    :is(.hero-tally, .moment-tally)
+    .tally-tip:nth-of-type(2n) {
+    animation-duration: 0.6s;
+    animation-delay: -0.2s;
+  }
+
+  :root[data-style='nouvelan'][data-theme='dark']
+    :is(.hero-tally, .moment-tally)
+    .tally-tip:nth-of-type(3n) {
+    animation-duration: 0.38s;
+  }
+}
+
+@keyframes ny-crackle {
+  from {
+    transform: scale(0.65);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+:root[data-style='nouvelan'] .pack-dots span {
+  width: 26px;
+  height: 6px;
+  border: 0;
+  background: rgb(42 27 6 / 0.2);
+  opacity: 1;
+}
+
+:root[data-style='nouvelan'] .pack-dots .on {
+  background: #2a1b06;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .pack-dots span {
+  background: rgb(255 255 255 / 0.14);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .pack-dots .on {
+  background: #f3d77a;
+  box-shadow: 0 0 10px rgb(243 215 122 / 0.8);
+}
+
+/* ---------------------------------------------------------------- the ranking */
+
+:root[data-style='nouvelan'] .board-row {
+  border-top: 1px solid var(--line);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .board-row {
+  border-top-color: rgb(255 255 255 / 0.07);
+}
+
+:root[data-style='nouvelan'] .board li:first-child .board-row,
+:root[data-style='nouvelan'] .board > .board-row:first-child {
+  border-top: 0;
+}
+
+:root[data-style='nouvelan'] .board-name {
+  font-size: 1.75rem;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .board-name {
+  font-size: 1.4rem;
+}
+
+:root[data-style='nouvelan'] .board-count {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+:root[data-style='nouvelan'] .board-row.is-me {
+  border-left: 0;
+  background: linear-gradient(90deg, rgb(233 196 106 / 0.45), rgb(233 196 106 / 0.08));
+  box-shadow: inset 0 0 0 1px rgb(184 134 43 / 0.35);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .board-row.is-me {
+  background: linear-gradient(90deg, rgb(243 215 122 / 0.16), rgb(243 215 122 / 0.02));
+  box-shadow: inset 0 0 0 1px rgb(243 215 122 / 0.35);
+}
+
+:root[data-style='nouvelan'] .me-tag {
+  background: #1b1209;
+  color: #fff4cf;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .me-tag {
+  background: #f3d77a;
+  color: #1a1204;
+}
+
+:root[data-style='nouvelan'] .board-tally .tally-stroke {
+  stroke: #6b4a14;
+}
+
+:root[data-style='nouvelan'] .board-tally .tally-cross {
+  stroke: #b8862b;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .board-tally .tally-stroke {
+  stroke: #f3d77a;
+  filter: drop-shadow(0 0 2px rgb(243 215 122 / 0.6));
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .board-tally .tally-cross {
+  stroke: #fff1c4;
+}
+
+:root[data-style='nouvelan'] .board-give {
+  border: 1px solid rgb(184 134 43 / 0.6);
+  color: #6b4a14;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .board-give {
+  border-color: rgb(243 215 122 / 0.55);
+  color: #f3d77a;
+}
+
+:root[data-style='nouvelan'] .board-give:hover {
+  border-style: solid;
+  background: rgb(233 196 106 / 0.2);
+}
+
+/* ---------------------------------------------------------------- streak, rewind, quotes */
+
+:root[data-style='nouvelan'] .streak-value strong {
+  font-size: 3.8rem;
+}
+
+:root[data-style='nouvelan'] .streak-dots span {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(184 134 43 / 0.5);
+  border-radius: 50%;
+  background: transparent;
+  opacity: 1;
+}
+
+:root[data-style='nouvelan'] .streak-dots .on {
+  border-color: #b8862b;
+  background: radial-gradient(circle at 35% 35%, #fff4cf, #e9c46a 45%, #b8862b);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .streak-dots .on {
+  box-shadow: 0 0 10px rgb(243 215 122 / 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='nouvelan'] .streak-dots .on {
+    animation: ny-bead 2.8s ease-in-out infinite;
+  }
+
+  :root[data-style='nouvelan'] .streak-dots .on:nth-child(even) {
+    animation-delay: 1.4s;
+  }
+}
+
+@keyframes ny-bead {
+  50% {
+    transform: translateY(-3px);
+    filter: brightness(1.2);
+  }
+}
+
+:root[data-style='nouvelan'] .tile-rewind {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  box-shadow: 0 24px 50px rgb(27 18 9 / 0.3);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .tile-rewind {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(160deg, rgb(32 26 74 / 0.96), rgb(9 8 22 / 0.97)) padding-box,
+    linear-gradient(135deg, #fff2b0, #8a6a1f 35%, #f6dc8a 60%, #5a4413) border-box;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+}
+
+:root[data-style='nouvelan'] .tile-rewind .tile-title {
+  color: #f3d77a;
+}
+
+:root[data-style='nouvelan'] .tile-cta {
+  background: linear-gradient(100deg, #d9a93f, #fff4cf 45%, #e9c46a);
+  color: #1a1204;
+}
+
+:root[data-style='nouvelan'] :is(.feed-item, .member-joke) {
+  border-radius: var(--radius-m);
+}
+
+:root[data-style='nouvelan'] .feed-item:hover {
+  background: rgb(233 196 106 / 0.18);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .feed-item:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+
+:root[data-style='nouvelan'] .feed-quote {
+  font:
+    italic 600 1.2rem/1.35 'Cormorant Garamond',
+    Georgia,
+    serif;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .feed-quote {
+  font: 500 1rem/1.5 var(--sans);
+  font-style: normal;
+  color: #fbf6ea;
+}
+
+:root[data-style='nouvelan'] .to-rate-count {
+  background: #1b1209;
+  color: #fff4cf;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .to-rate-count {
+  background: #f3d77a;
+  color: #1a1204;
+}
+
+:root[data-style='nouvelan'] .postit {
+  border-radius: var(--radius-m);
+  box-shadow: 0 10px 24px rgb(120 84 20 / 0.15);
+}
+
+/* ---------------------------------------------------------------- dialogs */
+
+:root[data-style='nouvelan'] .dialog {
+  border: 1px solid rgb(201 160 80 / 0.35);
+  border-radius: var(--radius-l);
+  box-shadow: 0 30px 80px rgb(60 40 5 / 0.3);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .dialog {
+  border-color: rgb(243 215 122 / 0.35);
+  box-shadow:
+    0 0 60px rgb(243 215 122 / 0.12),
+    0 30px 80px rgb(0 0 0 / 0.6);
+}
+
+:root[data-style='nouvelan'] .dialog::backdrop {
+  background: rgb(27 18 9 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .dialog::backdrop {
+  background: rgb(5 6 15 / 0.7);
+}
+
+:root[data-style='nouvelan'] .who-option:has(input:checked) {
+  background: #1b1209;
+  border-color: #1b1209;
+  color: #fff4cf;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .who-option:has(input:checked) {
+  background: #f3d77a;
+  border-color: #f3d77a;
+  color: #1a1204;
+}
+
+/* « Bouquet final ! »: gold confetti. */
+:root[data-style='nouvelan'] .moment-confetti span {
+  background: #fff4cf;
+}
+
+:root[data-style='nouvelan'] .moment-confetti span:nth-child(3n) {
+  background: #b8862b;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .moment-confetti span {
+  background: #f3d77a;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .moment-confetti span:nth-child(3n) {
+  background: #fff1c4;
+}
+
+/* Rewind slides: the theme's golds and night blues (each tone readable on its tinted slide). */
+:root[data-style='nouvelan'] .deck,
+:root[data-style='nouvelan'] .deck.tone-0 {
+  --tone: #8a5a12;
+}
+
+:root[data-style='nouvelan'] .deck.tone-1 {
+  --tone: #8a2a46;
+}
+
+:root[data-style='nouvelan'] .deck.tone-2 {
+  --tone: #2f526e;
+}
+
+:root[data-style='nouvelan'] .deck.tone-3 {
+  --tone: #3d6640;
+}
+
+:root[data-style='nouvelan'] .deck.tone-4 {
+  --tone: #2a1b06;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .deck,
+:root[data-style='nouvelan'][data-theme='dark'] .deck.tone-0 {
+  --tone: #f3d77a;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .deck.tone-1 {
+  --tone: #ffb3cd;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .deck.tone-2 {
+  --tone: #a9c6ff;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .deck.tone-3 {
+  --tone: #a6e6c4;
+}
+
+:root[data-style='nouvelan'][data-theme='dark'] .deck.tone-4 {
+  --tone: #c6b2ff;
+}
+
+/* ================================================================ the welcome (NewYearSurprise)
+   Always the night, whatever the mode: midnight is when the year turns. */
+
+.ny {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  color: #f7f1e1;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: #05060f;
+}
+
+.ny-night {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, #1d1747, transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, #3b2108, transparent 70%),
+    radial-gradient(circle at 12% 22%, #ffffff 0 1px, transparent 1.5px) 0 0 / 230px 230px,
+    radial-gradient(circle at 70% 64%, #ffffff 0 1px, transparent 1.5px) 0 0 / 170px 170px,
+    radial-gradient(circle at 40% 90%, rgb(255 255 255 / 0.7) 0 1.2px, transparent 1.8px) 0 0 /
+      310px 310px,
+    #05060f;
+}
+
+.ny-count {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.ny-digit {
+  font:
+    800 clamp(12rem, 38vw, 22rem) / 1 'Playfair Display',
+    Georgia,
+    serif;
+  color: #f3d77a;
+  filter: drop-shadow(0 0 40px rgb(243 215 122 / 0.45));
+  animation: ny-pop 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.ny-ring {
+  position: absolute;
+  width: min(70vw, 420px);
+  aspect-ratio: 1;
+  border: 1px solid rgb(243 215 122 / 0.6);
+  border-radius: 50%;
+  animation: ny-ring 1s ease-out both;
+}
+
+@keyframes ny-pop {
+  0% {
+    transform: scale(2.2);
+    opacity: 0;
+    filter: blur(14px);
+  }
+  22% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0) drop-shadow(0 0 40px rgb(243 215 122 / 0.45));
+  }
+  78% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(0.6);
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+
+@keyframes ny-ring {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.ny-skip {
+  position: fixed;
+  right: 20px;
+  top: 18px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  color: #f7f1e1;
+  font:
+    600 0.9rem/1 'DM Sans',
+    sans-serif;
+  cursor: pointer;
+}
+
+.ny-sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ny-confetti {
+  position: absolute;
+  top: -30px;
+  width: var(--confetti-width);
+  height: 14px;
+  border-radius: 2px;
+  background: #f3d77a;
+  animation: ny-confetti linear infinite;
+}
+
+.ny-confetti:nth-child(3n) {
+  background: #fff1c4;
+}
+
+.ny-confetti:nth-child(4n) {
+  background: #d9a93f;
+}
+
+.ny-confetti:nth-child(7n) {
+  background: #ffffff;
+}
+
+@keyframes ny-confetti {
+  from {
+    transform: translateY(0) rotate(0) rotateX(0);
+  }
+  to {
+    transform: translateY(110vh) rotate(540deg) rotateX(900deg);
+  }
+}
+
+.ny-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgb(255 244 210 / 0.95),
+    rgb(243 215 122 / 0.25) 35%,
+    transparent 65%
+  );
+  animation: ny-fade-out 1.4s ease-out both;
+}
+
+@keyframes ny-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.ny-content {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(680px, calc(100vw - 32px));
+  padding: 48px 0;
+  text-align: center;
+}
+
+.ny-kicker {
+  margin: 0;
+  font:
+    700 0.95rem/1 'DM Sans',
+    sans-serif;
+  letter-spacing: 0.6em;
+  text-transform: uppercase;
+  color: #f3d77a;
+}
+
+.ny-year {
+  margin: 0;
+  font:
+    800 clamp(6.5rem, 24vw, 15rem) / 0.95 'Playfair Display',
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+  color: #f3d77a;
+  background: linear-gradient(
+      100deg,
+      #e4b54c 0%,
+      #f6dc8a 22%,
+      #fffaf0 32%,
+      #f0c95f 46%,
+      #e4b54c 66%,
+      #f6dc8a 86%,
+      #e4b54c 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 50px rgb(243 215 122 / 0.35));
+}
+
+.ny-lead {
+  max-width: 34rem;
+  margin: 12px 0 18px;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: #e9dfc6;
+}
+
+.ny-looks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ny-look {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 12px 12px 16px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.05);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.ny-look:hover {
+  transform: translateY(-2px);
+}
+
+.ny-look:has(input:checked) {
+  border-color: #f3d77a;
+  box-shadow:
+    0 0 0 1px #f3d77a,
+    0 0 40px rgb(243 215 122 / 0.3);
+}
+
+.ny-look:has(input:focus-visible) {
+  outline: 3px solid #ffe9a6;
+  outline-offset: 3px;
+}
+
+.ny-look input {
+  position: absolute;
+  opacity: 0;
+}
+
+.ny-look-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96px;
+  margin-bottom: 8px;
+  padding: 0 18px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.ny-look-dark .ny-look-preview {
+  border: 1px solid #8a6a1f;
+  background:
+    radial-gradient(circle at 85% 20%, rgb(243 215 122 / 0.35), transparent 40%),
+    linear-gradient(160deg, #201a4a, #09081a);
+}
+
+.ny-look-light .ny-look-preview {
+  background:
+    radial-gradient(circle at 20% 70%, #ffffff 0 2px, transparent 3px) 0 0 / 40px 50px,
+    linear-gradient(180deg, #f9e8b8, #ddb055);
+}
+
+.ny-look-name {
+  font:
+    800 2.4rem/1 'Playfair Display',
+    Georgia,
+    serif;
+  color: #f3d77a;
+}
+
+.ny-look-light .ny-look-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: 2.8rem;
+  color: #2a1b06;
+}
+
+.ny-look-bars {
+  display: flex;
+  gap: 8px;
+}
+
+.ny-look-bars span {
+  width: 4px;
+  height: 46px;
+  border-radius: 4px;
+  background: #f3d77a;
+  box-shadow: 0 0 8px rgb(243 215 122 / 0.8);
+}
+
+.ny-look-light .ny-look-bars span {
+  background: #2a1b06;
+  box-shadow: none;
+}
+
+.ny-look-title {
+  font:
+    700 1.15rem/1.2 'DM Sans',
+    sans-serif;
+}
+
+.ny-look-line {
+  font-size: 0.9rem;
+  color: #c9bd9f;
+}
+
+.ny-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 24px;
+  margin-top: 26px;
+}
+
+.ny-enter {
+  min-height: 52px;
+  padding: 0 34px;
+  border: 0;
+  border-radius: 999px;
+  color: #1a1204;
+  font:
+    700 1.1rem/1 'DM Sans',
+    sans-serif;
+  background: linear-gradient(100deg, #d9a93f, #f6dc8a 30%, #fffaf0 45%, #f0c95f 60%, #d9a93f) 0 0 /
+    220% 100%;
+  background-color: #f3d27a;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 250 240 / 0.5),
+    0 10px 40px rgb(243 215 122 / 0.35);
+  cursor: pointer;
+}
+
+.ny-keep {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #e9dfc6;
+  font:
+    500 0.95rem/1 'DM Sans',
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ny :focus-visible {
+  outline: 3px solid #ffe9a6;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ny-revealed .ny-content > * {
+    animation: ny-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .ny-revealed .ny-content > :nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .ny-revealed .ny-content > :nth-child(3) {
+    animation-delay: 0.7s;
+  }
+
+  .ny-revealed .ny-content > :nth-child(4) {
+    animation-delay: 0.95s;
+  }
+
+  .ny-revealed .ny-content > :nth-child(5) {
+    animation-delay: 1.2s;
+  }
+
+  .ny-year,
+  .ny-enter {
+    animation: ny-shine 4s linear infinite;
+  }
+
+  .ny-revealed .ny-content > .ny-year {
+    animation:
+      ny-rise 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both,
+      ny-shine 4s linear 1.4s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-digit,
+  .ny-ring {
+    animation: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .ny-looks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ny-look-preview {
+    height: 72px;
+  }
+}

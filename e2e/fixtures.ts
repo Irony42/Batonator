@@ -40,6 +40,13 @@ export class Team {
   }
 }
 
+/** Pull moche is offered in December only: any other month, the page's calendar says mid-December. */
+export async function seasonFor(page: Page, theme: string) {
+  const now = new Date();
+  if (theme !== 'Pull moche' || now.getMonth() === 11) return;
+  await page.clock.setFixedTime(new Date(now.getFullYear(), 11, 15, 12));
+}
+
 /** Opens the app already identified as this member (local mode identity). */
 export async function openAs(page: Page, memberId: string, path = '/') {
   await page.addInitScript((id) => localStorage.setItem('batonator.memberId', id), memberId);

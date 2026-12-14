@@ -3,6 +3,19 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.14.0] — 2026-12-14
+
+La version « Déjà au tableau ? ».
+
+### Ajouté
+
+- **Même blague, deux bâtons ?** Dans le formulaire « Mettre un bâton », dès qu’on choisit l’auteur,
+  Batonator dit ce qu’il a reçu ces 10 dernières minutes : « Sam s’est pris un bâton il y a 2
+  minutes (de Lou) : « … » ». Au choix : « C’est la même, j’annule » ou « C’est une autre blague :
+  mettre le bâton ». Une blague secrète reste secrète (#101).
+- Un bâton mis pendant qu’on remplissait le formulaire (même dans la minute où son donneur peut
+  encore l’annuler) est rattrapé à l’envoi : le formulaire le montre et demande de confirmer.
+
 ## [1.13.0] — 2026-12-14
 
 La version « Nouvel an ».
@@ -342,6 +355,7 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.14.0]: https://github.com/Irony42/Batonator/releases/tag/v1.14.0
 [1.13.0]: https://github.com/Irony42/Batonator/releases/tag/v1.13.0
 [1.12.1]: https://github.com/Irony42/Batonator/releases/tag/v1.12.1
 [1.12.0]: https://github.com/Irony42/Batonator/releases/tag/v1.12.0

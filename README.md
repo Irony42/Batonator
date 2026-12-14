@@ -43,9 +43,14 @@ qui change, ce sont les couleurs, les polices, le décor… et le vocabulaire.
     <td><img src="docs/screenshots/theme-tableau.png" alt="Thème Tableau"><br><sub><b>Tableau.</b> Le tableau blanc d’origine, feutres et écriture à la main. Ardoise anthracite la nuit.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/theme-pullmoche.png" alt="Thème Pull moche"><br><sub><b>Pull moche.</b> Le pull de Noël du bureau : tuiles tricotées, bandeau de sapins, neige, bâtons en sucres d’orge, « Hotte pleine ! » au cinquième bâton.</sub></td>
+    <td colspan="2"><img src="docs/screenshots/theme-pullmoche.png" alt="Thème Pull moche"><br><sub><b>Pull moche, en décembre seulement.</b> Le pull de Noël du bureau : tuiles tricotées, bandeau de sapins, neige, bâtons en sucres d’orge, « Hotte pleine ! » au cinquième bâton.</sub></td>
   </tr>
 </table>
+
+Tout le mois de janvier s’ajoute **Nouvel an** : à la première visite de l’année, un compte à
+rebours et un feu d’artifice, puis chacun choisit entre « Minuit doré » (sombre : ciel étoilé, or,
+bâtons en cierges magiques) et « Champagne » (clair : nacre et bulles), ou garde son thème. Il
+disparaît le 1er février et chacun retrouve le sien. Pour le voir avant : `?apercu=nouvel-an`.
 
 Il y a aussi **Shortways**, aux couleurs de la charte de l’entreprise. Ajouter un thème, c’est un
 fichier CSS et un petit dictionnaire de mots (voir `packages/web/AGENTS.md`).
@@ -90,7 +95,7 @@ fichier CSS et un petit dictionnaire de mots (voir `packages/web/AGENTS.md`).
 | 🏆 **Top 10**              | Les plus pourries et les meilleures : podium, moyenne bayésienne, au moins 4 votes, par période.                                    |
 | 🔁 **Rewind**              | Récap du mois (court) et de l’année (complet).                                                                                      |
 | 📊 **Stats et calendrier** | Un carré par jour, par jour de la semaine et par heure, pour l’équipe ou une personne.                                              |
-| 🎨 **Thèmes**              | Tableau, Arcade néon, Néo-brutal, Album de stickers, Pull moche, Shortways. Chacun en clair et en sombre.                           |
+| 🎨 **Thèmes**              | Tableau, Arcade néon, Néo-brutal, Album de stickers, Pull moche (en décembre), Shortways. Chacun en clair et en sombre.             |
 | 📤 **Export CSV**          | Tous les bâtons, prêts pour Excel (UTF-8, `;`, virgule décimale).                                                                   |
 | 🛡️ **Garde-fous**          | 5 bâtons donnés par jour, 2 sur une même personne, 3 reçus au maximum. On rit, on n’accable pas.                                    |
 | ♿ **Accessible**          | Navigable au clavier, lisible au lecteur d’écran, contraste vérifié dans chaque thème, animations coupées si le système le demande. |

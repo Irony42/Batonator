@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MemberView } from '@batonator/domain';
 import { api, isSessionExpired } from './api';
 import { packProgress } from './bento';
-import { useTheme } from './themes';
+import { closeWelcome, pendingWelcome, useTheme } from './themes';
+import { today } from './season';
 import { useIdentity } from './identity';
 import { href, useRoute } from './router';
 import { Avatar } from './components/Avatar';
@@ -24,6 +25,8 @@ import { ThemePicker } from './components/ThemePicker';
 import { Top10 } from './components/Top10';
 import { UndoToast, type Given } from './components/UndoToast';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { NewYearSky } from './components/season/NewYearSky';
+import { NewYearSurprise } from './components/season/NewYearSurprise';
 
 export function App() {
   const { memberId: pickedId, choose } = useIdentity();
@@ -38,6 +41,8 @@ export function App() {
   const [starring, setStarring] = useState<{ targetId?: string } | null>(null);
   const [given, setGiven] = useState<Given | null>(null);
   const [moment, setMoment] = useState<{ member: MemberView; count: number } | null>(null);
+  // A seasonal theme's welcome not seen yet this year (the New Year's surprise, in January).
+  const [welcome, setWelcome] = useState(pendingWelcome);
   const queryClient = useQueryClient();
   // Access let the session go (#82): nothing works until signing in again, say only that.
   const expired = useSessionExpired() || isSessionExpired(session.error);
@@ -64,6 +69,7 @@ export function App() {
             </span>
           )}
           <span className="logo hand">Batonator</span>
+          {brand.season && <span className="logo-year">{today().getFullYear()}</span>}
         </a>
         {identified && (
           <nav className="nav" aria-label="Navigation">
@@ -233,6 +239,17 @@ export function App() {
       {identified && memberId && <BadgeToast key={memberId} memberId={memberId} />}
       {given && memberId && (
         <UndoToast key={given.item.id} memberId={memberId} given={given} onDone={clearGiven} />
+      )}
+
+      {brand.id === 'nouvelan' && <NewYearSky />}
+      {identified && welcome && (
+        <NewYearSurprise
+          year={welcome.year}
+          onClose={(keep) => {
+            closeWelcome(welcome.theme, welcome.year, keep);
+            setWelcome(null);
+          }}
+        />
       )}
 
       <footer className="footer muted small">

@@ -365,6 +365,10 @@
   stroke: var(--marker-red);
 }
 
+.tally-tip {
+  display: none;
+}
+
 @keyframes draw {
   from {
     stroke-dashoffset: 40;

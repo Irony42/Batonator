@@ -70,6 +70,7 @@ describe('cardSvg', () => {
     brutal: 'REWIND 2026',
     stickers: 'SOUVENIRS 2026',
     pullmoche: 'BÊTISIER 2026',
+    nouvelan: 'RÉTRO 2026',
   };
 
   for (const theme of THEMES) {

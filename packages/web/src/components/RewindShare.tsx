@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { rewindCard, type Rewind } from '@batonator/domain';
-import type { Theme } from '../colorMode';
+import { useColorModeAttribute } from '../colorMode';
 import { href } from '../router';
 import { CARD_FORMATS, cardFileName, cardSummary, type CardFormat } from '../shareCard';
 import { canShareFiles, downloadCard, renderCard, shareCard } from '../shareCardImage';
-import { THEMES, useTheme } from '../themes';
+import { offeredThemes, useTheme } from '../themes';
 
 /** « Copier le lien » for any Rewind; « Partager ma carte » on your own only (it shows your name). */
 export function RewindShare({ rewind, own }: { rewind: Rewind; own: boolean }) {
@@ -147,7 +147,7 @@ function CardPanel({ rewind }: { rewind: Rewind }) {
         </div>
         <div className="theme-picker" role="group" aria-labelledby="card-theme-label">
           <span id="card-theme-label">Thème de la carte</span>
-          {THEMES.map((t) => (
+          {offeredThemes().map((t) => (
             <button
               key={t.id}
               type="button"
@@ -190,17 +190,5 @@ function CardPanel({ rewind }: { rewind: Rewind }) {
         </button>
       </div>
     </div>
-  );
-}
-
-// Light or dark as the page shows it right now: useColorMode owns the choice, <html> carries it.
-function useColorModeAttribute(): Theme {
-  return useSyncExternalStore(
-    (onChange) => {
-      const observer = new MutationObserver(onChange);
-      observer.observe(document.documentElement, { attributeFilter: ['data-theme'] });
-      return () => observer.disconnect();
-    },
-    () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'),
   );
 }

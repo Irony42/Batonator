@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { act } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { chooseTheme, resetTheme, THEMES } from '../../themes';
 import { Hero } from './Hero';
 
@@ -15,10 +15,14 @@ const leader = (received: number) => ({
 afterEach(() => {
   localStorage.clear();
   resetTheme();
+  vi.useRealTimers();
 });
 
 describe('Hero', () => {
   it('says the pack is complete at 5, 10 and 15 bâtons in every theme (#70)', () => {
+    // December: Pull moche can only be picked then.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 15, 12));
     for (const theme of THEMES) {
       act(() => chooseTheme(theme.id));
       for (const count of [5, 10, 15]) {

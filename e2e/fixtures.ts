@@ -40,13 +40,35 @@ export class Team {
   }
 }
 
+/** Pull moche is offered in December only: any other month, the page's calendar says mid-December. */
+export async function seasonFor(page: Page, theme: string) {
+  const now = new Date();
+  if (theme !== 'Pull moche' || now.getMonth() === 11) return;
+  await page.clock.setFixedTime(new Date(now.getFullYear(), 11, 15, 12));
+}
+
 /** Opens the app already identified as this member (local mode identity). */
 export async function openAs(page: Page, memberId: string, path = '/') {
   await page.addInitScript((id) => localStorage.setItem('batonator.memberId', id), memberId);
   await page.goto(path);
 }
 
-export const test = base.extend<{ team: Team }>({
+/**
+ * Marks the New Year's welcome as seen: in January it would cover every page (themes/index.ts).
+ * Tests of the welcome itself opt out with `test.use({ newYearSeen: false })`.
+ */
+export async function skipNewYearWelcome(page: Page) {
+  await page.addInitScript(() =>
+    localStorage.setItem('batonator.surprise.nouvelan', String(new Date().getFullYear())),
+  );
+}
+
+export const test = base.extend<{ team: Team; newYearSeen: boolean }>({
+  newYearSeen: [true, { option: true }],
+  page: async ({ page, newYearSeen }, use) => {
+    if (newYearSeen) await skipNewYearWelcome(page);
+    await use(page);
+  },
   team: async ({ request }, use, testInfo) => {
     // Unique per project, test and retry: all runs share one database.
     const project = testInfo.project.name

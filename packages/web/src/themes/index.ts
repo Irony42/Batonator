@@ -1,14 +1,26 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { syncThemeColor } from '../colorMode';
+import { inSeason, today, type Season } from '../season';
 import { ordinal, TABLEAU_WORDS, type Words } from './words';
 
 // Themes anyone can pick for themselves, each in light and dark. A theme is a skin over the same
 // screens: a CSS file in this folder whose rules apply under html[data-style='<id>'] (and
 // [data-theme='dark']), its words, and its assets under public/themes/<id>/ when it has some.
-// To add one: the CSS file imported in main.tsx, an entry below.
+// To add one: the CSS file imported in main.tsx, an entry below. A seasonal theme names its window
+// of the year: outside it, nobody can pick it and whoever had it gets the theme they had before.
 export interface ThemeDef {
   id: string;
   label: string;
+  /**
+   * Only on offer in this window of the year; out of season, whoever chose it gets the theme they
+   * had before. index.html applies the same rule before the first paint.
+   */
+  season?: Season;
+  /**
+   * In season, everyone's theme until they have seen its welcome (NewYearSurprise) and said
+   * whether to keep it.
+   */
+  welcome?: boolean;
   /** Logo shown in the top bar: a white logo on the theme's own badge colour. */
   logo?: { src: string; alt: string };
   /** Only what differs from the default words. */
@@ -88,6 +100,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'pullmoche',
     label: 'Pull moche',
+    season: { from: '12-01', to: '12-31' },
     words: {
       heroKicker: 'Le Père Fouettard de la blague',
       packProgress: (inPack, nextPack) => `${inPack}/5 vers son ${ordinal(nextPack)} paquet cadeau`,
@@ -110,19 +123,90 @@ export const THEMES: readonly ThemeDef[] = [
       packCompleteClose: 'Ho ho ho',
     },
   },
+  {
+    id: 'nouvelan',
+    label: 'Nouvel an',
+    // All January. Dark is « Minuit doré », light is « Champagne ».
+    season: { from: '01-01', to: '01-31' },
+    welcome: true,
+    words: {
+      heroKicker: 'Le roi du réveillon',
+      packProgress: (inPack, nextPack) => `${inPack}/5 avant son ${ordinal(nextPack)} bouquet`,
+      packFull: (pack) => `Bouquet final ! Son ${ordinal(pack)} paquet est complet.`,
+      rankingTitle: 'Le palmarès',
+      streakTitle: 'Série pétillante',
+      streakUnit: (days) => (days > 1 ? 'jours de suite' : 'jour'),
+      streakRecord: (days) => `Record : ${days} ${days > 1 ? 'jours' : 'jour'}`,
+      rewindTitle: 'Rétro',
+      rewindReady: (period) => `Ta rétro de ${period} est prête`,
+      rewindIdle: 'Tes blagues pourries, avant de tourner la page.',
+      rewindCta: 'Revoir',
+      recentTitle: 'Les dernières perles',
+      starsTitle: 'Les étoiles du réveillon',
+      giveKicker: 'Qui commence l’année en beauté ?',
+      packCompleteTitle: 'Bouquet final !',
+      packCompleteLine: (name, count) =>
+        `${name} sabre le champagne : ${count} bâtons au compteur.`,
+      packCompleteClose: 'Santé !',
+    },
+  },
 ];
 
 const DEFAULT = THEMES[0]!;
-// index.html applies the stored theme before the first paint, with the same key.
+// index.html applies the stored theme before the first paint, with the same keys.
 const KEY = 'batonator.style';
+/** The theme someone had before choosing a seasonal one: theirs again once the season is over. */
+const BEFORE_KEY = 'batonator.style.avant';
+/** The year someone saw a seasonal theme's welcome, e.g. batonator.surprise.nouvelan = 2027. */
+const seenKey = (theme: ThemeDef) => `batonator.surprise.${theme.id}`;
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Storage blocked: the choice lasts until the page reloads.
+  }
+}
+
+export function isAvailable(theme: ThemeDef, date: Date = today()): boolean {
+  return !theme.season || inSeason(theme.season, date);
+}
+
+/** The themes on offer today: the seasonal ones only in their season. */
+export function offeredThemes(date: Date = today()): ThemeDef[] {
+  return THEMES.filter((t) => isAvailable(t, date));
+}
+
+/** The seasonal theme with a welcome that this reader has not seen yet this year, if any. */
+export function pendingWelcome(date: Date = today()): { theme: ThemeDef; year: number } | null {
+  const year = date.getFullYear();
+  const theme = THEMES.find(
+    (t) => t.welcome && isAvailable(t, date) && read(seenKey(t)) !== String(year),
+  );
+  return theme ? { theme, year } : null;
+}
+
+/** The theme chosen in this browser, or the one before it when it is out of season. */
+function chosen(date: Date): ThemeDef {
+  const valid = (id: string | null) => {
+    const theme = THEMES.find((t) => t.id === id);
+    return theme && isAvailable(theme, date) ? theme : null;
+  };
+  return valid(read(KEY)) ?? valid(read(BEFORE_KEY)) ?? DEFAULT;
+}
 
 function stored(): ThemeDef {
-  try {
-    const id = localStorage.getItem(KEY);
-    return THEMES.find((t) => t.id === id) ?? DEFAULT;
-  } catch {
-    return DEFAULT;
-  }
+  const date = today();
+  // In season, everyone wears the seasonal theme until its welcome says whether to keep it.
+  return pendingWelcome(date)?.theme ?? chosen(date);
 }
 
 // One shared value: the picker (footer), the logo (top bar) and the words must change together.
@@ -139,15 +223,30 @@ function snapshot(): ThemeDef {
   return current;
 }
 
-export function chooseTheme(id: string) {
-  const next = THEMES.find((t) => t.id === id) ?? DEFAULT;
-  try {
-    localStorage.setItem(KEY, next.id);
-  } catch {
-    // Storage blocked: the choice lasts until the page reloads.
-  }
+function notify(next: ThemeDef) {
   current = next;
   listeners.forEach((listener) => listener());
+}
+
+export function chooseTheme(id: string) {
+  const next = offeredThemes().find((t) => t.id === id) ?? DEFAULT;
+  const before = chosen(today());
+  if (next.season && !before.season) write(BEFORE_KEY, before.id);
+  write(KEY, next.id);
+  notify(next);
+}
+
+/**
+ * The reader has seen a seasonal theme's welcome: keep the seasonal theme, or go back to the one
+ * they had. Either way the welcome does not come back before next year.
+ */
+export function closeWelcome(theme: ThemeDef, year: number, keep: boolean) {
+  write(seenKey(theme), String(year));
+  if (keep) return chooseTheme(theme.id);
+  const back = chosen(today());
+  if (!back.season) return notify(back);
+  // Kept last year: back to the theme from before it.
+  chooseTheme(THEMES.find((t) => t.id === read(BEFORE_KEY) && !t.season)?.id ?? DEFAULT.id);
 }
 
 export function useTheme(): ThemeDef {

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GiveBaton } from './GiveBaton';
@@ -7,21 +7,30 @@ import { GiveBaton } from './GiveBaton';
 const names = ['Alex', 'Sam', 'Lou', 'Max', 'Noé', 'Eli', 'Jo', 'Camille'];
 const members = names.map((displayName) => ({ id: `m-${displayName}`, displayName }));
 let fetchMock: ReturnType<typeof vi.fn>;
+/** The latest bâtons, as GET /api/batons serves them. */
+let feed: unknown[] = [];
 
-beforeEach(() => {
-  // jsdom has no modal dialogs: opening one only needs to make it visible here.
-  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
-    this.open = true;
-  };
-  fetchMock = vi.fn(async (url: string) =>
-    url === '/api/members' ? Response.json(members) : Response.json({}, { status: 201 }),
-  );
-  vi.stubGlobal('fetch', fetchMock);
+function open() {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <GiveBaton memberId="m-Alex" onClose={() => {}} onGiven={() => {}} />
     </QueryClientProvider>,
   );
+}
+
+beforeEach(() => {
+  feed = [];
+  // jsdom has no modal dialogs: opening one only needs to make it visible here.
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === '/api/members') return Response.json(members);
+    if (url.startsWith('/api/batons?') && init?.method === 'GET') return Response.json(feed);
+    return Response.json({}, { status: 201 });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  open();
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -98,6 +107,45 @@ describe('GiveBaton', () => {
     expect(JSON.parse(String(posts()[0]![1].body))).toMatchObject({
       targetId: 'm-Sam',
       coAuthorIds: ['m-Lou'],
+    });
+  });
+
+  it('says what the chosen author got lately, and sends what it showed (#101)', async () => {
+    const member = (name: string) => members.find((m) => m.displayName === name)!;
+    feed = [
+      {
+        id: 'b-1',
+        target: member('Sam'),
+        coAuthors: [],
+        giver: member('Lou'),
+        quote: 'Le batt-riz',
+        context: '',
+        secret: false,
+        jokeDate: '2026-12-14',
+        givenAt: new Date(Date.now() - 2 * 60_000).toISOString(),
+        ratingCount: 0,
+      },
+    ];
+    cleanup();
+    open();
+
+    await userEvent.click(await screen.findByRole('radio', { name: 'Max' }));
+    expect(screen.queryByText('Déjà au tableau ?')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Sam' }));
+    const notice = await screen.findByRole('status');
+    expect(notice).toHaveTextContent(
+      'Sam s’est pris un bâton il y a 2 minutes (de Lou) : « Le batt-riz »',
+    );
+    expect(screen.getByRole('button', { name: 'C’est la même, j’annule' })).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText('La blague, mot pour mot'), 'Une autre');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'C’est une autre blague : mettre le bâton' }),
+    );
+    expect(JSON.parse(String(posts()[0]![1].body))).toMatchObject({
+      targetId: 'm-Sam',
+      shownRecent: ['b-1'],
     });
   });
 });

@@ -78,6 +78,38 @@ label {
   text-align: right;
 }
 
+/* The same joke given twice (#101): what the chosen authors got lately, before a second bâton. */
+.give-recent {
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-s);
+  background: var(--postit);
+  color: var(--postit-ink);
+}
+
+.give-recent-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.give-recent ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.give-recent li + li {
+  margin-top: 4px;
+}
+
+.give-recent-quote {
+  font-style: italic;
+}
+
+.give-recent-hint {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+}
+
 /* Who told it: one chip per member, the radio itself hidden but still the focus target. */
 .who {
   border: 0;

@@ -118,11 +118,18 @@ interface FormFooterProps {
   error: Error | null;
   pending: boolean;
   submitLabel: string;
+  cancelLabel?: string;
   onClose: () => void;
 }
 
 /** The server's message, then Annuler and the submit button. */
-export function FormFooter({ error, pending, submitLabel, onClose }: FormFooterProps) {
+export function FormFooter({
+  error,
+  pending,
+  submitLabel,
+  cancelLabel = 'Annuler',
+  onClose,
+}: FormFooterProps) {
   return (
     <>
       {error && (
@@ -132,7 +139,7 @@ export function FormFooter({ error, pending, submitLabel, onClose }: FormFooterP
       )}
       <div className="row end">
         <button type="button" className="btn btn-ghost" onClick={onClose}>
-          Annuler
+          {cancelLabel}
         </button>
         <button type="submit" className="btn btn-red" disabled={pending}>
           {submitLabel}

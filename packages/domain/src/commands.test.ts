@@ -529,3 +529,62 @@ describe('a joke told together (#96)', () => {
     expect(editJoke(h.state, lou, id, { quote: 'À deux, corrigée' }, h.ctx).ok).toBe(true);
   });
 });
+
+describe('the same joke given twice (#101)', () => {
+  it('refuses a bâton for someone who just got one, unless the form showed it', () => {
+    const h = team('Alex', 'Sam', 'Lou');
+    const [alex, sam, lou] = h.ids as [string, string, string];
+    const first = give(h, alex, sam, 'Une blague de Sam');
+    h.ctx.advance(30_000); // Alex can still undo it: it counts already.
+
+    const blind = giveBaton(
+      h.state,
+      lou,
+      { targetId: sam, quote: 'La même, autrement dite', shownRecent: [] },
+      h.ctx,
+    );
+    expect(blind).toMatchObject({
+      ok: false,
+      error: { code: 'DUPLICATE', message: expect.stringContaining('Sam') },
+    });
+
+    const told = giveBaton(
+      h.state,
+      lou,
+      { targetId: sam, quote: 'Une autre blague', shownRecent: [first] },
+      h.ctx,
+    );
+    expect(told.ok).toBe(true);
+  });
+
+  it('checks every author of a joke told together, and only the recent window', () => {
+    const h = team('Alex', 'Sam', 'Lou', 'Max');
+    const [alex, sam, lou, max] = h.ids as [string, string, string, string];
+    give(h, alex, sam);
+    const together = { targetId: max, coAuthorIds: [sam], quote: 'À deux voix', shownRecent: [] };
+    expect(giveBaton(h.state, lou, together, h.ctx)).toMatchObject({
+      error: { code: 'DUPLICATE' },
+    });
+
+    h.ctx.advance(RULES.duplicateWindowMs + 1);
+    expect(giveBaton(h.state, lou, together, h.ctx).ok).toBe(true);
+  });
+
+  it('ignores undone bâtons and clients that do not say what they showed', () => {
+    const h = team('Alex', 'Sam', 'Lou');
+    const [alex, sam, lou] = h.ids as [string, string, string];
+    give(h, alex, sam);
+    expect(giveBaton(h.state, lou, { targetId: sam, quote: 'Sans formulaire' }, h.ctx).ok).toBe(
+      true,
+    );
+
+    const h2 = team('Alex', 'Sam', 'Lou');
+    const [a2, s2, l2] = h2.ids as [string, string, string];
+    const undone = give(h2, a2, s2);
+    h2.run(undoBaton(h2.state, a2, undone, h2.ctx));
+    expect(
+      giveBaton(h2.state, l2, { targetId: s2, quote: 'Après annulation', shownRecent: [] }, h2.ctx)
+        .ok,
+    ).toBe(true);
+  });
+});

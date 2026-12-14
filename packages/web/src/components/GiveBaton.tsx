@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { addDays, RULES, type JokeView } from '@batonator/domain';
-import { api } from '../api';
+import { api, ApiError } from '../api';
 import { todayUtc } from '../format';
 import { useWords } from '../themes';
 import {
@@ -12,6 +12,7 @@ import {
   TextAreaField,
   useModal,
 } from './GiveForm';
+import { RecentBatons, recentFor } from './RecentBatons';
 
 interface Props {
   memberId: string;
@@ -38,16 +39,38 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
   const [witnesses, setWitnesses] = useState<string[]>([]);
   const [secret, setSecret] = useState(false);
 
+  // The same joke given twice (#101): what the chosen authors got lately, said before giving.
+  const latest = useQuery({
+    queryKey: ['feed', memberId, 'recent'],
+    queryFn: () => api.feed(memberId, 30),
+    refetchInterval: 15_000,
+  });
+  const authors = targetId ? [targetId, ...coAuthorIds] : [];
+  const recent = recentFor(latest.data ?? [], authors, latest.dataUpdatedAt);
+
   const give = useMutation({
     mutationFn: () =>
       api.give(
         memberId,
-        { targetId, coAuthorIds, quote, context, jokeDate, witnesses, secret },
+        {
+          targetId,
+          coAuthorIds,
+          quote,
+          context,
+          jokeDate,
+          witnesses,
+          secret,
+          // The server refuses a recent bâton not in this list: one given while the form was open.
+          shownRecent: recent.map((item) => item.id),
+        },
         idempotencyKey,
       ),
     onSuccess: (baton) => {
       void queryClient.invalidateQueries();
       onGiven(baton);
+    },
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === 'DUPLICATE') void latest.refetch();
     },
   });
 
@@ -136,6 +159,8 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
           </details>
         )}
 
+        <RecentBatons items={recent} memberId={memberId} now={latest.dataUpdatedAt} />
+
         <ContextField id="give-context" value={context} onChange={setContext} />
 
         <TextAreaField
@@ -200,7 +225,10 @@ export function GiveBaton({ memberId, onClose, onGiven, initialTargetId = '' }: 
         <FormFooter
           error={give.error}
           pending={give.isPending}
-          submitLabel="Mettre le bâton"
+          submitLabel={
+            recent.length > 0 ? 'C’est une autre blague : mettre le bâton' : 'Mettre le bâton'
+          }
+          cancelLabel={recent.length > 0 ? 'C’est la même, j’annule' : 'Annuler'}
           onClose={onClose}
         />
       </form>

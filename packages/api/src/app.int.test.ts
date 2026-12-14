@@ -416,6 +416,31 @@ describe('API', () => {
     ).toBe(404);
   });
 
+  it('refuses a bâton the form did not show was already there: maybe the same joke (#101)', async () => {
+    const { call, join } = boot();
+    const alex = await join('Alex');
+    const sam = await join('Sam');
+    const lou = await join('Lou');
+    const first = await call('POST', '/batons', {
+      as: alex,
+      body: { targetId: sam, quote: 'Le batt-riz' },
+    });
+    now += 30_000;
+    const blind = await call('POST', '/batons', {
+      as: lou,
+      body: { targetId: sam, quote: 'Le riz qui se bat', shownRecent: [] },
+      key: 'lou-1',
+    });
+    expect(blind).toMatchObject({ status: 409, json: { error: { code: 'DUPLICATE' } } });
+    // Refused, the key was not spent: the same form sends again once the giver has seen it.
+    const told = await call('POST', '/batons', {
+      as: lou,
+      body: { targetId: sam, quote: 'Une autre', shownRecent: [(first.json as JokeView).id] },
+      key: 'lou-1',
+    });
+    expect(told.status).toBe(201);
+  });
+
   it('undoes within 60 seconds only', async () => {
     const { call, join } = boot();
     const alex = await join('Alex');

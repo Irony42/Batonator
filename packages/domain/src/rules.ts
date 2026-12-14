@@ -22,6 +22,11 @@ export const RULES = {
   ratingWindowMs: 30 * DAY_MS,
   /** The author and the giver may fix a joke's text this long after the bâton. */
   editWindowMs: DAY_MS,
+  /**
+   * The same joke given twice (#101): the give form shows the bâtons its authors got this recently,
+   * and the server refuses one the form did not show.
+   */
+  duplicateWindowMs: 10 * MINUTE_MS,
   /** Daily limits, counted on the UTC day of the bâton, active bâtons only. */
   maxGivenPerDay: 5,
   maxPerGiverAndTargetPerDay: 2,

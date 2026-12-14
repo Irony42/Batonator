@@ -22,6 +22,7 @@ const giveBody = z.object({
   jokeDate: z.string().optional(),
   witnesses: z.array(z.string()).optional(),
   secret: z.boolean().optional(),
+  shownRecent: z.array(z.string()).max(50).optional(),
 });
 // `score` since the scale was turned around (5 = best, docs/adr/0009). A page loaded before that
 // still sends `value` on the old scale: refused, so its vote is not read upside down.

@@ -25,7 +25,15 @@ import { addDays, isValidDay, RULES, utcDay } from './rules.ts';
 import { isAuthor, type Baton, type State } from './state.ts';
 
 export type DomainErrorCode =
-  'VALIDATION' | 'UNKNOWN_MEMBER' | 'NOT_FOUND' | 'FORBIDDEN' | 'QUOTA' | 'EXPIRED' | 'CONFLICT';
+  | 'VALIDATION'
+  | 'UNKNOWN_MEMBER'
+  | 'NOT_FOUND'
+  | 'FORBIDDEN'
+  | 'QUOTA'
+  | 'EXPIRED'
+  | 'CONFLICT'
+  /** Its authors just got a bâton the giver was not shown: maybe the same joke (#101). */
+  | 'DUPLICATE';
 
 export interface DomainError {
   code: DomainErrorCode;
@@ -237,6 +245,12 @@ export interface GiveBatonInput {
   witnesses?: MemberId[];
   /** Secret défense (#83): the joke is hidden right away. */
   secret?: boolean;
+  /**
+   * The same joke given twice (#101): the recent bâtons of these authors the form showed the giver,
+   * who chose to give anyway. Sent, it makes any other recent one refuse the bâton. Clients that
+   * do not send it (scripts, the API's own tests) skip the check.
+   */
+  shownRecent?: BatonId[];
 }
 
 export function giveBaton(
@@ -287,6 +301,20 @@ export function giveBaton(
 
   const quota = checkQuotas(state, giverId, authors, today);
   if (!quota.ok) return quota;
+
+  if (input.shownRecent) {
+    const shown = new Set(input.shownRecent);
+    const unseen = recentBatonsOf(state, authors, ctx.now).find((b) => !shown.has(b.id));
+    if (unseen) {
+      const names = unseen.authors.map((id) => displayName(state, id)).join(' et ');
+      const took = unseen.authors.length > 1 ? 'viennent' : 'vient';
+      const from = unseen.giverId === giverId ? 'toi' : displayName(state, unseen.giverId);
+      return fail(
+        'DUPLICATE',
+        `${names} ${took} de prendre un bâton de ${from}. C’est la même blague ?`,
+      );
+    }
+  }
 
   const event: BatonGiven = {
     ...envelope(ctx, giverId),
@@ -358,6 +386,19 @@ function checkQuotas(
     }
   }
   return ok(true);
+}
+
+/** Active bâtons any of these authors got within the duplicate window (#101), newest first. */
+export function recentBatonsOf(state: State, authors: MemberId[], now: Date): Baton[] {
+  const since = now.getTime() - RULES.duplicateWindowMs;
+  return [...state.batons.values()]
+    .filter(
+      (b) =>
+        b.status === 'active' &&
+        Date.parse(b.givenAt) >= since &&
+        b.authors.some((a) => authors.includes(a)),
+    )
+    .sort((a, b) => b.givenAt.localeCompare(a.givenAt));
 }
 
 function displayName(state: State, id: MemberId): string {

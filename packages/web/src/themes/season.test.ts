@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { inSeason, today } from '../season';
 import {
-  availableThemes,
+  offeredThemes,
   chooseTheme,
   closeWelcome,
   pendingWelcome,
@@ -49,8 +49,8 @@ describe('seasons', () => {
 
 describe('the New Year theme', () => {
   it('is only on offer in January', () => {
-    expect(availableThemes(june)).not.toContain(nouvelan);
-    expect(availableThemes(january)).toContain(nouvelan);
+    expect(offeredThemes(june)).not.toContain(nouvelan);
+    expect(offeredThemes(january)).toContain(nouvelan);
   });
 
   it('is everyone’s theme in January until they have seen its welcome', () => {
@@ -75,7 +75,7 @@ describe('the New Year theme', () => {
 
     vi.setSystemTime(new Date(2027, 1, 1, 10));
     resetTheme();
-    expect(availableThemes().map((t) => t.id)).not.toContain('nouvelan');
+    expect(offeredThemes().map((t) => t.id)).not.toContain('nouvelan');
     chooseTheme('brutal');
     expect(localStorage.getItem('batonator.style')).toBe('brutal');
   });

@@ -4,7 +4,7 @@ import { useColorModeAttribute } from '../colorMode';
 import { href } from '../router';
 import { CARD_FORMATS, cardFileName, cardSummary, type CardFormat } from '../shareCard';
 import { canShareFiles, downloadCard, renderCard, shareCard } from '../shareCardImage';
-import { availableThemes, useTheme } from '../themes';
+import { offeredThemes, useTheme } from '../themes';
 
 /** « Copier le lien » for any Rewind; « Partager ma carte » on your own only (it shows your name). */
 export function RewindShare({ rewind, own }: { rewind: Rewind; own: boolean }) {
@@ -147,7 +147,7 @@ function CardPanel({ rewind }: { rewind: Rewind }) {
         </div>
         <div className="theme-picker" role="group" aria-labelledby="card-theme-label">
           <span id="card-theme-label">Thème de la carte</span>
-          {availableThemes().map((t) => (
+          {offeredThemes().map((t) => (
             <button
               key={t.id}
               type="button"

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, openAs, test } from './fixtures.ts';
+import { expect, openAs, seasonFor, test } from './fixtures.ts';
 
 test('joins the team from the identity picker', async ({ page, team }) => {
   await page.goto('/');
@@ -463,9 +463,24 @@ test('shows the Shortways logo with its theme', async ({ page, team }) => {
   await expect(page.locator('html')).toHaveAttribute('data-style', 'shortways');
 });
 
+// index.html applies the stored theme before the app loads: never Pull moche out of December.
+test('dresses the page in Pull moche in December only, from the first paint', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('batonator.style', 'pullmoche'));
+  // The page as index.html leaves it, before the app's own scripts run.
+  await page.route('**/assets/*.js', (route) => route.abort());
+  const year = new Date().getFullYear();
+  await page.clock.setFixedTime(new Date(year, 0, 15, 12));
+  await page.goto('/');
+  expect(await page.locator('html').getAttribute('data-style')).toBeNull();
+  await page.clock.setFixedTime(new Date(year, 11, 15, 12));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'pullmoche');
+});
+
 // Every theme, light and dark, on the screens with the most colour: contrast must hold.
 test('puts the member title under the back link in every theme (#80)', async ({ page, team }) => {
   const alex = await team.join('Alex');
+  await seasonFor(page, 'Pull moche');
   await openAs(page, alex.id, `/#/membre/${alex.id}`);
   const back = page.getByRole('link', { name: '← Tableau' });
   const title = page.getByRole('heading', { level: 1, name: /Tes blagues/ });
@@ -499,6 +514,7 @@ for (const theme of [
     const alex = await team.join('Alex');
     const sam = await team.join('Sam');
     const baton = await team.give(alex.id, sam.id, `blague du thème ${theme}`);
+    await seasonFor(page, theme);
     await openAs(page, alex.id);
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
     for (const scheme of ['light', 'dark'] as const) {
@@ -536,6 +552,7 @@ for (const theme of [
   }) => {
     const alex = await team.join('Alex');
     for (let i = 0; i < 25; i += 1) await team.join(`Collègue ${i}`);
+    await seasonFor(page, theme);
     await page.setViewportSize({ width: page.viewportSize()!.width, height: 520 });
     await openAs(page, alex.id);
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
@@ -552,6 +569,11 @@ for (const theme of [
 // The undo toast floats over everything, whatever the theme stacks in its tiles.
 for (const theme of ['Tableau', 'Arcade néon', 'Néo-brutal', 'Album de stickers', 'Pull moche']) {
   test(`keeps the undo toast on top in the ${theme} theme`, async ({ page, team }) => {
+    // The undo lasts seconds after the real clock: no December calendar can stand in for it.
+    test.skip(
+      theme === 'Pull moche' && new Date().getMonth() !== 11,
+      'Pull moche is offered in December only',
+    );
     const alex = await team.join('Alex');
     const sam = await team.join('Sam');
     await openAs(page, alex.id);
@@ -817,6 +839,7 @@ for (const theme of [
     const alex = await team.join('Alex');
     const sam = await team.join('Sam');
     await team.give(sam.id, alex.id, `carte ${theme}`);
+    await seasonFor(page, theme);
     await page.setViewportSize({ width: 375, height: 812 });
     await openAs(page, alex.id);
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();

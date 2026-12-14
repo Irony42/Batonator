@@ -19,14 +19,17 @@
         document.documentElement.dataset.theme = theme;
         try {
           var style = localStorage.getItem('batonator.style');
-          // The New Year theme (src/season.ts): all January, everyone's until its welcome is seen.
+          // Today, or next 1 January with ?apercu=nouvel-an (src/season.ts).
           var day = new Date();
           if (location.search.indexOf('apercu=nouvel-an') !== -1 && day.getMonth() !== 0) {
             day = new Date(day.getFullYear() + 1, 0, 1, 9);
           }
-          var january = day.getMonth() === 0;
-          if (style === 'nouvelan' && !january)
+          // Seasonal themes (src/themes/index.ts) by month: out of season, the theme from before.
+          var seasons = { pullmoche: 11, nouvelan: 0 };
+          if (style in seasons && seasons[style] !== day.getMonth())
             style = localStorage.getItem('batonator.style.avant');
+          // The New Year: all January, everyone's theme until its welcome is seen.
+          var january = day.getMonth() === 0;
           if (
             january &&
             localStorage.getItem('batonator.surprise.nouvelan') !== String(day.getFullYear())

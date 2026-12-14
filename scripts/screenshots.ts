@@ -142,7 +142,12 @@ try {
       },
       [sam.id, style],
     );
-    return context.newPage();
+    const page = await context.newPage();
+    // Pull moche is offered in December only.
+    if (style === 'pullmoche' && new Date().getMonth() !== 11) {
+      await page.clock.setFixedTime(new Date(new Date().getFullYear(), 11, 15, 12));
+    }
+    return page;
   };
   const desk = { width: 1100, height: 760 };
   const phone = { width: 390, height: 844 };

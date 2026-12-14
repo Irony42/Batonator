@@ -3,7 +3,7 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
-## [1.13.0] — 2026-12-11
+## [1.13.0] — 2026-12-14
 
 La version « Nouvel an ».
 
@@ -21,6 +21,18 @@ La version « Nouvel an ».
 - Ses mots : le roi du réveillon, le palmarès, la série pétillante, les étoiles du réveillon,
   « Bouquet final ! » à chaque paquet de cinq, et la carte du Rétro aux couleurs du thème.
 - `?apercu=nouvel-an` dans l’adresse montre le Nouvel an avant janvier.
+
+### Modifié
+
+- Les thèmes de saison partagent une même règle : hors saison, qui avait gardé Pull moche ou
+  Nouvel an retrouve le thème qu’il avait avant (Tableau s’il n’en avait pas choisi).
+
+## [1.12.1] — 2026-12-08
+
+### Modifié
+
+- Le thème Pull moche ne se choisit plus que du 1er au 31 décembre. Le reste de l’année, il
+  disparaît des choix, et qui l’avait gardé retrouve le thème Tableau.
 
 ## [1.12.0] — 2026-12-08
 
@@ -330,6 +342,8 @@ Première version en ligne : bâtons, Indice de Pourritude, Top 10, Rewind, Stat
 connexion par compte d’entreprise (Cloudflare Access), journal d’événements en ajout seul et
 sauvegarde chiffrée chaque nuit.
 
+[1.13.0]: https://github.com/Irony42/Batonator/releases/tag/v1.13.0
+[1.12.1]: https://github.com/Irony42/Batonator/releases/tag/v1.12.1
 [1.12.0]: https://github.com/Irony42/Batonator/releases/tag/v1.12.0
 [1.11.0]: https://github.com/Irony42/Batonator/releases/tag/v1.11.0
 [1.10.0]: https://github.com/Irony42/Batonator/releases/tag/v1.10.0

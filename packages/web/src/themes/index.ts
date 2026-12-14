@@ -6,16 +6,21 @@ import { ordinal, TABLEAU_WORDS, type Words } from './words';
 // Themes anyone can pick for themselves, each in light and dark. A theme is a skin over the same
 // screens: a CSS file in this folder whose rules apply under html[data-style='<id>'] (and
 // [data-theme='dark']), its words, and its assets under public/themes/<id>/ when it has some.
-// To add one: the CSS file imported in main.tsx, an entry below.
+// To add one: the CSS file imported in main.tsx, an entry below. A seasonal theme names its window
+// of the year: outside it, nobody can pick it and whoever had it gets the theme they had before.
 export interface ThemeDef {
   id: string;
   label: string;
   /**
-   * Only on offer in this window of the year. In season it is everyone's theme until they have
-   * seen its welcome (NewYearSurprise) and said whether to keep it; out of season, whoever chose it
-   * gets the theme they had before.
+   * Only on offer in this window of the year; out of season, whoever chose it gets the theme they
+   * had before. index.html applies the same rule before the first paint.
    */
   season?: Season;
+  /**
+   * In season, everyone's theme until they have seen its welcome (NewYearSurprise) and said
+   * whether to keep it.
+   */
+  welcome?: boolean;
   /** Logo shown in the top bar: a white logo on the theme's own badge colour. */
   logo?: { src: string; alt: string };
   /** Only what differs from the default words. */
@@ -95,6 +100,7 @@ export const THEMES: readonly ThemeDef[] = [
   {
     id: 'pullmoche',
     label: 'Pull moche',
+    season: { from: '12-01', to: '12-31' },
     words: {
       heroKicker: 'Le Père Fouettard de la blague',
       packProgress: (inPack, nextPack) => `${inPack}/5 vers son ${ordinal(nextPack)} paquet cadeau`,
@@ -122,6 +128,7 @@ export const THEMES: readonly ThemeDef[] = [
     label: 'Nouvel an',
     // All January. Dark is « Minuit doré », light is « Champagne ».
     season: { from: '01-01', to: '01-31' },
+    welcome: true,
     words: {
       heroKicker: 'Le roi du réveillon',
       packProgress: (inPack, nextPack) => `${inPack}/5 avant son ${ordinal(nextPack)} bouquet`,
@@ -174,15 +181,15 @@ export function isAvailable(theme: ThemeDef, date: Date = today()): boolean {
 }
 
 /** The themes on offer today: the seasonal ones only in their season. */
-export function availableThemes(date: Date = today()): ThemeDef[] {
+export function offeredThemes(date: Date = today()): ThemeDef[] {
   return THEMES.filter((t) => isAvailable(t, date));
 }
 
-/** The seasonal theme whose welcome this reader has not seen yet this year, if any. */
+/** The seasonal theme with a welcome that this reader has not seen yet this year, if any. */
 export function pendingWelcome(date: Date = today()): { theme: ThemeDef; year: number } | null {
   const year = date.getFullYear();
   const theme = THEMES.find(
-    (t) => t.season && isAvailable(t, date) && read(seenKey(t)) !== String(year),
+    (t) => t.welcome && isAvailable(t, date) && read(seenKey(t)) !== String(year),
   );
   return theme ? { theme, year } : null;
 }
@@ -222,7 +229,7 @@ function notify(next: ThemeDef) {
 }
 
 export function chooseTheme(id: string) {
-  const next = THEMES.find((t) => t.id === id) ?? DEFAULT;
+  const next = offeredThemes().find((t) => t.id === id) ?? DEFAULT;
   const before = chosen(today());
   if (next.season && !before.season) write(BEFORE_KEY, before.id);
   write(KEY, next.id);

@@ -1,4 +1,4 @@
-import { availableThemes, chooseTheme, useTheme } from '../themes';
+import { chooseTheme, offeredThemes, useTheme } from '../themes';
 
 /** Pick a theme for yourself; it stays in this browser. Seasonal ones only in their season. */
 export function ThemePicker() {
@@ -6,7 +6,7 @@ export function ThemePicker() {
   return (
     <div className="theme-picker" role="group" aria-labelledby="theme-picker-label">
       <span id="theme-picker-label">Thème</span>
-      {availableThemes().map((t) => (
+      {offeredThemes().map((t) => (
         <button
           key={t.id}
           type="button"

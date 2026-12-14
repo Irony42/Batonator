@@ -14,6 +14,7 @@ import dmSans500 from '@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2?
 import dmSans700 from '@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2?url';
 import shrikhand400 from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url';
 import mountains700 from '@fontsource/mountains-of-christmas/files/mountains-of-christmas-latin-700-normal.woff2?url';
+import playfair700 from '@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2?url';
 import bricolage800 from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2?url';
 import { CARD_FORMATS, cardFonts, cardSvg, type CardOptions } from './shareCard';
 
@@ -34,6 +35,7 @@ const FONT_URLS: Record<string, string> = {
   'Shrikhand 400': shrikhand400,
   'Bricolage Grotesque 800': bricolage800,
   'Mountains of Christmas 700': mountains700,
+  'Playfair Display 700': playfair700,
 };
 
 const LOGO_URL = '/brands/shortways/logo-blanc.png';

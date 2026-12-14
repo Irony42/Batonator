@@ -53,7 +53,22 @@ export async function openAs(page: Page, memberId: string, path = '/') {
   await page.goto(path);
 }
 
-export const test = base.extend<{ team: Team }>({
+/**
+ * Marks the New Year's welcome as seen: in January it would cover every page (themes/index.ts).
+ * Tests of the welcome itself opt out with `test.use({ newYearSeen: false })`.
+ */
+export async function skipNewYearWelcome(page: Page) {
+  await page.addInitScript(() =>
+    localStorage.setItem('batonator.surprise.nouvelan', String(new Date().getFullYear())),
+  );
+}
+
+export const test = base.extend<{ team: Team; newYearSeen: boolean }>({
+  newYearSeen: [true, { option: true }],
+  page: async ({ page, newYearSeen }, use) => {
+    if (newYearSeen) await skipNewYearWelcome(page);
+    await use(page);
+  },
   team: async ({ request }, use, testInfo) => {
     // Unique per project, test and retry: all runs share one database.
     const project = testInfo.project.name

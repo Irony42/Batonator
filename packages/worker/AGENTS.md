@@ -18,6 +18,8 @@ SQLite event log and the in-memory projection. Same service and routes as the No
   `GET /api/export`; the Worker strips that header from every other request.
 - `src/board.ts` — the Durable Object: `SqlEventStore` on `ctx.storage`, `BatonatorService`,
   `createApp({ account: trustedHeaderAccount })`.
+- `src/teams.ts` — Teams cards: bâtons and stars after the undo window (Durable Object alarm),
+  the New Year card from the Worker's `scheduled` handler (cron in `wrangler.jsonc`).
 - `wrangler.jsonc` — no secret in it, ever. Account id and API token come from the environment.
 
 Checks: `npm test -w @batonator/worker` (unit), `npm run check -w @batonator/worker` (bundle,

@@ -1,5 +1,6 @@
 import { decideAccount, withAccount } from './account.ts';
 import { Board } from './board.ts';
+import { announceNewYear } from './teams.ts';
 
 export { Board };
 
@@ -41,5 +42,17 @@ export default {
     }
     const board = env.BOARD.get(env.BOARD.idFromName(env.BOARD_NAME || 'shortways'));
     return board.fetch(withAccount(request, decision));
+  },
+
+  /** The only cron (wrangler.jsonc): the New Year card on 2 January. */
+  scheduled(controller, env, ctx): void {
+    if (!env.TEAMS_WEBHOOK_URL) return;
+    ctx.waitUntil(
+      announceNewYear({
+        webhookUrl: env.TEAMS_WEBHOOK_URL,
+        appUrl: env.APP_URL,
+        at: controller.scheduledTime,
+      }),
+    );
   },
 } satisfies ExportedHandler<Env>;

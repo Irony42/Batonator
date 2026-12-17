@@ -20,6 +20,8 @@
     // Links in the Teams messages. The webhook itself is a secret (TEAMS_WEBHOOK_URL).
     "APP_URL": "https://batonator.shortways.workers.dev",
   },
+  // The New Year card on Teams (src/teams.ts): 2 January, 08:00 UTC = 09:00 in Paris (winter time).
+  "triggers": { "crons": ["0 8 2 1 *"] },
   // Preview URLs would be extra doors to keep closed: none.
   "preview_urls": false,
   "observability": { "enabled": true },

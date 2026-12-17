@@ -67,6 +67,41 @@ export function starMessage(memberName: string, memberUrl: string) {
   });
 }
 
+/** The card of the yearly cron (wrangler.jsonc): the January theme is there to be seen. */
+export function newYearMessage(year: number, appUrl: string) {
+  return card(
+    `🥂 Bonne année ${year}, Shortways !`,
+    'Pour fêter la nouvelle année, Batonator a sorti sa tenue de soirée : un thème exclusif, rien que pour janvier. Venez y jeter un œil !',
+    { title: 'Découvrir le thème', url: appUrl },
+  );
+}
+
+/** Posts the New Year card, on 2 January (the cron in wrangler.jsonc). */
+export async function announceNewYear(options: {
+  webhookUrl: string;
+  appUrl: string;
+  /** When the cron ran (`controller.scheduledTime`): gives the year. */
+  at: number;
+  fetch?: typeof fetch;
+}): Promise<void> {
+  const year = new Date(options.at).getUTCFullYear();
+  await postToTeams(options.webhookUrl, newYearMessage(year, options.appUrl), options.fetch);
+}
+
+/** One try: a missed message is better than a duplicate, and the count is safe either way. */
+async function postToTeams(webhookUrl: string, message: object, send = fetch): Promise<void> {
+  try {
+    const res = await send(webhookUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(message),
+    });
+    if (!res.ok) console.error(`Teams answered ${res.status}`);
+  } catch (error) {
+    console.error('Teams unreachable', error);
+  }
+}
+
 function card(title: string, text: string, action: { title: string; url: string }) {
   return {
     type: 'message',
@@ -166,18 +201,7 @@ export class TeamsNotifier {
     return `${this.options.appUrl.replace(/\/$/, '')}/#/${page}/${encodeURIComponent(id)}`;
   }
 
-  /** One try: a missed message is better than a duplicate, and the count is safe either way. */
   private async post(message: object): Promise<void> {
-    const { webhookUrl, fetch: send = fetch } = this.options;
-    try {
-      const res = await send(webhookUrl, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(message),
-      });
-      if (!res.ok) console.error(`Teams answered ${res.status}`);
-    } catch (error) {
-      console.error('Teams unreachable', error);
-    }
+    await postToTeams(this.options.webhookUrl, message, this.options.fetch);
   }
 }

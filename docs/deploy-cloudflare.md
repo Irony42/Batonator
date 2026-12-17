@@ -196,6 +196,10 @@ annoncé. Si Teams ne répond pas, le message est perdu, le bâton ne l'est pas.
 annoncée de la même façon : « Olivier s'est pris une étoile ! », avec un bouton vers sa page, sans
 le pourquoi.
 
+Chaque 2 janvier à 9 h (heure de Paris), le même canal reçoit aussi une carte « 🥂 Bonne année
+2027, Shortways ! » (l'année du jour), avec un bouton vers le thème de janvier. C'est le seul
+_cron_ du Worker (`triggers` dans `packages/worker/wrangler.jsonc`, en UTC).
+
 Sans le secret ci-dessous, rien n'est envoyé.
 
 1. **Créer le workflow dans Teams** (les « connecteurs » Incoming Webhook sont retirés par

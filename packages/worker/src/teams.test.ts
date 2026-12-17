@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { RULES, type State } from '@batonator/domain';
-import { starMessage, TeamsNotifier, teamsMessage, type NotifyStorage } from './teams.ts';
+import {
+  announceNewYear,
+  starMessage,
+  TeamsNotifier,
+  teamsMessage,
+  type NotifyStorage,
+} from './teams.ts';
 
 const GIVEN_AT = Date.parse('2026-10-15T09:00:00.000Z');
 
@@ -177,5 +183,57 @@ describe('TeamsNotifier (#50)', () => {
     expect(body).toContain('Sam, Lou et Max se sont pris un bâton sur Batonator !');
     expect(body).toContain('leur blague');
     expect(JSON.stringify(teamsMessage(['Sam'], 'https://x'))).toContain('Sam s’est pris un bâton');
+  });
+});
+
+describe('announceNewYear', () => {
+  const send = () => vi.fn(async () => new Response(null, { status: 202 }));
+
+  it('wishes the team a happy new year and sends it to the January theme', async () => {
+    const fetch = send();
+    await announceNewYear({
+      webhookUrl: 'https://teams.example/hook',
+      appUrl: 'https://batonator.example/',
+      at: Date.parse('2027-01-02T08:00:00.000Z'),
+      fetch: fetch as unknown as typeof globalThis.fetch,
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://teams.example/hook');
+    const card = JSON.parse(String(init.body)).attachments[0].content;
+    expect(card.body[0].text).toBe('🥂 Bonne année 2027, Shortways !');
+    expect(card.body[1].text).toContain('un thème exclusif, rien que pour janvier');
+    expect(card.actions).toEqual([
+      { type: 'Action.OpenUrl', title: 'Découvrir le thème', url: 'https://batonator.example/' },
+    ]);
+  });
+
+  it('takes the year from the day it runs', async () => {
+    const fetch = send();
+    await announceNewYear({
+      webhookUrl: 'https://teams.example/hook',
+      appUrl: 'https://batonator.example',
+      at: Date.parse('2028-01-02T08:00:00.000Z'),
+      fetch: fetch as unknown as typeof globalThis.fetch,
+    });
+    expect(String((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body)).toContain(
+      'Bonne année 2028',
+    );
+  });
+
+  it('survives Teams being down: one try, no throw', async () => {
+    const fetch = send();
+    fetch.mockRejectedValueOnce(new Error('offline'));
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await expect(
+      announceNewYear({
+        webhookUrl: 'https://teams.example/hook',
+        appUrl: 'https://batonator.example',
+        at: Date.parse('2027-01-02T08:00:00.000Z'),
+        fetch: fetch as unknown as typeof globalThis.fetch,
+      }),
+    ).resolves.toBeUndefined();
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
   });
 });

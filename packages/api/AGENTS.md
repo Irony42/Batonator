@@ -26,7 +26,8 @@ Hono on Node 24, run directly from TypeScript (no build). Storage: `node:sqlite`
   `GET /api/export` (full log) is for the backup service only (`isBackupService`: the Worker's
   `x-batonator-service` mark; always allowed in local mode).
 - `POST /api/admin/import` — one-time migration of a full NDJSON log into an EMPTY board
-  (`service.importLog`, checked by `verifyLog` before any write). Never merges.
+  (`service.importLog`, checked by `verifyLog` before any write). Never merges. For the backup
+  service only, like the export.
 - `cli/` — `seed` (empty database only), `backup` (SQLite copy + NDJSON, verified), `restore`
   (never overwrites an existing database).
 

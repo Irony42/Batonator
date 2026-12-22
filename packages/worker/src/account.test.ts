@@ -27,10 +27,22 @@ describe('decideAccount with ctx.access', () => {
     });
   });
 
-  it('treats an Access request without a person as a service (backup token)', async () => {
-    expect(await decideAccount(prod(), access(undefined), {})).toEqual({ kind: 'service' });
-    expect(await decideAccount(prod(), access({ common_name: 'backup' }), {})).toEqual({
-      kind: 'service',
+  // Over WARP, Access may fill in `aud` only: no email does not mean no person.
+  it('never takes a missing identity for the backup service', async () => {
+    expect(await decideAccount(prod(), access(undefined), ACCESS)).toEqual({ kind: 'denied' });
+    expect(await decideAccount(prod(), access({ name: 'Sam' }), ACCESS)).toEqual({
+      kind: 'denied',
+    });
+  });
+
+  it('lets the signed token decide when the identity has no email', async () => {
+    const withToken = prod({ 'cf-access-jwt-assertion': 'signed.access.token' });
+    verified.mockResolvedValueOnce({ common_name: 'abc.access' });
+    expect(await decideAccount(withToken, access(undefined), ACCESS)).toEqual({ kind: 'service' });
+    verified.mockResolvedValueOnce({ sub: 'uuid-sam', email: 'sam@shortways.com' });
+    expect(await decideAccount(withToken, access(undefined), ACCESS)).toEqual({
+      kind: 'user',
+      account: { accountId: 'uuid-sam', email: 'sam@shortways.com' },
     });
   });
 });

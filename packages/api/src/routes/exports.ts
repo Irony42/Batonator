@@ -56,8 +56,13 @@ export function exportRoutes({ api, service, whoAmI, isBackupService, fail }: Ro
   /**
    * One-time migration of a full log (NDJSON from /api/export or `npm run backup`) into an
    * empty board. Refused as soon as the board has any event, so it can never overwrite history.
+   * For the backup service only, like the export: a restore opens a new, empty board, and no
+   * member may fill it first.
    */
   api.post('/admin/import', async (c) => {
+    if (!isBackupService(c)) {
+      return fail(c, 'FORBIDDEN', 'L’import d’un historique est réservé au service de sauvegarde.');
+    }
     const events = parseEventLines(await c.req.text());
     if (!events) return fail(c, 'VALIDATION', 'Format NDJSON invalide.');
     const result = service.importLog(events);

@@ -1,5 +1,6 @@
-# Nightly off-Cloudflare backup of the event log, encrypted, kept as release assets of this
-# private repository. Does nothing until BATONATOR_URL is set (see docs/deploy-cloudflare.md).
+# Nightly off-Cloudflare backup of the event log, encrypted, kept as release assets of a separate
+# PRIVATE repository (BACKUP_REPO): this one may be public, and the log holds secret jokes and
+# emails. Does nothing until BATONATOR_URL is set (see docs/deploy-cloudflare.md).
 name: Backup
 
 on:
@@ -8,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: backup
@@ -19,9 +20,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      GH_TOKEN: ${{ github.token }}
+      # Every gh command below targets this repository.
+      GH_REPO: ${{ vars.BACKUP_REPO }}
       TAG: backups
     steps:
+      - name: Check the backup repository is private
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          test -n "$GH_REPO" || { echo "BACKUP_REPO is not set"; exit 1; }
+          visibility=$(gh api "repos/$GH_REPO" --jq .visibility)
+          test "$visibility" = "private" || { echo "$GH_REPO is $visibility, not private"; exit 1; }
+
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -44,6 +54,8 @@ jobs:
 
       - name: Previous event count
         id: previous
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
         run: |
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Sauvegardes" \
             --notes "Exports quotidiens chiffrés (age) du journal. Ne pas supprimer." --prerelease
@@ -56,6 +68,7 @@ jobs:
 
       - name: Encrypt, upload, remember the count
         env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
           RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
         run: |
           test -n "$RECIPIENT" || { echo "BACKUP_AGE_RECIPIENT is not set"; exit 1; }
@@ -69,6 +82,8 @@ jobs:
           echo "Uploaded $name ($count events)"
 
       - name: Keep 35 daily backups and every 1st of the month
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
         run: |
           cutoff=$(date -u -d '35 days ago' +%Y-%m-%d)
           gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r asset; do

@@ -118,8 +118,8 @@ fin de sa session.
 ## 5. Sauvegarde nocturne hors de Cloudflare
 
 Chaque nuit, la CI exporte le journal, vérifie qu'il se rejoue et qu'il n'a pas rétréci, le
-chiffre, et le range dans la release `backups` de ce dépôt privé. On garde 35 jours, plus le 1er
-de chaque mois.
+chiffre, et le range dans la release `backups` d'un **dépôt privé séparé** : le code peut être
+public, pas les sauvegardes, même chiffrées. On garde 35 jours, plus le 1er de chaque mois.
 
 1. **Jeton de service** : _Zero Trust → Access → Service credentials → Service tokens → Create_ :
    `batonator-backup`. Dans la règle d'accès de l'appli, ajouter une règle **Service Auth** qui
@@ -134,7 +134,25 @@ de chaque mois.
      l'équipe, chez au moins deux personnes. **Jamais dans le dépôt.**
    - La **clé publique** (ligne `public key: age1…`) n'est pas secrète.
 
-3. **Secrets et variables GitHub** :
+3. **Dépôt privé des sauvegardes** (avec un README : une release a besoin d'un premier commit) :
+
+   ```bash
+   gh repo create Irony42/batonator-backups --private --add-readme
+   ```
+
+   Puis un jeton GitHub **fine-grained** (_Settings → Developer settings → Fine-grained tokens_),
+   limité à ce seul dépôt, avec la permission **Contents : Read and write**. Noter sa date
+   d'expiration : passé ce jour, la sauvegarde échoue.
+
+4. **Secrets et variables GitHub** :
+
+   ```bash
+   gh secret set BACKUP_REPO_TOKEN -R Irony42/Batonator
+   ```
+
+   ```bash
+   gh variable set BACKUP_REPO -R Irony42/Batonator --body "Irony42/batonator-backups"
+   ```
 
    ```bash
    gh secret set ACCESS_CLIENT_ID -R Irony42/Batonator
@@ -152,8 +170,11 @@ de chaque mois.
    gh variable set BATONATOR_URL -R Irony42/Batonator --body "https://batonator.<sous-domaine>.workers.dev"
    ```
 
-4. Lancer une première fois à la main : _Actions → Backup → Run workflow_. GitHub prévient par
+5. Lancer une première fois à la main : _Actions → Backup → Run workflow_. GitHub prévient par
    email en cas d'échec.
+
+Si ce dépôt est public, GitHub **désactive les workflows planifiés après 60 jours sans activité**.
+Réactiver la sauvegarde dans _Actions → Backup → Enable workflow_.
 
 Les **photos de profil ne sont pas sauvegardées** (ADR 0007) : seul le journal l'est. Après une
 restauration, chacun retrouve ses initiales et remet sa photo depuis sa page.
@@ -245,5 +266,7 @@ vient de `APP_URL` dans `packages/worker/wrangler.jsonc`.
   d'identité envoyés par le navigateur.
 - Le jeton de service sert à la sauvegarde et à l'import. En cas de fuite : le révoquer dans
   Zero Trust, en créer un autre, et mettre à jour les secrets GitHub.
+- Les sauvegardes sont dans un dépôt privé à part. Le workflow refuse d'écrire dans un dépôt qui
+  n'est pas privé.
 - L'URL du workflow Teams (`TEAMS_WEBHOOK_URL`) permet de poster dans le canal. En cas de fuite :
   supprimer le workflow dans Teams, en créer un autre, et remplacer le secret.

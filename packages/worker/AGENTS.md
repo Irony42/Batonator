@@ -14,8 +14,9 @@ SQLite event log and the in-memory projection. Same service and routes as the No
   strips identity headers sent by the browser and sets `x-batonator-account` for the Durable
   Object, which trusts it because only this Worker can reach it.
   `DEV_ACCOUNT_EMAIL` (wrangler dev `--var`) is honoured on localhost only. A service token
-  (no email: the nightly backup) gets `x-batonator-service: 1` instead, the only way to
-  `GET /api/export`; the Worker strips that header from every other request.
+  (the nightly backup) gets `x-batonator-service: 1` instead, the only way to `GET /api/export` and
+  `POST /api/admin/import`; the Worker strips that header from every other request. Only the
+  `common_name` of a verified token proves it: an identity without email does not.
 - `src/board.ts` — the Durable Object: `SqlEventStore` on `ctx.storage`, `BatonatorService`,
   `createApp({ account: trustedHeaderAccount })`.
 - `src/teams.ts` — Teams cards: bâtons and stars after the undo window (Durable Object alarm),

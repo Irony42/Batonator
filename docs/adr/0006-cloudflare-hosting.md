@@ -14,9 +14,10 @@
 - Deployment by CI only (`wrangler deploy` from `main` after every check), enabled by the
   `CLOUDFLARE_DEPLOY` repository variable. Credentials live in GitHub secrets, never in the repo.
 - Off-Cloudflare backup every night: NDJSON export through an Access service token, verified
-  (`verifyLog`, no shrink), encrypted with age, kept as release assets (35 days + monthly).
+  (`verifyLog`, no shrink), encrypted with age, kept as release assets (35 days + monthly) of a
+  separate private repository, so that this one can be public (amended 2026-12-22).
 - Restore: deploy a new `BOARD_NAME` (new, empty board; the old one stays) and import the backup
-  through `POST /api/admin/import`, which refuses any non-empty board.
+  through `POST /api/admin/import`, for the service token only, which refuses any non-empty board.
 
 ## Consequences
 

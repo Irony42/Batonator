@@ -24,7 +24,8 @@ export const ACCESS_JWT_HEADER = 'cf-access-jwt-assertion';
 /**
  * Who is calling. Cloudflare Access has authenticated every request that reaches the Worker:
  * - `access` (ctx.access) is set when Access protects the Worker through its own integration;
- * - otherwise the signed token Access always adds (Cf-Access-Jwt-Assertion) is verified.
+ * - without it, or when it names nobody, the signed token Access always adds
+ *   (Cf-Access-Jwt-Assertion) is verified. Only that token can prove the backup service.
  * Anything else is refused, except on localhost with DEV_ACCOUNT_EMAIL (wrangler dev only).
  */
 export async function decideAccount(
@@ -36,10 +37,13 @@ export async function decideAccount(
   if (access) {
     const identity = await access.getIdentity();
     const email = typeof identity?.email === 'string' ? identity.email : '';
-    if (!email) return { kind: 'service' };
-    // user_uuid is Access's stable id for the person; emails can change.
-    const accountId = typeof identity?.user_uuid === 'string' ? identity.user_uuid : email;
-    return { kind: 'user', account: { accountId, email } };
+    if (email) {
+      // user_uuid is Access's stable id for the person; emails can change.
+      const accountId = typeof identity?.user_uuid === 'string' ? identity.user_uuid : email;
+      return { kind: 'user', account: { accountId, email } };
+    }
+    // No email does not prove a service token (over WARP, Access may fill in `aud` only): the
+    // signed token below says which one it is.
   }
 
   const token = request.headers.get(ACCESS_JWT_HEADER);

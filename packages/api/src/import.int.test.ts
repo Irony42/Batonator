@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { BoardRow, MemberView } from '@batonator/domain';
 import { createApp } from './app.ts';
 import { SqliteEventStore } from './eventStore.ts';
-import { MEMBER_HEADER, trustedHeaderAccount } from './identity.ts';
+import { ACCOUNT_HEADER, MEMBER_HEADER, SERVICE_HEADER, trustedHeaderAccount } from './identity.ts';
 import { BatonatorService } from './service.ts';
 
 function boot(signedIn = false) {
@@ -40,22 +40,35 @@ async function localExport() {
   return { ndjson, board };
 }
 
-const importLog = (app: ReturnType<typeof createApp>, body: string) =>
+const importLog = (
+  app: ReturnType<typeof createApp>,
+  body: string,
+  headers: Record<string, string> = {},
+) =>
   app.request('/api/admin/import', {
     method: 'POST',
-    headers: { 'content-type': 'application/x-ndjson' },
+    headers: { 'content-type': 'application/x-ndjson', ...headers },
     body,
   });
 
 describe('POST /api/admin/import (one-time migration)', () => {
-  it('loads a full log into an empty board, behind Access as well', async () => {
+  it('loads a full log into an empty board, behind Access with the service token', async () => {
     const { ndjson, board } = await localExport();
     const { app, store } = boot(true);
-    const res = await importLog(app, ndjson);
+    const res = await importLog(app, ndjson, { [SERVICE_HEADER]: '1' });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ imported: 3 });
     expect(store.count()).toBe(3);
     expect(await (await app.request('/api/board')).json()).toEqual(board);
+  });
+
+  it('refuses a signed-in member, even on an empty board', async () => {
+    const { ndjson } = await localExport();
+    const { app, store } = boot(true);
+    const sam = JSON.stringify({ accountId: 'acc-sam', email: 'sam@example.com' });
+    expect((await importLog(app, ndjson, { [ACCOUNT_HEADER]: sam })).status).toBe(403);
+    expect((await importLog(app, ndjson)).status).toBe(403);
+    expect(store.count()).toBe(0);
   });
 
   it('refuses to import into a board that already has events', async () => {

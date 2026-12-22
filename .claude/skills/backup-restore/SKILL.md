@@ -36,7 +36,8 @@ The restore script replays the whole log before writing: an inconsistent backup 
 
 ## On Cloudflare
 
-- Nightly encrypted backups: release `backups` of the repository (`.github/workflows/backup.yml`).
+- Nightly encrypted backups: release `backups` of the private repository named by the `BACKUP_REPO`
+  variable (`.github/workflows/backup.yml`), never of this one.
 - Decrypt with the age key, then `node scripts/verify-backup.ts events.ndjson`.
 - Restore without erasing anything: new `BOARD_NAME` in `packages/worker/wrangler.jsonc` (new,
   empty board; the old one stays), then `POST /api/admin/import` with the NDJSON. The import

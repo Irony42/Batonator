@@ -686,6 +686,11 @@
       calc(var(--step, 0) * 0.08s + 0.1s) backwards;
   }
 
+  /* As wide as the page, a tilted panel would lift its title over the link above. */
+  :root[data-style='pullmoche'] .content > .panel {
+    --tilt: 0deg;
+  }
+
   :root[data-style='pullmoche'] .bento > .tile:nth-of-type(2) {
     --step: 2;
   }
@@ -744,7 +749,7 @@
   from {
     opacity: 0;
     translate: 0 -16px;
-    rotate: -1.2deg;
+    rotate: var(--tilt, -1.2deg);
   }
 }
 

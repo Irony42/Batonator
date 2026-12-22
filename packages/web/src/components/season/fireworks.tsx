@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 
 // Fireworks for the New Year: a rocket climbs, bursts into a ring of sparks that fall and fade.
-// Pure decoration (aria-hidden), drawn with CSS animations (themes/nouvelan.css).
+// Pure decoration (aria-hidden), drawn with CSS animations (themes/nouvelan/theme.css).
 
 const COLOURS = ['#ffd978', '#fff1c4', '#ffb35c', '#ffe9a6', '#ffc7dd', '#c9d8ff'];
 const SPARKS = 30;

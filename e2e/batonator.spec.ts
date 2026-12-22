@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, openAs, seasonFor, test } from './fixtures.ts';
+import { expect, openAs, seasonFor, test, THEMES } from './fixtures.ts';
 
 test('joins the team from the identity picker', async ({ page, team }) => {
   await page.goto('/');
@@ -484,15 +484,10 @@ test('puts the member title under the back link in every theme (#80)', async ({ 
   await openAs(page, alex.id, `/#/membre/${alex.id}`);
   const back = page.getByRole('link', { name: '← Tableau' });
   const title = page.getByRole('heading', { level: 1, name: /Tes blagues/ });
-  for (const theme of [
-    'Tableau',
-    'Shortways',
-    'Arcade néon',
-    'Néo-brutal',
-    'Album de stickers',
-    'Pull moche',
-  ]) {
-    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+  const picker = page.getByRole('group', { name: 'Thème' });
+  await expect(picker.getByRole('button')).toHaveText(THEMES);
+  for (const theme of THEMES) {
+    await picker.getByRole('button', { name: theme }).click();
     const link = (await back.boundingBox())!;
     const heading = (await title.boundingBox())!;
     expect(heading.y, `${theme}: the title starts below the back link`).toBeGreaterThanOrEqual(
@@ -501,14 +496,7 @@ test('puts the member title under the back link in every theme (#80)', async ({ 
   }
 });
 
-for (const theme of [
-  'Tableau',
-  'Shortways',
-  'Arcade néon',
-  'Néo-brutal',
-  'Album de stickers',
-  'Pull moche',
-]) {
+for (const theme of THEMES) {
   test(`keeps the ${theme} theme readable in light and dark`, async ({ page, team }) => {
     test.setTimeout(90_000);
     const alex = await team.join('Alex');
@@ -538,14 +526,7 @@ for (const theme of [
 }
 
 // A big team makes the give form taller than the screen: it must scroll to its button in every theme.
-for (const theme of [
-  'Tableau',
-  'Shortways',
-  'Arcade néon',
-  'Néo-brutal',
-  'Album de stickers',
-  'Pull moche',
-]) {
+for (const theme of THEMES) {
   test(`keeps the give form usable with a big team in the ${theme} theme`, async ({
     page,
     team,
@@ -567,7 +548,7 @@ for (const theme of [
 }
 
 // The undo toast floats over everything, whatever the theme stacks in its tiles.
-for (const theme of ['Tableau', 'Arcade néon', 'Néo-brutal', 'Album de stickers', 'Pull moche']) {
+for (const theme of THEMES) {
   test(`keeps the undo toast on top in the ${theme} theme`, async ({ page, team }) => {
     // The undo lasts seconds after the real clock: no December calendar can stand in for it.
     test.skip(
@@ -826,14 +807,7 @@ test('opens a colleague’s Rewind from their link, then shares one’s own card
 });
 
 // The card exists in every theme, with the reader's light or dark: readable at 375 px wide.
-for (const theme of [
-  'Tableau',
-  'Shortways',
-  'Arcade néon',
-  'Néo-brutal',
-  'Album de stickers',
-  'Pull moche',
-]) {
+for (const theme of THEMES) {
   test(`draws the Rewind card in the ${theme} theme, light and dark`, async ({ page, team }) => {
     test.setTimeout(60_000);
     const alex = await team.join('Alex');

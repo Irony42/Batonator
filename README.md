@@ -53,7 +53,7 @@ bâtons en cierges magiques) et « Champagne » (clair : nacre et bulles), ou ga
 disparaît le 1er février et chacun retrouve le sien. Pour le voir avant : `?apercu=nouvel-an`.
 
 Il y a aussi **Shortways**, aux couleurs de la charte de l’entreprise. Ajouter un thème, c’est un
-fichier CSS et un petit dictionnaire de mots (voir `packages/web/AGENTS.md`).
+dossier : du CSS, un petit dictionnaire de mots et sa carte de Rewind (voir `packages/web/AGENTS.md`).
 
 ## En images
 

@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rewindCard, type Rewind } from '@batonator/domain';
-import {
-  CARD_FORMATS,
-  CARD_STYLES,
-  cardFileName,
-  cardFonts,
-  cardSvg,
-  type CardFormat,
-} from './shareCard';
+import { CARD_FORMATS, cardFileName, cardFonts, cardSvg, type CardFormat } from './shareCard';
 import { THEMES } from './themes';
 
 const colleague = (displayName: string) => ({ id: displayName, displayName, avatar: null });
@@ -95,7 +88,7 @@ describe('cardSvg', () => {
           expect(text).toContain('Plusieurs blagues pourries le même jour. Quel débit.');
           for (const name of COLLEAGUES) expect(svg).not.toContain(name);
           // The theme's own colours and fonts.
-          expect(svg).toContain(CARD_STYLES[theme.id]![mode].bg);
+          expect(svg).toContain(theme.card[mode].bg);
           for (const font of cardFonts(theme.id)) expect(svg).toContain(font.family);
         });
       }

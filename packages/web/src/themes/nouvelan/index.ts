@@ -5,7 +5,7 @@ import '@fontsource/playfair-display/700.css';
 import '@fontsource/playfair-display/800.css';
 import './theme.css';
 import type { ThemeDef } from '../types';
-import { ordinal } from '../words';
+import { ordinal, ofPeriod } from '../words';
 import { card } from './card';
 
 export const nouvelan: ThemeDef = {
@@ -23,7 +23,7 @@ export const nouvelan: ThemeDef = {
     streakUnit: (days) => (days > 1 ? 'jours de suite' : 'jour'),
     streakRecord: (days) => `Record : ${days} ${days > 1 ? 'jours' : 'jour'}`,
     rewindTitle: 'Rétro',
-    rewindReady: (period) => `Ta rétro de ${period} est prête`,
+    rewindReady: (period) => `Ta rétro ${ofPeriod(period)} est prête`,
     rewindIdle: 'Tes blagues pourries, avant de tourner la page.',
     rewindCta: 'Revoir',
     recentTitle: 'Les dernières perles',

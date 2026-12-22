@@ -2,6 +2,9 @@
 // Functional labels never change with the theme (« Mettre un bâton », the rating labels, the
 // navigation): screen readers, tests and habits rely on them.
 
+/** « de novembre 2026 », « d’octobre 2026 ». */
+export const ofPeriod = (label: string) => (/^[aoô]/i.test(label) ? `d’${label}` : `de ${label}`);
+
 /** French ordinal for a count: « 1er », then « 2e », « 3e »… */
 export function ordinal(n: number): string {
   return n === 1 ? '1er' : `${n}e`;
@@ -46,7 +49,7 @@ export const TABLEAU_WORDS: Words = {
   streakUnit: (days) => (days > 1 ? 'jours de suite' : 'jour'),
   streakRecord: (days) => `Record : ${days} ${days > 1 ? 'jours' : 'jour'}`,
   rewindTitle: 'Rewind',
-  rewindReady: (period) => `Ton Rewind de ${period} est prêt`,
+  rewindReady: (period) => `Ton Rewind ${ofPeriod(period)} est prêt`,
   rewindIdle: 'Tes mois de blagues pourries, en diapos.',
   rewindCta: 'Découvrir',
   recentTitle: 'Derniers bâtons',

@@ -1226,3 +1226,227 @@
   --avatar-5: #ffb38a;
   --avatar-ink: #2a1e1a;
 }
+
+/* ---------- The album's details ---------- */
+/* The leader is « une brillante »: foil under the ink. */
+:root[data-style='stickers'] .tile-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+      115deg,
+      transparent 0 9%,
+      rgb(255 255 255 / 0.5) 12%,
+      rgb(255 226 122 / 0.55) 16%,
+      rgb(168 230 184 / 0.5) 20%,
+      rgb(124 200 255 / 0.5) 24%,
+      rgb(200 168 255 / 0.5) 28%,
+      transparent 33%
+    )
+    0 0 / 220% 100%;
+  pointer-events: none;
+}
+
+/* The ranking is a page of the album: punched, each teammate in a numbered slot. */
+:root[data-style='stickers'] .tile-ranking {
+  padding-left: 46px;
+  background:
+    radial-gradient(
+        circle at 20px 50%,
+        var(--hole) 0 6.5px,
+        rgb(42 30 26 / 0.28) 7px 8px,
+        rgb(255 255 255 / 0.65) 8.5px 10px,
+        transparent 10.5px
+      )
+      0 0 / 40px 56px repeat-y,
+    var(--rank-bg);
+  --hole: #f6f1e7;
+}
+
+:root[data-style='stickers'][data-theme='dark'] .tile-ranking {
+  --hole: #1b1a2e;
+}
+
+:root[data-style='stickers'] .board {
+  counter-reset: slot;
+}
+
+:root[data-style='stickers'] .board-row {
+  position: relative;
+  counter-increment: slot;
+}
+
+:root[data-style='stickers'] .board-who::before {
+  content: 'N° ' counter(slot);
+  content: 'N° ' counter(slot) / '';
+  flex: none;
+  width: 2.5em;
+  color: #2a1e1a;
+  font: 800 0.72rem/1 var(--sans);
+}
+
+/* The corner that comes unstuck. */
+:root[data-style='stickers'] :is(.tile-streak, .tile-stars)::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(
+    135deg,
+    #d9d0bf 0 4%,
+    #ffffff 26%,
+    #efe7d8 46%,
+    rgb(42 30 26 / 0.22) 49%,
+    var(--under) 52%
+  );
+  border-top-left-radius: 14px;
+  --under: #f6f1e7;
+  pointer-events: none;
+}
+
+:root[data-style='stickers'][data-theme='dark'] :is(.tile-streak, .tile-stars)::after {
+  --under: #1b1a2e;
+}
+
+/* A slide is a slot of the album, waiting for its sticker; the quotes have photo corners. */
+:root[data-style='stickers'] .slide {
+  padding: 20px 16px;
+  border: 3px dashed rgb(42 30 26 / 0.4);
+  border-radius: 18px;
+  background:
+    linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.35) 47% 53%, transparent 62%),
+    rgb(255 255 255 / 0.3);
+}
+
+:root[data-style='stickers'] .slide-quote blockquote {
+  position: relative;
+}
+
+:root[data-style='stickers'] .slide-quote blockquote::after {
+  --tip: #2a1e1a 0 11px, transparent 11.6px;
+  content: '';
+  position: absolute;
+  inset: -5px;
+  background:
+    linear-gradient(135deg, var(--tip)), linear-gradient(225deg, var(--tip)),
+    linear-gradient(45deg, var(--tip)), linear-gradient(315deg, var(--tip));
+  pointer-events: none;
+}
+
+@media (max-width: 560px) {
+  :root[data-style='stickers'] .tile-ranking {
+    padding-left: 38px;
+    background-position: -6px 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The light runs over the foil from time to time. */
+  :root[data-style='stickers'] .tile-hero::after {
+    animation: stickers-foil 9s ease-in-out infinite;
+  }
+
+  :root[data-style='stickers'] .tile {
+    transition:
+      rotate 0.25s ease-out,
+      translate 0.25s ease-out;
+  }
+
+  :root[data-style='stickers'] :is(.tile-hero, .tile-streak, .tile-rewind):hover {
+    rotate: 0.8deg;
+    translate: 0 -3px;
+  }
+
+  /* Stuck on the page, one after the other. */
+  :root[data-style='stickers']:not([data-opening]) :is(.bento > .tile, .content > .panel) {
+    animation: stickers-stick 0.38s cubic-bezier(0.2, 1, 0.4, 1)
+      calc(var(--step, 0) * 0.08s + 0.15s) backwards;
+  }
+
+  :root[data-style='stickers'] .bento > .tile:nth-of-type(2) {
+    --step: 2;
+  }
+
+  :root[data-style='stickers'] .bento > .tile:nth-of-type(3) {
+    --step: 1;
+  }
+
+  :root[data-style='stickers'] .bento > .tile:nth-of-type(4) {
+    --step: 3;
+  }
+
+  :root[data-style='stickers'] .bento > .tile:nth-of-type(5) {
+    --step: 4;
+  }
+
+  :root[data-style='stickers'] .bento > .tile:nth-of-type(6) {
+    --step: 5;
+  }
+
+  :root[data-style='stickers']:not([data-opening]) :is(.hero-tally, .moment-tally) .tally-stroke {
+    animation: stickers-bar 0.24s cubic-bezier(0.2, 1.4, 0.5, 1) calc(var(--nth, 0) * 0.09s + 0.5s)
+      backwards;
+  }
+
+  :root[data-style='stickers'] .tally-stroke:nth-of-type(2) {
+    --nth: 1;
+  }
+
+  :root[data-style='stickers'] .tally-stroke:nth-of-type(3) {
+    --nth: 2;
+  }
+
+  :root[data-style='stickers'] .tally-stroke:nth-of-type(4) {
+    --nth: 3;
+  }
+
+  :root[data-style='stickers'] .tally-stroke.tally-cross {
+    --nth: 5;
+  }
+
+  /* Then the rubber stamp falls. */
+  :root[data-style='stickers']:not([data-opening]) .hero-tally::after {
+    animation: stickers-stamp 0.22s ease-in 1.2s backwards;
+  }
+
+  :root[data-style='stickers'] .moment-tally::after {
+    animation: stickers-stamp 0.22s ease-in 1.3s backwards;
+  }
+}
+
+@keyframes stickers-foil {
+  0%,
+  35% {
+    background-position: 0 0;
+  }
+  75%,
+  100% {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes stickers-stick {
+  from {
+    opacity: 0;
+    scale: 1.09;
+    translate: 0 -12px;
+  }
+}
+
+@keyframes stickers-bar {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@keyframes stickers-stamp {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+}

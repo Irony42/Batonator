@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { packProgress } from '../bento';
 import { THEMES, wordsOf } from './index';
-import { ordinal, TABLEAU_WORDS } from './words';
+import { ofPeriod, ordinal, TABLEAU_WORDS } from './words';
 
 /** Every dictionary: a theme that follows the seasons has four. */
 const DICTIONARIES = THEMES.flatMap((theme) =>
@@ -51,4 +51,13 @@ describe('wordsOf', () => {
       }
     }
   });
+});
+
+it.each([
+  ['octobre 2026', 'd’octobre 2026'],
+  ['août 2026', 'd’août 2026'],
+  ['novembre 2026', 'de novembre 2026'],
+  ['2026', 'de 2026'],
+])('says « %s » as « %s »', (label, said) => {
+  expect(ofPeriod(label)).toBe(said);
 });

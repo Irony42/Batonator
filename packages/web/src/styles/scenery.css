@@ -1,0 +1,27 @@
+/* A theme's scene (components/scenery): a canvas behind the page, and the cover of its opening. */
+.scenery,
+.scenery-cover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.scenery {
+  z-index: -1;
+}
+
+.scenery-cover {
+  z-index: 70;
+}
+
+/* Until the cover is painted, the page must not flash. */
+:root[data-opening] .app:has(> .scenery) {
+  pointer-events: none;
+}
+
+:root[data-opening]
+  .app:has(> .scenery)
+  > :is(.topbar, .content, .footer, .badge-toast-zone, .toast) {
+  opacity: 0;
+}

@@ -7,7 +7,7 @@ import {
   type RewindPeriodInfo,
 } from '@batonator/domain';
 import { authorNames, formatScore, ofName, plural } from './format';
-import { ordinal } from './themes/words';
+import { ofPeriod, ordinal } from './themes/words';
 
 export interface Slide {
   id: string;
@@ -36,10 +36,10 @@ export function buildSlides(r: Rewind, own = true): Slide[] {
       title: own
         ? isYear
           ? `Ton année ${r.period.label} en blagues pourries`
-          : `Ton mois de ${r.period.label} en blagues pourries`
+          : `Ton mois ${ofPeriod(r.period.label)} en blagues pourries`
         : isYear
           ? `L’année ${r.period.label} ${ofName(name)} en blagues pourries`
-          : `Le mois de ${r.period.label} ${ofName(name)} en blagues pourries`,
+          : `Le mois ${ofPeriod(r.period.label)} ${ofName(name)} en blagues pourries`,
       lines: [
         !r.period.complete
           ? 'Période en cours : le compte n’est pas fini.'

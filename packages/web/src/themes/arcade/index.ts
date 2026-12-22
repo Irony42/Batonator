@@ -7,8 +7,9 @@ import '@fontsource/space-grotesk/600.css';
 import '@fontsource/space-grotesk/700.css';
 import './theme.css';
 import type { ThemeDef } from '../types';
-import { ordinal } from '../words';
+import { ordinal, ofPeriod } from '../words';
 import { card } from './card';
+import { scenery } from './scene';
 
 export const arcade: ThemeDef = {
   id: 'arcade',
@@ -24,14 +25,16 @@ export const arcade: ThemeDef = {
     streakUnit: (days) => (days > 1 ? 'jours de suite' : 'jour'),
     streakRecord: (days) => `Meilleur combo : ${days} ${days > 1 ? 'jours' : 'jour'}`,
     rewindTitle: 'Replay',
-    rewindReady: (period) => `Le replay de ${period} est prêt`,
+    rewindReady: (period) => `Le replay ${ofPeriod(period)} est prêt`,
     rewindIdle: 'Tes mois de blagues pourries, en replay.',
     rewindCta: 'Play',
     recentTitle: 'Derniers coups',
+    starsTitle: 'Étoiles bonus',
     giveKicker: 'Choisis ton joueur',
     packCompleteTitle: 'STAGE CLEAR',
     packCompleteLine: (name, count) => `${name} boucle un paquet : ${count} bâtons au compteur.`,
     packCompleteClose: 'Continuer',
   },
+  scenery,
   card,
 };

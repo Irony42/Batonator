@@ -2,6 +2,7 @@ import caveat700 from '@fontsource/caveat/files/caveat-latin-700-normal.woff2?ur
 import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
 import inter700 from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
 import type { CardPalette, CardStyle } from '../types';
+import { DOODLES } from './doodles';
 
 const caveat = { family: 'Caveat', weight: 700, width: 0.42, url: caveat700 };
 const inter = { family: 'Inter', weight: 400, width: 0.56, url: inter400 };
@@ -37,7 +38,7 @@ export const card: CardStyle = {
   },
   // The whiteboard (or slate) in its frame.
   background: (w, h, p) =>
-    `<rect width="${w}" height="${h}" fill="${p.bg}"/><rect x="24" y="24" width="${w - 48}" height="${h - 48}" rx="18" fill="${p.panel}"/>${tally(w, p)}`,
+    `<rect width="${w}" height="${h}" fill="${p.bg}"/><rect x="24" y="24" width="${w - 48}" height="${h - 48}" rx="18" fill="${p.panel}"/>${doodles(w, h, p)}${tally(w, p)}`,
   box: ({ x, y, w, h, fill, radius }, p) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${radius}" fill="${fill}" stroke="${p.line}" stroke-width="4" stroke-dasharray="${fill === p.badge ? '0' : '18 10'}"/>`,
 };
@@ -50,4 +51,20 @@ function tally(w: number, p: CardPalette): string {
     .map((i) => `<line x1="${x + i * 32}" y1="${y}" x2="${x + i * 32 + 6}" y2="${y + 100}"/>`)
     .join('');
   return `<g stroke="${p.line}" stroke-width="9" stroke-linecap="round" opacity="0.5">${bars}<line x1="${x - 20}" y1="${y + 70}" x2="${x + 120}" y2="${y + 30}"/></g>`;
+}
+
+/** The board's doodles, faint, where the card leaves the board free. */
+function doodles(w: number, h: number, p: CardPalette): string {
+  const places = [
+    [2, w - 500, 240, 8],
+    [0, w - 340, 270, -7],
+    [6, w - 180, 240, 6],
+    [3, 56, h - 210, -8],
+    [9, w - 150, h - 215, 10],
+  ] as const;
+  const drawn = places.map(([which, x, y, turn]) => {
+    const strokes = DOODLES[which]!.map((d) => `<path d="${d}"/>`).join('');
+    return `<g transform="translate(${x} ${y}) rotate(${turn} 50 50)">${strokes}</g>`;
+  });
+  return `<g fill="none" stroke="${p.line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.22">${drawn.join('')}</g>`;
 }

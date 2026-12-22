@@ -1,4 +1,5 @@
 import type { Theme } from '../colorMode';
+import type { Scenery } from '../components/scenery/stage';
 import type { Season, SeasonName } from '../season';
 import type { Words } from './words';
 
@@ -26,6 +27,8 @@ export interface ThemeDef {
   logo?: { src: string; alt: string; badge: string };
   /** Only what differs from the default words. */
   words?: Partial<Words>;
+  /** What it paints behind the page, and its opening (components/scenery). */
+  scenery?: Scenery;
   /** Its Rewind card. */
   card: CardStyle;
 }

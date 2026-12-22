@@ -1003,7 +1003,7 @@
   --tone: #c7f464;
 }
 
-:root[data-style='brutal'] .deck :is(.slide-kicker, .slide-quote figcaption, .deck-count) {
+:root[data-style='brutal'] .deck :is(.slide-quote figcaption, .deck-count) {
   color: #000000;
 }
 
@@ -1236,4 +1236,256 @@
   --avatar-4: #8fb3ff;
   --avatar-5: #c9a8ff;
   --avatar-ink: #000000;
+}
+
+/* ---------- The poster's details ---------- */
+/* Titles are black bands across the tile. */
+:root[data-style='brutal'] :is(.tile-ranking, .tile-streak, .tile-recent, .tile-stars) {
+  overflow: hidden;
+}
+
+:root[data-style='brutal'] :is(.tile-ranking, .tile-streak) > .tile-title,
+:root[data-style='brutal'] :is(.tile-recent, .tile-stars) > .tile-head {
+  margin: -18px -20px 14px;
+  padding: 13px 20px;
+  border-bottom: 3px solid var(--bd);
+  background: #000000;
+  color: #ffe14d;
+}
+
+:root[data-style='brutal'] .tile-recent > .tile-head {
+  color: #ff8cc4;
+}
+
+:root[data-style='brutal'] .tile-stars > .tile-head {
+  color: #36f1b5;
+}
+
+:root[data-style='brutal'] .tile-streak > .tile-title {
+  color: #ff9a4d;
+}
+
+/* The black band needs a light ring. */
+:root[data-style='brutal'] .tile-head :focus-visible {
+  outline-color: #ffffff;
+}
+
+:root[data-style='brutal'] .tile-head .btn {
+  box-shadow: 3px 3px 0 #ff5caa;
+}
+
+/* The leader's poster: halftone and a barcode. */
+:root[data-style='brutal'] .tile-hero {
+  position: relative;
+  background:
+    radial-gradient(circle, rgb(0 0 0 / 0.2) 0 2.4px, transparent 2.9px) 0 0 / 13px 13px,
+    var(--hero-bg);
+  background-blend-mode: normal;
+}
+
+:root[data-style='brutal'] .tile-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: linear-gradient(118deg, var(--hero-bg) 46%, transparent 92%);
+  pointer-events: none;
+}
+
+:root[data-style='brutal'] .tile-hero > * {
+  position: relative;
+}
+
+:root[data-style='brutal'] .tile-hero:has(.hero-pack)::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  width: 92px;
+  height: 40px;
+  border: 6px solid #ffffff;
+  outline: 3px solid #000000;
+  background: #ffffff url('./codebarre.svg') center / contain no-repeat;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+:root[data-style='brutal'] .hero-pack {
+  padding-right: 112px;
+}
+
+/* Ranks in heavy squares; the first one wins a burst. */
+:root[data-style='brutal'] .board {
+  counter-reset: rank;
+}
+
+:root[data-style='brutal'] .board-row {
+  counter-increment: rank;
+}
+
+:root[data-style='brutal'] .board-who::before {
+  content: counter(rank);
+  content: counter(rank) / '';
+  flex: none;
+  width: 1.5em;
+  font: 400 1rem/1 var(--hand);
+  text-align: center;
+}
+
+:root[data-style='brutal'] .board-row:first-child .board-who::before {
+  width: 34px;
+  margin: -6px -5px -6px -5px;
+  background: #ffe14d;
+  color: #000000;
+  line-height: 34px;
+  clip-path: var(--burst);
+}
+
+/* Warning tape under the streak. */
+:root[data-style='brutal'] .tile-streak {
+  position: relative;
+  padding-bottom: 34px;
+}
+
+:root[data-style='brutal'] .tile-streak::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 16px;
+  border-top: 3px solid #000000;
+  background: repeating-linear-gradient(-45deg, #000000 0 10px, #ffe14d 10px 20px);
+  background-size: 28.28px 28.28px;
+}
+
+/* Page titles: a marker stroke behind, a hard edge. */
+:root[data-style='brutal'] .panel h1:not(.sr-only) {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 14px;
+  padding: 6px 14px 8px;
+  border: 3px solid #000000;
+  background: #ffe14d;
+  color: #000000;
+  box-shadow: 5px 5px 0 var(--bd);
+  transform: rotate(-1.2deg);
+}
+
+/* The slides: a poster with a halftone corner. */
+:root[data-style='brutal'] .deck {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+:root[data-style='brutal'] .deck::before {
+  content: '';
+  position: absolute;
+  right: -90px;
+  bottom: -90px;
+  z-index: -1;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, rgb(0 0 0 / 0.22) 0 3px, transparent 3.6px) 0 0 / 15px 15px;
+  clip-path: circle(50%);
+}
+
+:root[data-style='brutal'] .deck::after {
+  content: '';
+  position: absolute;
+  left: -46px;
+  top: 62px;
+  z-index: -1;
+  width: 130px;
+  height: 130px;
+  background: rgb(0 0 0 / 0.13);
+  clip-path: var(--burst);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='brutal'] .tile-streak::after {
+    animation: brutal-strip 1.2s linear infinite reverse;
+  }
+
+  /* The tiles are slammed on the page, one after the other. */
+  :root[data-style='brutal']:not([data-opening]) :is(.bento > .tile, .content > .panel) {
+    animation: brutal-slam 0.26s cubic-bezier(0.2, 1.4, 0.5, 1) calc(var(--step, 0) * 0.07s + 0.1s)
+      backwards;
+  }
+
+  :root[data-style='brutal'] .bento > .tile:nth-of-type(2) {
+    --step: 2;
+  }
+
+  :root[data-style='brutal'] .bento > .tile:nth-of-type(3) {
+    --step: 1;
+  }
+
+  :root[data-style='brutal'] .bento > .tile:nth-of-type(4) {
+    --step: 3;
+  }
+
+  :root[data-style='brutal'] .bento > .tile:nth-of-type(5) {
+    --step: 4;
+  }
+
+  :root[data-style='brutal'] .bento > .tile:nth-of-type(6) {
+    --step: 5;
+  }
+
+  :root[data-style='brutal']:not([data-opening]) :is(.hero-tally, .moment-tally) .tally-stroke {
+    animation: brutal-bar 0.14s ease-in calc(var(--nth, 0) * 0.08s + 0.4s) backwards;
+  }
+
+  :root[data-style='brutal'] .tally-stroke:nth-of-type(2) {
+    --nth: 1;
+  }
+
+  :root[data-style='brutal'] .tally-stroke:nth-of-type(3) {
+    --nth: 2;
+  }
+
+  :root[data-style='brutal'] .tally-stroke:nth-of-type(4) {
+    --nth: 3;
+  }
+
+  :root[data-style='brutal'] .tally-stroke.tally-cross {
+    --nth: 5;
+  }
+
+  :root[data-style='brutal'] .moment-title {
+    animation: brutal-stamp 0.3s cubic-bezier(0.2, 1.3, 0.5, 1) 0.1s backwards;
+  }
+
+  :root[data-style='brutal'] .moment-tally::after,
+  :root[data-style='brutal'] .moment-tally::before {
+    animation: brutal-turn 9s linear infinite;
+  }
+}
+
+@keyframes brutal-slam {
+  from {
+    opacity: 0;
+    scale: 1.12;
+    translate: 0 -14px;
+  }
+}
+
+@keyframes brutal-bar {
+  from {
+    opacity: 0;
+    translate: 0 -30px;
+  }
+}
+
+@keyframes brutal-stamp {
+  from {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes brutal-turn {
+  to {
+    rotate: 30deg;
+  }
 }

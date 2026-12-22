@@ -77,10 +77,24 @@ export async function skipNewYearWelcome(page: Page) {
   );
 }
 
-export const test = base.extend<{ team: Team; newYearSeen: boolean }>({
+/**
+ * Marks today's openings as seen (components/scenery): each would hold the page two seconds.
+ * scenery.spec.ts, which tests them, opts out with `test.use({ openingsSeen: false })`.
+ */
+export async function skipOpenings(page: Page) {
+  await page.addInitScript(() => {
+    for (const theme of ['tableau', 'arcade', 'brutal', 'stickers']) {
+      localStorage.setItem(`batonator.${theme}.ouverture`, new Date().toDateString());
+    }
+  });
+}
+
+export const test = base.extend<{ team: Team; newYearSeen: boolean; openingsSeen: boolean }>({
   newYearSeen: [true, { option: true }],
-  page: async ({ page, newYearSeen }, use) => {
+  openingsSeen: [true, { option: true }],
+  page: async ({ page, newYearSeen, openingsSeen }, use) => {
     if (newYearSeen) await skipNewYearWelcome(page);
+    if (openingsSeen) await skipOpenings(page);
     await use(page);
   },
   team: async ({ request }, use, testInfo) => {

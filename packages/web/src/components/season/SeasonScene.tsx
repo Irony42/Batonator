@@ -2,28 +2,16 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useColorModeAttribute } from '../../colorMode';
 import { previewedSeason, seasonOf, today } from '../../season';
 import { SEASON_TITLES, sayingOf } from '../../themes/saison/words';
+import { firstOfTheDay, useOpening, type Hold } from '../useOpening';
 import { useReducedMotion } from './fireworks';
 import { seasonBefore, type Look } from './saison/looks';
 import { startScene } from './saison/scene';
 
 const SEEN_KEY = 'batonator.saison.ouverture';
-/** How long today's valley has the screen before the page comes in (ms): the day's first visit... */
-const FIRST = { valley: 1700, atMost: 4500 };
-/** ... and the next ones. Never longer than `atMost`, painted or not. */
-const AGAIN = { valley: 700, atMost: 1800 };
-
-/** Whether this is the first opening of the day in this browser. */
-function firstToday(): boolean {
-  if (previewedSeason()) return true;
-  const day = today().toDateString();
-  try {
-    if (localStorage.getItem(SEEN_KEY) === day) return false;
-    localStorage.setItem(SEEN_KEY, day);
-    return true;
-  } catch {
-    return false; // Storage blocked: every opening is the short one.
-  }
-}
+/** How long today's valley has the screen before the page comes in: the day's first visit... */
+const FIRST: Hold = { ready: 1700, atMost: 4500 };
+/** ... and the next ones. */
+const AGAIN: Hold = { ready: 700, atMost: 1800 };
 
 /**
  * Behind the page in the Saison theme: a painted valley in today's season, by day or by night, with
@@ -36,70 +24,35 @@ export function SeasonScene() {
   const still = useReducedMotion();
   const host = useRef<HTMLDivElement>(null);
   const shown = useRef<Look | null>(null);
-  /** The page is in: from now on, another mode changes the valley without an opening. */
-  const entered = useRef(false);
-  const [first] = useState(firstToday);
-  const [title, setTitle] = useState<'on' | 'leaving' | 'none'>('on');
-  // For good: motion coming back later must not bring the title over the page.
-  if (still && title !== 'none') setTitle('none');
+  const [hold] = useState(() =>
+    previewedSeason() || firstOfTheDay(SEEN_KEY, today()) ? FIRST : AGAIN,
+  );
+  // themes/saison/theme.css hides the page during the opening, then raises the tiles.
+  const { stage, ready, gone } = useOpening(hold, still);
 
-  // Before the paint: the page must not flash before it steps aside.
   useLayoutEffect(() => {
-    const { dataset } = document.documentElement;
     const look: Look = { season, night };
-    const hold = first ? FIRST : AGAIN;
-    let waiting: ReturnType<typeof setTimeout> | undefined;
-    // themes/saison/theme.css hides the page while data-opening is there, then raises the tiles.
-    const enter = () => {
-      if (entered.current) return;
-      entered.current = true;
-      clearTimeout(waiting);
-      delete dataset.opening;
-      setTitle('leaving');
-    };
-    if (still) entered.current = true;
-    if (!entered.current) {
-      dataset.opening = '';
-      waiting = setTimeout(enter, hold.atMost);
-    }
-    const stop = startScene(host.current!, {
+    return startScene(host.current!, {
       look,
       from: shown.current ?? { season: seasonBefore(season), night },
       still,
       onReady: () => {
         shown.current = look;
-        if (entered.current) return;
-        clearTimeout(waiting);
-        waiting = setTimeout(enter, hold.valley);
+        ready();
       },
     });
-    // A tap must not press what the page brings under the finger: it enters once the tap is over.
-    const tapped = () => setTimeout(enter, 60);
-    window.addEventListener('pointerup', tapped);
-    window.addEventListener('pointercancel', tapped);
-    window.addEventListener('keydown', enter);
-    window.addEventListener('wheel', enter, { passive: true });
-    return () => {
-      stop();
-      clearTimeout(waiting);
-      window.removeEventListener('pointerup', tapped);
-      window.removeEventListener('pointercancel', tapped);
-      window.removeEventListener('keydown', enter);
-      window.removeEventListener('wheel', enter);
-      delete dataset.opening;
-    };
-  }, [season, night, still, first]);
+  }, [season, night, still, ready]);
 
   return (
     <>
       <div ref={host} className="scene" aria-hidden="true" />
       <Materials />
-      {title !== 'none' && (
+      {stage !== 'none' && (
         <div
-          className={`season-title is-${title}`}
+          className={`season-title is-${stage}`}
           aria-hidden="true"
           onAnimationEnd={(event) => {
-            if (title === 'leaving' && event.target === event.currentTarget) setTitle('none');
+            if (stage === 'leaving' && event.target === event.currentTarget) gone();
           }}
         >
           <p className="season-name">

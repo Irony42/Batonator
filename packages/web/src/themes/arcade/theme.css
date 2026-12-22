@@ -589,7 +589,8 @@
   height: 170px;
   border-radius: 50%;
   background: linear-gradient(to bottom, var(--ar-yel) 10%, var(--ar-pink) 85%);
-  opacity: 0.5;
+  /* Pale: the count over it stays above 4.5:1. */
+  opacity: 0.2;
   -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 11px, transparent 11px 14px);
   mask-image: repeating-linear-gradient(to bottom, #000 0 11px, transparent 11px 14px);
 }
@@ -817,20 +818,6 @@
   height: 11px;
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-/* A faint rewind symbol in the corner. */
-:root[data-style='arcade'] .tile-rewind::after {
-  content: '';
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 54px;
-  height: 40px;
-  background: var(--act);
-  opacity: 0.2;
-  clip-path: polygon(0 50%, 50% 0, 50% 50%, 100% 0, 100% 100%, 50% 50%, 50% 100%);
-  pointer-events: none;
 }
 
 /* ---------- Insert vote ---------- */
@@ -1507,4 +1494,258 @@
   --avatar-4: #ff9f1c;
   --avatar-5: #c38bff;
   --avatar-ink: #0d0221;
+}
+
+/* ---------- What moves in the cabinet ---------- */
+/* The pack is the leader's lives. */
+:root[data-style='arcade'] .pack-dots span {
+  width: 20px;
+  height: 18px;
+  border: 0;
+  background: var(--line);
+  -webkit-mask: url('./coeur.svg') center / contain no-repeat;
+  mask: url('./coeur.svg') center / contain no-repeat;
+}
+
+/* The combo gauge heats up. */
+:root[data-style='arcade'] .streak-dots .on:nth-child(n + 4) {
+  background: var(--ar-yel);
+}
+
+:root[data-style='arcade'] .streak-dots .on:nth-child(n + 6) {
+  background: var(--ar-org);
+}
+
+/* A row of bulbs over the scores. */
+:root[data-style='arcade'] .tile-ranking {
+  position: relative;
+  padding-top: 32px;
+}
+
+:root[data-style='arcade'] .tile-ranking::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  background:
+    radial-gradient(circle, var(--ar-yel) 0 2.6px, transparent 3.4px) 0 0 / 32px 16px,
+    radial-gradient(circle, var(--ar-pink) 0 2.6px, transparent 3.4px) 16px 0 / 32px 16px,
+    #1a0b3b;
+  pointer-events: none;
+}
+
+:root[data-style='arcade'] .board-row {
+  position: relative;
+}
+
+/* The player's cursor, and the crown of the best score. */
+:root[data-style='arcade'] .board-row.is-me::after {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-left: 9px solid var(--ar-tp);
+  border-right: 0;
+}
+
+:root[data-style='arcade'] .board-row:first-child .avatar {
+  position: relative;
+  overflow: visible;
+}
+
+:root[data-style='arcade'] .board-row:first-child .avatar::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 22px;
+  height: 16px;
+  margin-left: -11px;
+  background: var(--ar-org);
+  -webkit-mask: url('./couronne.svg') center / contain no-repeat;
+  mask: url('./couronne.svg') center / contain no-repeat;
+}
+
+:root[data-style='arcade'] .board-row:first-child .avatar-photo img {
+  position: relative;
+}
+
+/* The tape in the corner of the replay. */
+:root[data-style='arcade'] .tile-rewind::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 80px;
+  height: 50px;
+  background: url('./cassette.svg') center / contain no-repeat;
+  pointer-events: none;
+}
+
+:root[data-style='arcade'][data-theme='dark'] .tile-rewind::after {
+  filter: drop-shadow(0 0 6px var(--ar-gv));
+}
+
+@media (max-width: 560px) {
+  :root[data-style='arcade'] .tile-rewind::after {
+    width: 48px;
+    height: 30px;
+    right: 8px;
+    bottom: 8px;
+  }
+}
+
+/* A prompt waiting for the next line. */
+:root[data-style='arcade'] .panel h1:not(.sr-only)::after {
+  content: '_';
+  content: '_' / '';
+  margin-left: 0.15em;
+  color: var(--ar-tp);
+}
+
+/* The slides play on a tube. */
+:root[data-style='arcade'] .deck {
+  position: relative;
+}
+
+:root[data-style='arcade'] .deck::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 62%, rgb(13 2 33 / 0.16)),
+    repeating-linear-gradient(0deg, rgb(13 2 33 / 0.05) 0 2px, transparent 2px 5px);
+  pointer-events: none;
+}
+
+:root[data-style='arcade'][data-theme='dark'] .deck::before {
+  background:
+    radial-gradient(ellipse at center, rgb(0 240 255 / 0.05), transparent 60%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 5px);
+}
+
+:root[data-style='arcade'] .deck::after {
+  content: 'PLAY \25B6';
+  content: 'PLAY \25B6' / '';
+  position: absolute;
+  top: 34px;
+  right: 20px;
+  font: 700 0.75rem/1 var(--title-font);
+  letter-spacing: 0.08em;
+  color: var(--ar-tl);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='arcade'] .tile-ranking::before {
+    animation: arcade-bulbs 0.9s steps(2) infinite;
+  }
+
+  :root[data-style='arcade'] .board-row.is-me::after,
+  :root[data-style='arcade'] .panel h1:not(.sr-only)::after,
+  :root[data-style='arcade'] .deck::after {
+    animation: arcade-blink 1.1s steps(1) infinite;
+  }
+
+  :root[data-style='arcade'] .streak-dots .on:nth-last-child(1 of .on) {
+    animation: arcade-low 0.8s steps(1) infinite;
+  }
+
+  /* The tubes light up one after the other, not without a flicker. */
+  :root[data-style='arcade']:not([data-opening]) :is(.hero-tally, .moment-tally) .tally-stroke {
+    animation: arcade-tube 0.42s linear calc(var(--nth, 0) * 0.12s + 0.25s) backwards;
+  }
+
+  :root[data-style='arcade'] .tally-stroke:nth-of-type(2) {
+    --nth: 1;
+  }
+
+  :root[data-style='arcade'] .tally-stroke:nth-of-type(3) {
+    --nth: 2;
+  }
+
+  :root[data-style='arcade'] .tally-stroke:nth-of-type(4) {
+    --nth: 3;
+  }
+
+  :root[data-style='arcade'] .tally-stroke.tally-cross {
+    --nth: 5;
+  }
+
+  :root[data-style='arcade']:not([data-opening]) .hero-name {
+    animation: arcade-glitch 0.5s steps(1) 0.2s;
+  }
+
+  :root[data-style='arcade'] .moment-title {
+    animation: arcade-stage 0.5s steps(5);
+  }
+}
+
+@keyframes arcade-bulbs {
+  to {
+    background-position:
+      32px 0,
+      48px 0,
+      0 0;
+  }
+}
+
+@keyframes arcade-blink {
+  55% {
+    opacity: 0;
+  }
+}
+
+@keyframes arcade-low {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes arcade-tube {
+  0%,
+  22%,
+  44% {
+    opacity: 0;
+  }
+  12%,
+  34% {
+    opacity: 0.8;
+  }
+  56% {
+    opacity: 0.3;
+  }
+  68% {
+    opacity: 1;
+  }
+}
+
+@keyframes arcade-glitch {
+  0% {
+    translate: -6px 0;
+    clip-path: inset(0 -10px 62% -10px);
+  }
+  20% {
+    translate: 7px 0;
+    clip-path: inset(38% -10px 20% -10px);
+  }
+  40% {
+    translate: -4px 0;
+    clip-path: inset(60% -10px -10px -10px);
+  }
+  60% {
+    translate: 3px 0;
+    clip-path: inset(-10px -10px 30% -10px);
+  }
+  80% {
+    translate: 0;
+    clip-path: none;
+  }
+}
+
+@keyframes arcade-stage {
+  from {
+    scale: 3;
+    opacity: 0;
+  }
 }

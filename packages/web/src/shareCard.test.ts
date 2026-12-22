@@ -58,7 +58,7 @@ describe('cardSvg', () => {
   const card = rewindCard(rewind);
   const words: Record<string, string> = {
     tableau: 'REWIND 2026',
-    shortways: 'REWIND 2026',
+    shortways: 'VISITE GUIDÉE 2026',
     arcade: 'REPLAY 2026',
     brutal: 'REWIND 2026',
     stickers: 'SOUVENIRS 2026',

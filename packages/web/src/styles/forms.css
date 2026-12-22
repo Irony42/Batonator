@@ -229,7 +229,6 @@ label {
 
 /* « Paquet complet ! »: a short celebration, each theme dresses it. */
 .moment {
-  position: relative;
   overflow: hidden;
   width: min(440px, calc(100vw - 32px));
   background: var(--moment-bg, var(--hero-bg));

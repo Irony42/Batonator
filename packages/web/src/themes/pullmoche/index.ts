@@ -1,7 +1,7 @@
 import '@fontsource/mountains-of-christmas/700.css';
 import './theme.css';
 import type { ThemeDef } from '../types';
-import { ordinal } from '../words';
+import { ordinal, ofPeriod } from '../words';
 import { card } from './card';
 
 export const pullmoche: ThemeDef = {
@@ -18,7 +18,7 @@ export const pullmoche: ThemeDef = {
     streakUnit: (days) => (days > 1 ? 'jours allumés' : 'jour allumé'),
     streakRecord: (days) => `Plus longue guirlande : ${days} ${days > 1 ? 'jours' : 'jour'}`,
     rewindTitle: 'Bêtisier',
-    rewindReady: (period) => `Ton bêtisier de ${period} est prêt`,
+    rewindReady: (period) => `Ton bêtisier ${ofPeriod(period)} est prêt`,
     rewindIdle: 'Tes plus belles blagues pourries, en bêtisier.',
     rewindCta: 'Ouvrir le paquet',
     recentTitle: 'Tout juste tombés',

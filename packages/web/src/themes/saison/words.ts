@@ -1,5 +1,5 @@
 import type { SeasonName } from '../../season';
-import { ordinal, type Words } from '../words';
+import { ofPeriod, ordinal, type Words } from '../words';
 
 export const SEASON_TITLES: Record<SeasonName, string> = {
   printemps: 'Le printemps',
@@ -41,7 +41,7 @@ export const WORDS: Record<SeasonName, Partial<Words>> = {
     streakUnit: (n) => (n > 1 ? 'jours en fleur' : 'jour en fleur'),
     streakRecord: (n) => `Plus longue floraison : ${days(n)}`,
     rewindTitle: 'Herbier',
-    rewindReady: (period) => `Ton herbier de ${period} est prêt`,
+    rewindReady: (period) => `Ton herbier ${ofPeriod(period)} est prêt`,
     rewindIdle: 'Tes blagues pourries, séchées entre deux pages.',
     rewindCta: 'Feuilleter',
     recentTitle: 'Fraîches pousses',
@@ -63,7 +63,7 @@ export const WORDS: Record<SeasonName, Partial<Words>> = {
     streakUnit: (n) => (n > 1 ? 'jours sans ombre' : 'jour sans ombre'),
     streakRecord: (n) => `Plus longue canicule : ${days(n)}`,
     rewindTitle: 'Cartes postales',
-    rewindReady: (period) => `Tes cartes postales de ${period} sont arrivées`,
+    rewindReady: (period) => `Tes cartes postales ${ofPeriod(period)} sont arrivées`,
     rewindIdle: 'Tes blagues pourries, avec le bonjour des vacances.',
     rewindCta: 'Lire le courrier',
     recentTitle: 'Tout juste échouées',
@@ -83,7 +83,7 @@ export const WORDS: Record<SeasonName, Partial<Words>> = {
     streakUnit: (n) => (n > 1 ? 'jours qu’il en tombe' : 'jour qu’il en tombe'),
     streakRecord: (n) => `Plus longue chute : ${days(n)}`,
     rewindTitle: 'Confitures',
-    rewindReady: (period) => `Ta confiture de ${period} est prête`,
+    rewindReady: (period) => `Ta confiture ${ofPeriod(period)} est prête`,
     rewindIdle: 'Tes blagues pourries, mises en pots pour l’hiver.',
     rewindCta: 'Ouvrir le pot',
     recentTitle: 'À la pelle',
@@ -104,7 +104,7 @@ export const WORDS: Record<SeasonName, Partial<Words>> = {
     streakUnit: (n) => (n > 1 ? 'jours sous zéro' : 'jour sous zéro'),
     streakRecord: (n) => `Plus long coup de froid : ${days(n)}`,
     rewindTitle: 'Boule à neige',
-    rewindReady: (period) => `Ta boule à neige de ${period} est prête`,
+    rewindReady: (period) => `Ta boule à neige ${ofPeriod(period)} est prête`,
     rewindIdle: 'Tes blagues pourries, à secouer avant de regarder.',
     rewindCta: 'Secouer',
     recentTitle: 'Tombées cette nuit',

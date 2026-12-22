@@ -63,7 +63,8 @@ rebours et un feu d’artifice, puis chacun choisit entre « Minuit doré » (so
 bâtons en cierges magiques) et « Champagne » (clair : nacre et bulles), ou garde son thème. Il
 disparaît le 1er février et chacun retrouve le sien. Pour le voir avant : `?apercu=nouvel-an`.
 
-Il y a aussi **Shortways**, aux couleurs de la charte de l’entreprise. Ajouter un thème, c’est un
+Il y a aussi **Shortways**, aux couleurs de la charte de l’entreprise : le réseau du logo vit
+derrière le tableau et ses signaux prennent le plus court chemin vers les tuiles. Ajouter un thème, c’est un
 dossier : du CSS, un petit dictionnaire de mots et sa carte de Rewind (voir `packages/web/AGENTS.md`).
 
 ## En images

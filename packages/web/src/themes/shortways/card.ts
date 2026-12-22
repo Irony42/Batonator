@@ -1,3 +1,4 @@
+import { buildNetwork } from '../../components/shortways/network';
 import type { CardStyle } from '../types';
 
 const FONTS = '/brands/shortways/fonts';
@@ -48,7 +49,25 @@ export const card: CardStyle = {
     badgeInk: '#e9eef3',
     line: '#52c5f7',
   },
-  // A brand-blue band along the top, as in the reports.
-  background: (w, h, p) =>
-    `<rect width="${w}" height="${h}" fill="${p.bg}"/><rect width="${w}" height="16" fill="${p.line}"/>`,
+  // The page's network, under a brand-blue band as in the reports.
+  background: (w, h, p, mode) =>
+    `<rect width="${w}" height="${h}" fill="${p.bg}"/>${network(w, h, p.bg, mode === 'dark' ? 0.25 : 0.3)}<rect width="${w}" height="16" fill="${p.line}"/>`,
 };
+
+function network(w: number, h: number, paper: string, opacity: number): string {
+  const knots = buildNetwork(w, h, 529);
+  const at = (n: number) => n.toFixed(1);
+  const links = knots.flatMap(({ home, links }, i) =>
+    links
+      .filter((j) => j > i)
+      .map((j) => {
+        const to = knots[j]!.home;
+        return `<path d="M${at(home.x)} ${at(home.y)}L${at(to.x)} ${at(to.y)}"/>`;
+      }),
+  );
+  const rings = knots.map(
+    ({ home, r, hub }) =>
+      `<circle cx="${at(home.x)}" cy="${at(home.y)}" r="${at(r * 1.4)}" fill="${paper}" stroke-width="${hub ? 8 : 4}"/>`,
+  );
+  return `<g stroke="#38abdd" stroke-width="2" opacity="${opacity}">${links.join('')}${rings.join('')}</g>`;
+}

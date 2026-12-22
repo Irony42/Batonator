@@ -41,6 +41,12 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   `scene.ts` runs it (`weather.ts`: what falls or flies, `ambience.ts`: sky and lights,
   `perches.ts`: what settles on the tiles). `?apercu=ete` shows another season.
 
+  Shortways has the logo's network behind the page: `components/shortways/` (`network.ts`: knots and
+  shortest ways, `scene.ts`: what is painted, the page's network and the cover it opens on).
+
+  Both open on a scene before the page comes in: `components/useOpening.ts` holds the page back
+  (`data-opening` on `<html>`, hidden by the theme's CSS) and lets it in on time, a click or a key.
+
   To add one: its folder, an entry in `THEMES`, its label in `e2e/fixtures.ts` (contrast in light
   and dark). A seasonal theme also goes in the script of `index.html`. `themes/themes.test.ts` and
   the e2e suite fail on a missing step. Respect `prefers-reduced-motion` for any animation.

@@ -339,6 +339,8 @@
 .board-tally {
   min-width: 0;
   overflow-x: auto;
+  /* A bar would cover the strokes; the count is next to them. */
+  scrollbar-width: none;
 }
 
 .board-count {

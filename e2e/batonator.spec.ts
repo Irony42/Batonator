@@ -413,6 +413,8 @@ test('has no detectable accessibility violations on the main screens', async ({ 
   ]) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
+    // A hash change is no page load: the screen may still be on its way.
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeAttached();
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   }
@@ -506,8 +508,9 @@ for (const theme of THEMES) {
     await seasonFor(page, theme);
     await openAs(page, alex.id);
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
-    // Saison's page steps aside while the season turns: its settled page is what is read.
-    if (theme === 'Saison') await page.emulateMedia({ reducedMotion: 'reduce' });
+    // These pages step aside during their opening: the settled page is what is read.
+    if (['Saison', 'Shortways'].includes(theme))
+      await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       for (const path of [
@@ -817,6 +820,8 @@ for (const theme of THEMES) {
     const sam = await team.join('Sam');
     await team.give(sam.id, alex.id, `carte ${theme}`);
     await seasonFor(page, theme);
+    // Openings fade out over the page: the settled one is what is read.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 375, height: 812 });
     await openAs(page, alex.id);
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
@@ -824,6 +829,7 @@ for (const theme of THEMES) {
       await page.emulateMedia({ colorScheme: scheme });
       // Through the home page: the Rewind (and its closed card) is mounted afresh.
       await page.goto('/#/');
+      await expect(page.getByRole('button', { name: 'Partager ma carte' })).toHaveCount(0);
       await page.goto(`/#/rewind/${new Date().getUTCFullYear()}`);
       await page.getByRole('button', { name: 'Partager ma carte' }).click();
       // The current theme by default.

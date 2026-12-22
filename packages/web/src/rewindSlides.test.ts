@@ -47,6 +47,14 @@ const base: Rewind = {
 };
 
 describe('buildSlides', () => {
+  it('names the month it opens on: « d’octobre », « de septembre »', () => {
+    const october = { ...base, period: { ...base.period, label: 'octobre 2026' } };
+    expect(buildSlides(october)[0]!.title).toBe('Ton mois d’octobre 2026 en blagues pourries');
+    expect(buildSlides(base, false)[0]!.title).toBe(
+      'Le mois de septembre 2026 de Sam en blagues pourries',
+    );
+  });
+
   it('keeps a monthly Rewind short', () => {
     expect(buildSlides(base).map((s) => s.id)).toEqual([
       'intro',

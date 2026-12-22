@@ -3,6 +3,27 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.17.0] — 2026-12-22
+
+La version « Le plus court chemin ».
+
+### Ajouté
+
+- **Thème Shortways enrichi** : un réseau comme celui du logo vit derrière le tableau, branché sur
+  les tuiles. Des signaux partent du logo et prennent le plus court chemin : vers chaque tuile à
+  l’ouverture, vers celle que l’on survole, et de temps en temps vers une autre.
+- **La couverture** : le thème s’ouvre sur le bleu de la charte et ses icônes en filigrane, avec le
+  logo et la phrase du jour, puis le « o » s’ouvre en iris sur la page. Un clic, une touche ou la
+  molette et le tableau est là. Pas d’ouverture si le système demande moins d’animations.
+- Le cinquième bâton est un lien entre deux nœuds, les paquets sont des étapes numérotées, la série
+  une ligne de nœuds. Le meneur, les diapos du Rewind, sa carte et « Parcours terminé ! » suivent,
+  avec des mots à eux.
+
+### Corrigé
+
+- Plus de barre de défilement sur les bâtons du classement quand la fenêtre est étroite.
+- Le Rewind dit « d’octobre » et « d’août », plus « de octobre », dans tous les thèmes.
+
 ## [1.16.0] — 2026-12-22
 
 La version « Quatre saisons ».

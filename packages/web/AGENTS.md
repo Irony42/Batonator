@@ -5,10 +5,9 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
 
 - Rewind sharing (`RewindShare.tsx`): « Copier le lien » gives `#/rewind/<period>/<memberId>`, which
   any signed-in teammate can open. « Partager ma carte » (own Rewind only) draws the card:
-  `shareCard.ts` builds the SVG from the domain's `rewindCard` (never names a colleague), with one
-  `CARD_STYLES` entry per theme; `shareCardImage.ts` inlines the fonts and turns it into a PNG on a
-  canvas, then shares it (`navigator.share` with a file) or downloads it. A new theme needs a
-  `CARD_STYLES` entry and its fonts in `FONT_URLS`.
+  `shareCard.ts` builds the SVG from the domain's `rewindCard` (never names a colleague), each
+  theme drawing it its own way (`themes/<id>/card.ts`); `shareCardImage.ts` inlines the fonts and
+  turns it into a PNG on a canvas, then shares it (`navigator.share` with a file) or downloads it.
 
 - `api.ts` — the only place that calls `fetch`. Writes send `x-member-id` and, for creations,
   an `Idempotency-Key` generated once per form.
@@ -26,14 +25,21 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
 - Light / dark: `colorMode.ts` (stored choice, else the system preference) sets `data-theme` on
   `<html>`; `index.html` sets it before the first paint. Toggle: `ModeToggle` (« Mode sombre »).
 - Themes (« Thème » in the footer, `ThemePicker`): `themes/index.ts` lists them and sets
-  `data-style` on `<html>`. A theme is a skin over the same screens:
-  - a CSS file `themes/<id>.css` that redefines the tokens of `styles/tokens.css` (colours, fonts, tiles)
+  `data-style` on `<html>`. A theme is a skin over the same screens, whole in its folder
+  `themes/<id>/`:
+  - `theme.css` redefines the tokens of `styles/tokens.css` (colours, fonts, tiles)
     under `[data-style='<id>']` and `[data-style='<id>'][data-theme='dark']`, plus its decorations;
-  - its words (`themes/words.ts`): tile titles, taglines, the « Paquet complet ! » moment. Only
+  - `index.ts` gives its label, season, logo and words (`themes/words.ts`): tile titles, taglines, the « Paquet complet ! » moment. Only
     decorative text. Functional labels (« Mettre un bâton », rating labels, navigation) never change.
-  - its assets under `public/brands/<id>/` or fonts from `@fontsource` (licence kept).
-    To add one: the CSS file imported in `main.tsx`, an entry in `THEMES`, its name in the e2e theme
-    loop (contrast in light and dark). Respect `prefers-reduced-motion` for any animation.
+  - `card.ts` draws its Rewind card: fonts, colours (copied from its tokens), background, blocks;
+  - its assets under `public/brands/<id>/` or fonts from `@fontsource` (licence kept), imported by
+    its `index.ts`.
+
+  To add one: its folder, an entry in `THEMES`, its label in `e2e/fixtures.ts` (contrast in light
+  and dark). A seasonal theme also goes in the script of `index.html`. `themes/themes.test.ts` and
+  the e2e suite fail on a missing step. Respect `prefers-reduced-motion` for any animation.
+
+- `main.tsx` imports `styles.css` before `App`, which brings the themes: their CSS must come after.
 - Types come from `@batonator/domain` (read models), never redeclared here.
 
 UI copy is French. Every interactive element is reachable by keyboard and has an accessible name:

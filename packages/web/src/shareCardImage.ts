@@ -2,43 +2,7 @@
 // downloads it. No library: an SVG drawn on a canvas. An SVG used as an image cannot load
 // anything, so the theme's fonts and the logo are inlined as data URLs first.
 import type { RewindCard } from '@batonator/domain';
-import caveat700 from '@fontsource/caveat/files/caveat-latin-700-normal.woff2?url';
-import inter400 from '@fontsource/inter/files/inter-latin-400-normal.woff2?url';
-import inter700 from '@fontsource/inter/files/inter-latin-700-normal.woff2?url';
-import pressStart400 from '@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2?url';
-import silkscreen400 from '@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2?url';
-import spaceGrotesk500 from '@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2?url';
-import spaceGrotesk700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
-import archivoBlack400 from '@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2?url';
-import dmSans500 from '@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2?url';
-import dmSans700 from '@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2?url';
-import shrikhand400 from '@fontsource/shrikhand/files/shrikhand-latin-400-normal.woff2?url';
-import mountains700 from '@fontsource/mountains-of-christmas/files/mountains-of-christmas-latin-700-normal.woff2?url';
-import playfair700 from '@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2?url';
-import bricolage800 from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2?url';
-import { CARD_FORMATS, cardFonts, cardSvg, type CardOptions } from './shareCard';
-
-const FONT_URLS: Record<string, string> = {
-  'Caveat 700': caveat700,
-  'Inter 400': inter400,
-  'Inter 700': inter700,
-  'Metropolis 400': '/brands/shortways/fonts/Metropolis-Regular.woff2',
-  'Metropolis 700': '/brands/shortways/fonts/Metropolis-Bold.woff2',
-  'Metropolis 800': '/brands/shortways/fonts/Metropolis-ExtraBold.woff2',
-  'Press Start 2P 400': pressStart400,
-  'Silkscreen 400': silkscreen400,
-  'Space Grotesk 500': spaceGrotesk500,
-  'Space Grotesk 700': spaceGrotesk700,
-  'Archivo Black 400': archivoBlack400,
-  'DM Sans 500': dmSans500,
-  'DM Sans 700': dmSans700,
-  'Shrikhand 400': shrikhand400,
-  'Bricolage Grotesque 800': bricolage800,
-  'Mountains of Christmas 700': mountains700,
-  'Playfair Display 700': playfair700,
-};
-
-const LOGO_URL = '/brands/shortways/logo-blanc.png';
+import { CARD_FORMATS, cardFonts, cardSvg, cardTheme, type CardOptions } from './shareCard';
 
 // Each file is fetched once per page: switching themes back and forth stays instant.
 const dataUrls = new Map<string, Promise<string>>();
@@ -69,9 +33,7 @@ function dataUrl(url: string): Promise<string> {
 async function fontCss(themeId: string): Promise<string> {
   const rules = await Promise.all(
     cardFonts(themeId).map(async (font) => {
-      const url = FONT_URLS[`${font.family} ${font.weight}`];
-      if (!url) return '';
-      const src = (await dataUrl(url)).replace(/^data:[^;,]*/, 'data:font/woff2');
+      const src = (await dataUrl(font.url)).replace(/^data:[^;,]*/, 'data:font/woff2');
       return `@font-face{font-family:'${font.family}';font-weight:${font.weight};src:url(${src}) format('woff2');}`;
     }),
   );
@@ -83,9 +45,10 @@ export async function renderCard(
   card: RewindCard,
   options: Omit<CardOptions, 'fontCss' | 'logo'>,
 ): Promise<Blob> {
+  const logoUrl = cardTheme(options.themeId).logo?.src;
   const [css, logo] = await Promise.all([
     fontCss(options.themeId),
-    options.themeId === 'shortways' ? dataUrl(LOGO_URL) : Promise.resolve(undefined),
+    logoUrl ? dataUrl(logoUrl) : undefined,
   ]);
   const svg = cardSvg(card, { ...options, fontCss: css, logo });
   const { width, height } = CARD_FORMATS[options.format];

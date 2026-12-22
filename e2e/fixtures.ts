@@ -40,6 +40,19 @@ export class Team {
   }
 }
 
+/**
+ * The themes on offer in December, as the picker shows them: a spec checks this list against the
+ * page. The New Year one, January's own, has newyear.spec.ts.
+ */
+export const THEMES = [
+  'Tableau',
+  'Shortways',
+  'Arcade néon',
+  'Néo-brutal',
+  'Album de stickers',
+  'Pull moche',
+];
+
 /** Pull moche is offered in December only: any other month, the page's calendar says mid-December. */
 export async function seasonFor(page: Page, theme: string) {
   const now = new Date();

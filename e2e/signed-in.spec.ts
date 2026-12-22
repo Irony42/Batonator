@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { seasonFor, skipNewYearWelcome } from './fixtures.ts';
+import { seasonFor, skipNewYearWelcome, THEMES } from './fixtures.ts';
 
 const BASE = 'http://127.0.0.1:4174';
 
@@ -106,14 +106,7 @@ test('the welcome screen has no detectable accessibility violations', async ({
 
 // Signed in, the header also holds « Se déconnecter »: it must stay on one line on a desktop,
 // with every control whole (issues #47, #48).
-for (const theme of [
-  'Tableau',
-  'Shortways',
-  'Arcade néon',
-  'Néo-brutal',
-  'Album de stickers',
-  'Pull moche',
-]) {
+for (const theme of THEMES) {
   test(`keeps the signed-in header whole in the ${theme} theme`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name.includes('mobile'), 'desktop header');
     await seasonFor(page, theme);

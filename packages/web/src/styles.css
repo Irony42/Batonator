@@ -1,5 +1,5 @@
 /* The app's own styles, one file per screen. The order is the cascade: keep it.
-   Themes (themes/*.css) come after, from main.tsx. */
+   Themes (themes/<id>/theme.css) come after: main.tsx imports this file first. */
 @import './styles/tokens.css';
 @import './styles/header.css';
 @import './styles/controls.css';

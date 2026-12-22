@@ -44,9 +44,9 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   Shortways has the logo's network behind the page: `components/shortways/` (`network.ts`: knots and
   shortest ways, `scene.ts`: what is painted, the page's network and the cover it opens on).
 
-  Tableau, Arcade néon, Néo-brutal and Album de stickers each have a `scene.ts` in their folder: what
-  they paint in the margins, and the cover of their opening, once a day. It is the theme's `scenery`,
-  run by `components/scenery/` (`stage.ts`: frames, margins, timing; `ThemeScenery.tsx`: when).
+  Tableau, Arcade néon, Néo-brutal, Album de stickers and Pull moche each have a `scene.ts` in their
+  folder: what they paint in the margins, and the cover of their opening, once a day (Pull moche:
+  `knit.ts` draws the jumper, `decorations.ts` the felt). It is the theme's `scenery`, run by `components/scenery/` (`stage.ts`: frames, margins, timing; `ThemeScenery.tsx`: when).
 
   All of these open on a scene before the page comes in: `components/useOpening.ts` holds the page
   back (`data-opening` on `<html>`, hidden by CSS) and lets it in on time, a click or a key. The

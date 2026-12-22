@@ -3,6 +3,26 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.19.0] — 2026-12-22
+
+La version « Tricoté main ».
+
+### Ajouté
+
+- **Pull moche** a son décor et son ouverture : le pull de l’équipe se tricote à l’écran, le nez du
+  renne s’allume, l’étiquette dit la composition du jour, puis quelqu’un tire sur le fil et tout se
+  détricote sur la page.
+- Dans les marges, des décorations de feutrine se balancent quand la souris les pousse, un sapin
+  clignote et un bonhomme de neige en pull moche suit la souris du regard. Il neige partout, et la
+  souris chasse les flocons.
+- Le score du meneur est une boule dorée, les bâtons du paquet des cadeaux ; vrais sucres d’orge,
+  neige sur les tuiles, nœud sur le Bêtisier, bandeau jacquard en haut des fenêtres et des diapos,
+  décorations accrochées à la carte du mois.
+
+### Corrigé
+
+- La carte du mois et les photos ne sont plus pixelisées dans le thème Pull moche.
+
 ## [1.18.0] — 2026-12-22
 
 La version « Coup de neuf ».

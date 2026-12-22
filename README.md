@@ -54,7 +54,7 @@ qui change, ce sont les couleurs, les polices, le décor… et le vocabulaire.
     <td colspan="2"><sub><b>Saison.</b> Une même vallée peinte, quatre saisons, le jour et la nuit : elle change toute seule. Cerisiers, lucioles, feuilles mortes ou aurore boréale, et des bâtons en fleurs, en glaces à l’eau, en brindilles ou en bâtons de ski. Pour voir les autres saisons : <code>?apercu=printemps</code>, <code>ete</code>, <code>automne</code> ou <code>hiver</code>.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/theme-pullmoche.png" alt="Thème Pull moche"><br><sub><b>Pull moche, en décembre seulement.</b> Le pull de Noël du bureau : tuiles tricotées, bandeau de sapins, neige, bâtons en sucres d’orge, « Hotte pleine ! » au cinquième bâton.</sub></td>
+    <td colspan="2"><img src="docs/screenshots/theme-pullmoche.png" alt="Thème Pull moche"><br><sub><b>Pull moche, en décembre seulement.</b> Le pull de Noël du bureau : il se tricote à l’ouverture puis se détricote sur la page. Décorations de feutrine qui se balancent, bonhomme de neige en pull, neige, bâtons en sucres d’orge, « Hotte pleine ! » au cinquième bâton.</sub></td>
   </tr>
 </table>
 

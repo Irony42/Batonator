@@ -83,7 +83,7 @@ export async function skipNewYearWelcome(page: Page) {
  */
 export async function skipOpenings(page: Page) {
   await page.addInitScript(() => {
-    for (const theme of ['tableau', 'arcade', 'brutal', 'stickers']) {
+    for (const theme of ['tableau', 'arcade', 'brutal', 'stickers', 'pullmoche']) {
       localStorage.setItem(`batonator.${theme}.ouverture`, new Date().toDateString());
     }
   });

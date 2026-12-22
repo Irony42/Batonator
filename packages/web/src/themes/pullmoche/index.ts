@@ -3,6 +3,7 @@ import './theme.css';
 import type { ThemeDef } from '../types';
 import { ordinal, ofPeriod } from '../words';
 import { card } from './card';
+import { scenery } from './scene';
 
 export const pullmoche: ThemeDef = {
   id: 'pullmoche',
@@ -30,4 +31,5 @@ export const pullmoche: ThemeDef = {
     packCompleteClose: 'Ho ho ho',
   },
   card,
+  scenery,
 };

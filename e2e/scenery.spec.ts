@@ -1,6 +1,6 @@
-// The scenes behind the page and the openings of Tableau, Arcade néon, Néo-brutal and Album de
-// stickers (components/scenery).
-import { expect, openAs, test } from './fixtures.ts';
+// The scenes behind the page and the openings of Tableau, Arcade néon, Néo-brutal, Album de stickers
+// and Pull moche (components/scenery).
+import { expect, openAs, seasonFor, test } from './fixtures.ts';
 
 test.use({ openingsSeen: false });
 
@@ -17,10 +17,12 @@ for (const [style, ranking] of [
   ['arcade', 'Tableau des scores'],
   ['brutal', 'LE CLASSEMENT'],
   ['stickers', 'L’album de l’équipe'],
+  ['pullmoche', 'La liste des pas sages'],
 ] as const) {
   test(`${style}: opens once a day, then leaves the page its scene`, async ({ page, team }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    if (style === 'pullmoche') await seasonFor(page, 'Pull moche');
     await page.addInitScript((id) => localStorage.setItem('batonator.style', id), style);
     const alex = await team.join('Alex');
     await openAs(page, alex.id);
@@ -41,6 +43,7 @@ for (const [style, ranking] of [
     team,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (style === 'pullmoche') await seasonFor(page, 'Pull moche');
     // Room for the margins, on a phone too.
     await page.setViewportSize({ width: 1500, height: 900 });
     await page.addInitScript((id) => localStorage.setItem('batonator.style', id), style);

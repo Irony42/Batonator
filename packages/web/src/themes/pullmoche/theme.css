@@ -1,6 +1,6 @@
 /* Pull moche: the office Christmas jumper. Every tile is a knitted patch (a stitched seam inside
    its edge, a fine knit texture), the page is cream wool under a Fair Isle band of fir trees and
-   snowflakes, and snow falls behind everything. Bâtons in the leader's tile are candy canes, tied
+   snowflakes, and scene.ts paints the snow and the felt decorations behind it. Bâtons in the leader's tile are candy canes, tied
    by a green ribbon on the fifth. Light: cream wool, red and green patches. Dark: « la nuit de
    Noël », pine green wool, the same red and green patches.
    Text always sits on a flat colour: the knit texture is a few per cent of white or black, the
@@ -30,7 +30,6 @@
     linear-gradient(135deg, rgb(60 30 20 / 0.05) 25%, transparent 25%) 0 0 / 10px 10px,
     linear-gradient(225deg, rgb(60 30 20 / 0.05) 25%, transparent 25%) 0 0 / 10px 10px;
   --seam: rgb(255 248 239 / 0.75);
-  --snow: rgb(179 32 42 / 0.12);
   --bg: #f6efe3;
   --surface: #fffaf2;
   --board: #fffaf2;
@@ -85,7 +84,6 @@
 
 :root[data-style='pullmoche'][data-theme='dark'] {
   --seam: rgb(255 248 239 / 0.55);
-  --snow: rgb(255 255 255 / 0.5);
   --bg: #0f2118;
   --surface: #172c21;
   --board: #172c21;
@@ -120,7 +118,6 @@
     url('/themes/pullmoche/fair-isle.svg') top left / 48px 36px repeat-x,
     var(--knit-dark),
     var(--bg);
-  image-rendering: pixelated;
 }
 
 :root[data-style='pullmoche'][data-theme='dark'] body {
@@ -128,44 +125,6 @@
     url('/themes/pullmoche/fair-isle.svg') top left / 48px 36px repeat-x,
     var(--knit),
     var(--bg);
-}
-
-/* Snow, behind the tiles: three layers of flakes, falling when motion is welcome. */
-:root[data-style='pullmoche'] body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(circle at 20% 30%, var(--snow) 0 2.5px, transparent 3.5px),
-    radial-gradient(circle at 70% 60%, var(--snow) 0 2px, transparent 3px),
-    radial-gradient(circle at 45% 85%, var(--snow) 0 3px, transparent 4px);
-  background-size:
-    160px 160px,
-    230px 230px,
-    310px 310px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-style='pullmoche'] body::before {
-    animation: pullmoche-snow 24s linear infinite;
-  }
-}
-
-@keyframes pullmoche-snow {
-  from {
-    background-position:
-      0 0,
-      0 0,
-      0 0;
-  }
-  to {
-    background-position:
-      40px 640px,
-      -60px 690px,
-      30px 620px;
-  }
 }
 
 :root[data-style='pullmoche'] .hand {
@@ -183,29 +142,12 @@
 :root[data-style='pullmoche'] .logo::before {
   content: '';
   position: absolute;
-  top: -13px;
-  left: -10px;
-  width: 26px;
-  height: 20px;
-  background: var(--wool-red);
-  clip-path: polygon(0 100%, 55% 0, 100% 100%);
-  transform: rotate(-22deg);
-}
-
-:root[data-style='pullmoche'] .logo::after {
-  content: '';
-  position: absolute;
-  top: -16px;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--wool-cream);
-  box-shadow:
-    0 0 0 1px rgb(42 26 20 / 0.25),
-    -12px 21px 0 -1px var(--wool-cream),
-    -4px 22px 0 -1px var(--wool-cream),
-    4px 21px 0 -1px var(--wool-cream);
+  top: -17px;
+  left: -13px;
+  width: 38px;
+  height: 30px;
+  background: url('./bonnet.svg') center / contain no-repeat;
+  transform: rotate(-16deg) scaleX(-1);
 }
 
 :root[data-style='pullmoche'] .nav a[aria-current='page'] {
@@ -307,16 +249,30 @@
   background: var(--wool-cream);
 }
 
-/* Candy canes: red stripes on the white label, the fifth a green ribbon across. */
+/* Candy canes on the white label: red stripes, the tip of the stroke bent into a hook. The fifth is
+   a green ribbon across. */
 :root[data-style='pullmoche'] :is(.hero-tally, .moment-tally) .tally-stroke {
   stroke: #b3202a;
   stroke-linecap: butt;
-  stroke-dasharray: 3 2.2;
+  stroke-width: 2.4;
+  stroke-dasharray: 2.6 2.3;
   animation: none;
+}
+
+:root[data-style='pullmoche'] :is(.hero-tally, .moment-tally) .tally-tip {
+  display: inline;
+  r: 2.1px;
+  fill: none;
+  stroke: #b3202a;
+  stroke-width: 2.4;
+  /* The upper half of the circle, striped. */
+  stroke-dasharray: 0 6.6 2.2 1.7 2.2 0.6;
+  transform: translateX(-2.1px);
 }
 
 :root[data-style='pullmoche'] :is(.hero-tally, .moment-tally) .tally-cross {
   stroke: #1e6b3c;
+  stroke-width: 3.5;
   stroke-dasharray: none;
   stroke-linecap: round;
 }
@@ -328,7 +284,17 @@
 }
 
 :root[data-style='pullmoche'] .pack-dots span {
-  border-color: var(--wool-cream);
+  width: 22px;
+  height: 22px;
+  border: 2px dashed var(--wool-cream);
+  border-radius: 5px;
+}
+
+/* Each bâton of the pack is a present. */
+:root[data-style='pullmoche'] .pack-dots .on {
+  border: 0;
+  border-radius: 0;
+  background: url('./cadeau.svg') center / contain no-repeat;
 }
 
 /* The ranking: the naughty list, my row on a gift tag. */
@@ -376,11 +342,14 @@
 /* The streak: a garland, each lit day a bulb. */
 :root[data-style='pullmoche'] .streak-dots {
   gap: 8px;
-  padding-top: 6px;
-  background: linear-gradient(var(--wool-cream), var(--wool-cream)) 0 3px / 100% 2px no-repeat;
+  max-width: 100%;
+  margin-left: -4px;
+  padding: 6px 4px 0;
+  background: url('./fil.svg') 0 0 / 20px 8px repeat-x;
 }
 
 :root[data-style='pullmoche'] .streak-dots span {
+  flex: 0 1 12px;
   width: 12px;
   height: 16px;
   border: 0;
@@ -421,15 +390,28 @@
   }
 }
 
-/* Rewind: the Christmas-night patch, a cream button. */
+/* Rewind: a present in Christmas-night wool, a ribbon across its corner. */
+:root[data-style='pullmoche'] .tile-rewind {
+  background-image:
+    linear-gradient(
+      to top right,
+      transparent calc(100% - 46px),
+      var(--wool-red) 0 calc(100% - 26px),
+      transparent 0
+    ),
+    var(--knit);
+}
+
 :root[data-style='pullmoche'] .tile-rewind::after {
-  content: '★' / '';
+  content: '';
   position: absolute;
-  top: 12px;
-  right: 18px;
-  color: var(--wool-gold);
-  font-size: 1.4rem;
-  line-height: 1;
+  top: -9px;
+  right: -9px;
+  width: 68px;
+  height: 51px;
+  background: url('./noeud.svg') center / contain no-repeat;
+  transform: rotate(38deg);
+  pointer-events: none;
 }
 
 /* Quotes: a gift tag, tied with a red string. */
@@ -437,6 +419,10 @@
   position: relative;
   border-radius: 6px 22px 22px 6px;
   border: 2px dashed #c79a3c;
+  padding-left: 40px;
+  background:
+    radial-gradient(circle at 18px 50%, var(--surface) 0 5px, #a3141e 5.5px 7.5px, transparent 8px),
+    var(--postit);
   font: 600 1.5rem/1.35 var(--sans);
   transform: rotate(-1deg);
 }
@@ -462,10 +448,13 @@
   border-radius: var(--radius-s);
 }
 
-:root[data-style='pullmoche'] .dialog {
+:root[data-style='pullmoche'] .dialog:not(.moment) {
   border: 0;
   border-radius: var(--radius-l);
-  border-top: 12px solid var(--wool-red);
+  border-top: 36px solid transparent;
+  background:
+    url('/themes/pullmoche/fair-isle.svg') top left / 48px 36px repeat-x border-box,
+    linear-gradient(var(--surface), var(--surface)) border-box;
 }
 
 :root[data-style='pullmoche'] .who-option:has(input:checked) {
@@ -542,4 +531,226 @@
 
 :root[data-style='pullmoche'] .moment-confetti span:nth-child(3n + 1) {
   background: #ffffff;
+}
+
+/* ---------- The jumper's details ---------- */
+/* Snow settles on the light patches. */
+:root[data-style='pullmoche'] :is(.tile-ranking, .tile-recent, .content > .panel)::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  right: 8px;
+  height: 24px;
+  border-radius: 14px 14px 0 0;
+  background: url('./neige.svg') 0 0 / 160px 24px repeat-x;
+  pointer-events: none;
+}
+
+/* The count hangs in front of the leader: a gold bauble. */
+:root[data-style='pullmoche'] .hero-count {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-content: center;
+  justify-items: center;
+  width: 92px;
+  height: 92px;
+  margin: -4px 6px 0 auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 24%, rgb(255 255 255 / 0.75) 0 6%, transparent 7%),
+    radial-gradient(circle at 38% 34%, #f8d877, #e8b33a 62%, #d39a22);
+  color: #2a1a14;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  transform-origin: 50% -46px;
+}
+
+:root[data-style='pullmoche'] .hero-count strong {
+  font-size: 2.3rem;
+}
+
+/* A long name sends the bauble below it: the thread goes behind the name. */
+:root[data-style='pullmoche'] .hero-name {
+  position: relative;
+  z-index: 1;
+}
+
+/* Its cap and its thread. */
+:root[data-style='pullmoche'] .hero-count::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 3px);
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 46px;
+  background:
+    linear-gradient(#fff3cf, #c98f1c) bottom / 18px 10px no-repeat,
+    linear-gradient(var(--wool-cream), var(--wool-cream)) top / 2px 100% no-repeat;
+}
+
+/* First on the list: the hat goes with it. */
+:root[data-style='pullmoche'] .board-who {
+  position: relative;
+}
+
+:root[data-style='pullmoche'] .board-row:first-child .board-who::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: -10px;
+  z-index: 1;
+  width: 27px;
+  height: 22px;
+  background: url('./bonnet.svg') center / contain no-repeat;
+  transform: rotate(-14deg) scaleX(-1);
+  pointer-events: none;
+}
+
+/* The slides and the quotes: the band goes around the jumper. */
+:root[data-style='pullmoche'] .deck {
+  padding-top: 54px;
+  border: 0;
+  background:
+    url('/themes/pullmoche/fair-isle.svg') top left / 48px 36px repeat-x,
+    var(--knit-dark),
+    color-mix(in srgb, var(--tone) 14%, var(--surface));
+  outline: 2px dashed var(--tone);
+  outline-offset: -8px;
+}
+
+:root[data-style='pullmoche'] .slide-quote blockquote {
+  padding-left: 48px;
+  border: 2px dashed #c79a3c;
+  border-radius: 6px 22px 22px 6px;
+  background:
+    radial-gradient(circle at 22px 50%, var(--surface) 0 6px, #a3141e 6.5px 8.5px, transparent 9px),
+    var(--postit);
+}
+
+/* « Hotte pleine ! »: the present is tied. */
+:root[data-style='pullmoche'] .moment-kicker::before {
+  content: '';
+  display: block;
+  width: 84px;
+  height: 63px;
+  margin: 0 auto 8px;
+  background: url('./noeud-vert.svg') center / contain no-repeat;
+}
+
+@media (max-width: 380px) {
+  :root[data-style='pullmoche'] .tile-rewind::after {
+    width: 44px;
+    height: 33px;
+  }
+
+  :root[data-style='pullmoche'] .streak-dots {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root[data-style='pullmoche'] .hero-count {
+    width: 78px;
+    height: 78px;
+    margin-top: 2px;
+  }
+
+  :root[data-style='pullmoche'] .hero-count::before {
+    height: 24px;
+  }
+
+  :root[data-style='pullmoche'] .hero-count strong {
+    font-size: 1.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='pullmoche'] .hero-count {
+    animation: pullmoche-swing 4.5s ease-in-out infinite;
+  }
+
+  :root[data-style='pullmoche'] .board-give {
+    transition: rotate 0.25s ease-out;
+  }
+
+  :root[data-style='pullmoche'] .board-give:hover {
+    rotate: 90deg;
+  }
+
+  /* Each patch is put down, then its candy canes, then the ribbon. */
+  :root[data-style='pullmoche']:not([data-opening]) :is(.bento > .tile, .content > .panel) {
+    animation: pullmoche-patch 0.5s cubic-bezier(0.2, 1.2, 0.4, 1)
+      calc(var(--step, 0) * 0.08s + 0.1s) backwards;
+  }
+
+  :root[data-style='pullmoche'] .bento > .tile:nth-of-type(2) {
+    --step: 2;
+  }
+
+  :root[data-style='pullmoche'] .bento > .tile:nth-of-type(3) {
+    --step: 1;
+  }
+
+  :root[data-style='pullmoche'] .bento > .tile:nth-of-type(4) {
+    --step: 3;
+  }
+
+  :root[data-style='pullmoche'] .bento > .tile:nth-of-type(5) {
+    --step: 4;
+  }
+
+  :root[data-style='pullmoche'] .bento > .tile:nth-of-type(6) {
+    --step: 5;
+  }
+
+  :root[data-style='pullmoche']:not([data-opening])
+    :is(.hero-tally, .moment-tally)
+    :is(.tally-stroke, .tally-tip) {
+    animation: pullmoche-cane 0.4s cubic-bezier(0.2, 1.4, 0.5, 1) calc(var(--nth, 0) * 0.09s + 0.5s)
+      backwards;
+  }
+
+  :root[data-style='pullmoche'] :is(.tally-stroke, .tally-tip):nth-of-type(2) {
+    --nth: 1;
+  }
+
+  :root[data-style='pullmoche'] :is(.tally-stroke, .tally-tip):nth-of-type(3) {
+    --nth: 2;
+  }
+
+  :root[data-style='pullmoche'] :is(.tally-stroke, .tally-tip):nth-of-type(4) {
+    --nth: 3;
+  }
+
+  :root[data-style='pullmoche'] .tally-stroke.tally-cross {
+    --nth: 5;
+  }
+}
+
+@keyframes pullmoche-swing {
+  0%,
+  100% {
+    rotate: -3deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+
+@keyframes pullmoche-patch {
+  from {
+    opacity: 0;
+    translate: 0 -16px;
+    rotate: -1.2deg;
+  }
+}
+
+@keyframes pullmoche-cane {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
 }

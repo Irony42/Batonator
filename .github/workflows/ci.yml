@@ -97,9 +97,10 @@ jobs:
       matrix:
         # One job per engine, its desktop and mobile projects together: each job pays for
         # npm ci, the build and the server once, and GitHub bills every job rounded up to the
-        # minute. Pull requests: Chromium only. Main and the weekly run: every engine, so
+        # minute. Safari is the exception: its two projects together no longer fit in the 20
+        # minutes. Pull requests: Chromium only. Main and the weekly run: every engine, so
         # Firefox and Safari are still checked before each deploy.
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"engine":"chromium","projects":"--project=chromium-desktop --project=chromium-mobile"}]' || '[{"engine":"chromium","projects":"--project=chromium-desktop --project=chromium-mobile"},{"engine":"firefox","projects":"--project=firefox-desktop"},{"engine":"webkit","projects":"--project=webkit-desktop --project=webkit-mobile"}]') }}
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"engine":"chromium","projects":"--project=chromium-desktop --project=chromium-mobile"}]' || '[{"engine":"chromium","projects":"--project=chromium-desktop --project=chromium-mobile"},{"engine":"firefox","projects":"--project=firefox-desktop"},{"engine":"webkit-desktop","projects":"--project=webkit-desktop"},{"engine":"webkit-mobile","projects":"--project=webkit-mobile"}]') }}
     # Playwright's own image already holds the browsers and their system libraries: no apt
     # download on the runner (its mirror stalled for minutes and failed main all day), and
     # nothing to install. The tag must match @playwright/test in package-lock.json; the first

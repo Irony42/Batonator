@@ -29,6 +29,7 @@ import { NewYearSky } from './components/season/NewYearSky';
 import { NewYearSurprise } from './components/season/NewYearSurprise';
 import { SeasonScene } from './components/season/SeasonScene';
 import { NetworkScene } from './components/shortways/NetworkScene';
+import { ThemeScenery } from './components/scenery/ThemeScenery';
 
 export function App() {
   const { memberId: pickedId, choose } = useIdentity();
@@ -247,6 +248,7 @@ export function App() {
       {brand.id === 'nouvelan' && <NewYearSky />}
       {brand.id === 'saison' && <SeasonScene />}
       {brand.id === 'shortways' && <NetworkScene />}
+      {brand.scenery && <ThemeScenery key={brand.id} id={brand.id} scenery={brand.scenery} />}
       {identified && welcome && (
         <NewYearSurprise
           year={welcome.year}

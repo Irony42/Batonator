@@ -9,6 +9,7 @@ import './theme.css';
 import type { ThemeDef } from '../types';
 import { ordinal, ofPeriod } from '../words';
 import { card } from './card';
+import { scenery } from './scene';
 
 export const arcade: ThemeDef = {
   id: 'arcade',
@@ -28,10 +29,12 @@ export const arcade: ThemeDef = {
     rewindIdle: 'Tes mois de blagues pourries, en replay.',
     rewindCta: 'Play',
     recentTitle: 'Derniers coups',
+    starsTitle: 'Étoiles bonus',
     giveKicker: 'Choisis ton joueur',
     packCompleteTitle: 'STAGE CLEAR',
     packCompleteLine: (name, count) => `${name} boucle un paquet : ${count} bâtons au compteur.`,
     packCompleteClose: 'Continuer',
   },
+  scenery,
   card,
 };

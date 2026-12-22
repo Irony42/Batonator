@@ -5,6 +5,7 @@ import './theme.css';
 import type { ThemeDef } from '../types';
 import { ordinal, ofPeriod } from '../words';
 import { card } from './card';
+import { scenery } from './scene';
 
 export const stickers: ThemeDef = {
   id: 'stickers',
@@ -21,11 +22,13 @@ export const stickers: ThemeDef = {
     rewindIdle: 'Tes plus beaux souvenirs pourris, collés en diapos.',
     rewindCta: 'Feuilleter',
     recentTitle: 'Derniers collés',
+    starsTitle: 'Les brillantes',
     giveKicker: 'Colle un bâton',
     packCompleteTitle: 'Paquet complet !',
     packCompleteLine: (name, count) =>
       `${name} vient de coller son ${ordinal(count)} bâton. Validé par le comité.`,
     packCompleteClose: 'Coller dans l’album',
   },
+  scenery,
   card,
 };

@@ -508,9 +508,8 @@ for (const theme of THEMES) {
     await seasonFor(page, theme);
     await openAs(page, alex.id);
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
-    // These pages step aside during their opening: the settled page is what is read.
-    if (['Saison', 'Shortways'].includes(theme))
-      await page.emulateMedia({ reducedMotion: 'reduce' });
+    // Openings and entrances move and fade: the settled page is what is read.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       for (const path of [

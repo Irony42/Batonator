@@ -3,6 +3,33 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.18.0] — 2026-12-22
+
+La version « Coup de neuf ».
+
+### Ajouté
+
+- **Les quatre premiers thèmes ont leur décor et leur ouverture**, une fois par jour. Un clic, une
+  touche ou la molette et le tableau est là ; rien ne bouge si le système demande moins
+  d’animations.
+- **Tableau** : le feutre écrit « Batonator », cinq bâtons, la phrase du jour, puis un coup d’éponge
+  découvre la page. Des gribouillis se dessinent et s’effacent dans les marges, la souris laisse un
+  trait de feutre. Cadre vissé, rebord avec ses feutres, aimants, post-it scotché, chiffre entouré
+  en rouge ; à la craie sur l’ardoise la nuit.
+- **Arcade néon** : le tube s’allume, le titre tombe, une pièce, « PLAYER 1 READY ». Des envahisseurs
+  descendent les marges et un petit vaisseau, que la souris pilote, défend la page. Le paquet se
+  compte en vies, la jauge de combo chauffe, une cassette attend dans le Replay.
+- **Néo-brutal** : cinq aplats de couleur et le nom tamponné dessus, barré d’un bâton. De grosses
+  formes se cognent dans les marges et la souris les bouscule. Trame, code-barres, bandeaux noirs et
+  ruban de chantier.
+- **Album de stickers** : une pochette se déchire, les stickers s’envolent, puis la couverture de
+  l’album s’ouvre. D’autres se collent dans les marges et se soulèvent sous la souris. Le meneur est
+  une brillante, le classement une page perforée aux cases numérotées.
+
+### Corrigé
+
+- Néo-brutal : l’étiquette au-dessus du titre des diapos du Rewind était noire sur noir.
+
 ## [1.17.0] — 2026-12-22
 
 La version « Le plus court chemin ».

@@ -35,12 +35,12 @@ qui change, ce sont les couleurs, les polices, le décor… et le vocabulaire.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/theme-arcade.png" alt="Thème Arcade néon"><br><sub><b>Arcade néon.</b> Le roi du moment en HIGH SCORE, la série en Combo, et un « STAGE CLEAR » au cinquième bâton.</sub></td>
-    <td width="50%"><img src="docs/screenshots/theme-brutal.png" alt="Thème Néo-brutal"><br><sub><b>Néo-brutal.</b> Bordures épaisses, ombres dures, couleurs qui se disputent. Impossible de rater un bâton.</sub></td>
+    <td width="50%"><img src="docs/screenshots/theme-arcade.png" alt="Thème Arcade néon"><br><sub><b>Arcade néon.</b> Le roi du moment en HIGH SCORE, la série en Combo, et un « STAGE CLEAR » au cinquième bâton. Un vaisseau défend la page contre les envahisseurs.</sub></td>
+    <td width="50%"><img src="docs/screenshots/theme-brutal.png" alt="Thème Néo-brutal"><br><sub><b>Néo-brutal.</b> Bordures épaisses, ombres dures, couleurs qui se disputent. Impossible de rater un bâton, ni les formes qui se cognent dans les marges.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/theme-stickers.png" alt="Thème Album de stickers"><br><sub><b>Album de stickers.</b> La porte du frigo de l’équipe : autocollants, ruban adhésif et tampon « POURRI ».</sub></td>
-    <td><img src="docs/screenshots/theme-tableau.png" alt="Thème Tableau"><br><sub><b>Tableau.</b> Le tableau blanc d’origine, feutres et écriture à la main. Ardoise anthracite la nuit.</sub></td>
+    <td><img src="docs/screenshots/theme-stickers.png" alt="Thème Album de stickers"><br><sub><b>Album de stickers.</b> La porte du frigo de l’équipe : autocollants, ruban adhésif et tampon « POURRI ». Il s’ouvre en déchirant une pochette.</sub></td>
+    <td><img src="docs/screenshots/theme-tableau.png" alt="Thème Tableau"><br><sub><b>Tableau.</b> Le tableau blanc d’origine, feutres, aimants et gribouillis dans les marges. Ardoise et craie la nuit.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/theme-saison-printemps.png" alt="Thème Saison au printemps"></td>

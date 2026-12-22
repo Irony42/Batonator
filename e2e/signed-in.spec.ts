@@ -4,11 +4,14 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { seasonFor, skipNewYearWelcome, THEMES } from './fixtures.ts';
+import { seasonFor, skipNewYearWelcome, skipOpenings, THEMES } from './fixtures.ts';
 
 const BASE = 'http://127.0.0.1:4174';
 
-test.beforeEach(({ page }) => skipNewYearWelcome(page));
+test.beforeEach(async ({ page }) => {
+  await skipNewYearWelcome(page);
+  await skipOpenings(page);
+});
 
 async function signIn(page: Page, testInfo: TestInfo, who: string) {
   const unique = `${testInfo.project.name}-${testInfo.retry}-${testInfo.testId.slice(-8)}`;

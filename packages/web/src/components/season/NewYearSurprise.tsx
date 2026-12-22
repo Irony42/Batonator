@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { setColorMode, useColorModeAttribute, type Theme } from '../../colorMode';
-import { Firework, seeded, useFireworks, useReducedMotion } from './fireworks';
+import { Firework, useFireworks, useReducedMotion } from './fireworks';
+import { seeded } from './seeded';
 
 const LOOKS: { mode: Theme; name: string; line: string }[] = [
   { mode: 'dark', name: 'Minuit doré', line: 'La nuit, l’or et les feux d’artifice' },

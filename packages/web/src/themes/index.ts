@@ -1,11 +1,12 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { syncThemeColor } from '../colorMode';
-import { inSeason, today } from '../season';
+import { inSeason, previewedSeason, seasonOf, today } from '../season';
 import { tableau } from './tableau';
 import { shortways } from './shortways';
 import { arcade } from './arcade';
 import { brutal } from './brutal';
 import { stickers } from './stickers';
+import { saison } from './saison';
 import { pullmoche } from './pullmoche';
 import { nouvelan } from './nouvelan';
 import type { ThemeDef } from './types';
@@ -23,6 +24,7 @@ export const THEMES: readonly ThemeDef[] = [
   arcade,
   brutal,
   stickers,
+  saison,
   pullmoche,
   nouvelan,
 ];
@@ -69,6 +71,11 @@ export function pendingWelcome(date: Date = today()): { theme: ThemeDef; year: n
   return theme ? { theme, year } : null;
 }
 
+/** A theme as worn on that day: one that follows the seasons takes the words and card of its own. */
+export function dressed(theme: ThemeDef, date: Date = today()): ThemeDef {
+  return theme.seasons ? { ...theme, ...theme.seasons[seasonOf(date)] } : theme;
+}
+
 /** The theme chosen in this browser, or the one before it when it is out of season. */
 function chosen(date: Date): ThemeDef {
   const valid = (id: string | null) => {
@@ -80,6 +87,8 @@ function chosen(date: Date): ThemeDef {
 
 function stored(): ThemeDef {
   const date = today();
+  // ?apercu=automne: the Saison theme in autumn, whatever the reader's own.
+  if (previewedSeason()) return saison;
   // In season, everyone wears the seasonal theme until its welcome says whether to keep it.
   return pendingWelcome(date)?.theme ?? chosen(date);
 }
@@ -89,18 +98,29 @@ let current: ThemeDef | null = null;
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
+  if (listeners.size === 0) document.addEventListener('visibilitychange', turn);
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) document.removeEventListener('visibilitychange', turn);
+  };
 }
 
 function snapshot(): ThemeDef {
-  current ??= stored();
+  current ??= dressed(stored());
   return current;
 }
 
 function notify(next: ThemeDef) {
-  current = next;
+  current = dressed(next);
   listeners.forEach((listener) => listener());
+}
+
+/** A tab left open from one season to the next changes when the reader comes back to it. */
+function turn() {
+  if (current?.seasons && document.documentElement.dataset.season !== seasonOf(today())) {
+    notify(current);
+  }
 }
 
 export function chooseTheme(id: string) {
@@ -128,6 +148,7 @@ export function useTheme(): ThemeDef {
   const theme = useSyncExternalStore(subscribe, snapshot);
   useEffect(() => {
     document.documentElement.dataset.style = theme.id;
+    document.documentElement.dataset.season = seasonOf(today());
     syncThemeColor();
   }, [theme]);
   return theme;

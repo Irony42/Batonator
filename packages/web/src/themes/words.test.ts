@@ -3,6 +3,11 @@ import { packProgress } from '../bento';
 import { THEMES, wordsOf } from './index';
 import { ordinal, TABLEAU_WORDS } from './words';
 
+/** Every dictionary: a theme that follows the seasons has four. */
+const DICTIONARIES = THEMES.flatMap((theme) =>
+  theme.seasons ? Object.values(theme.seasons).map((season) => ({ ...theme, ...season })) : [theme],
+);
+
 describe('ordinal', () => {
   it('writes 1er, then 2e, 3e… (#70)', () => {
     expect(ordinal(1)).toBe('1er');
@@ -23,7 +28,7 @@ describe('wordsOf', () => {
   });
 
   it('says the pack is complete instead of « encore 0 », with « 1er » not « 1e » (#70)', () => {
-    for (const theme of THEMES) {
+    for (const theme of DICTIONARIES) {
       const words = wordsOf(theme);
       for (let count = 1; count <= 15; count += 1) {
         const pack = packProgress(count);
@@ -39,7 +44,7 @@ describe('wordsOf', () => {
   });
 
   it('gives every theme a full dictionary', () => {
-    for (const theme of THEMES) {
+    for (const theme of DICTIONARIES) {
       const words = wordsOf(theme);
       for (const key of Object.keys(TABLEAU_WORDS) as (keyof typeof TABLEAU_WORDS)[]) {
         expect(words[key], `${theme.id}.${key}`).toBeTruthy();

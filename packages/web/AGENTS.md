@@ -35,6 +35,12 @@ React 19 + Vite + TanStack Query. Hash routes (`#/`, `#/top`, `#/blague/:id`, `#
   - its assets under `public/brands/<id>/` or fonts from `@fontsource` (licence kept), imported by
     its `index.ts`.
 
+  Saison follows the four seasons (`season.ts`, `data-season` on `<html>`): its CSS, words and card
+  come by season (`ThemeDef.seasons`). Its landscape is in `components/season/SeasonScene.tsx` and
+  `components/season/saison/`: `landscape.ts` paints the valley (in a worker, `painter.ts`),
+  `scene.ts` runs it (`weather.ts`: what falls or flies, `ambience.ts`: sky and lights,
+  `perches.ts`: what settles on the tiles). `?apercu=ete` shows another season.
+
   To add one: its folder, an entry in `THEMES`, its label in `e2e/fixtures.ts` (contrast in light
   and dark). A seasonal theme also goes in the script of `index.html`. `themes/themes.test.ts` and
   the e2e suite fail on a missing step. Respect `prefers-reduced-motion` for any animation.

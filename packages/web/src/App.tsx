@@ -27,6 +27,7 @@ import { UndoToast, type Given } from './components/UndoToast';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { NewYearSky } from './components/season/NewYearSky';
 import { NewYearSurprise } from './components/season/NewYearSurprise';
+import { SeasonScene } from './components/season/SeasonScene';
 
 export function App() {
   const { memberId: pickedId, choose } = useIdentity();
@@ -70,6 +71,7 @@ export function App() {
           )}
           <span className="logo hand">Batonator</span>
           {brand.season && <span className="logo-year">{today().getFullYear()}</span>}
+          {brand.tag && <span className="logo-tag">{brand.tag}</span>}
         </a>
         {identified && (
           <nav className="nav" aria-label="Navigation">
@@ -242,6 +244,7 @@ export function App() {
       )}
 
       {brand.id === 'nouvelan' && <NewYearSky />}
+      {brand.id === 'saison' && <SeasonScene />}
       {identified && welcome && (
         <NewYearSurprise
           year={welcome.year}

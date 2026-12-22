@@ -4,7 +4,7 @@
 import type { RewindCard } from '@batonator/domain';
 import type { Theme } from './colorMode';
 import { ofName, plural } from './format';
-import { THEMES, wordsOf, type ThemeDef } from './themes';
+import { dressed, THEMES, wordsOf, type ThemeDef } from './themes';
 import type { CardBox, CardFont } from './themes/types';
 import { ordinal } from './themes/words';
 
@@ -34,9 +34,9 @@ export function cardFonts(themeId: string): CardFont[] {
   );
 }
 
-/** The theme a card is drawn in; the default one for an id nobody knows. */
+/** The theme a card is drawn in, dressed for the season; the default one for an id nobody knows. */
 export function cardTheme(themeId: string): ThemeDef {
-  return THEMES.find((t) => t.id === themeId) ?? THEMES[0]!;
+  return dressed(THEMES.find((t) => t.id === themeId) ?? THEMES[0]!);
 }
 
 export function cardFileName(card: RewindCard, format: CardFormat): string {

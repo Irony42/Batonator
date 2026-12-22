@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../index.html?raw';
-import { resetTheme, THEMES, useTheme } from './index';
+import { SEASON_NAMES, type SeasonName } from '../season';
+import { dressed, resetTheme, THEMES, useTheme } from './index';
+import type { ThemeDef } from './types';
 
 // A theme lives in its folder, but a few places must follow it: these tests say which one was
 // forgotten.
@@ -41,25 +43,38 @@ describe('the colours of the Rewind card', () => {
     return tokens;
   }
 
-  function tokensOf(id: string, mode: 'light' | 'dark'): Record<string, string> {
+  /** With a season, the tokens of a theme that follows them (Saison). */
+  function tokensOf(id: string, mode: 'light' | 'dark', season?: SeasonName) {
     const base = css('../styles/tokens.css');
     const own = css(`${id}/theme.css`);
     const dark = mode === 'dark';
+    const inSeason = `:root[data-style='${id}'][data-season='${season}']`;
     return {
       ...tokensUnder(base, ':root'),
       ...(dark && tokensUnder(base, ":root[data-theme='dark']")),
       ...tokensUnder(own, `:root[data-style='${id}']`),
       ...(dark && tokensUnder(own, `:root[data-style='${id}'][data-theme='dark']`)),
+      ...(season && tokensUnder(own, inSeason)),
+      ...(season && dark && tokensUnder(own, `${inSeason}[data-theme='dark']`)),
     };
   }
 
   // Gradients or see-through tiles in the CSS: the card flattens them.
   const FLATTENED = ['nouvelan dark panel', 'nouvelan dark badge'];
 
-  for (const theme of THEMES) {
+  const cards = THEMES.flatMap((theme): [string, ThemeDef, SeasonName?][] =>
+    theme.seasons
+      ? SEASON_NAMES.map((season) => [
+          `${theme.label} (${season})`,
+          { ...theme, ...theme.seasons![season] },
+          season,
+        ])
+      : [[theme.label, theme]],
+  );
+  for (const [label, theme, season] of cards) {
     for (const mode of ['light', 'dark'] as const) {
-      it(`are tokens of the ${theme.label} theme, ${mode}`, () => {
-        const tokens = tokensOf(theme.id, mode);
+      it(`are tokens of the ${label} theme, ${mode}`, () => {
+        const tokens = tokensOf(theme.id, mode, season);
         const palette = theme.card[mode];
         expect(normal(palette.ink), 'ink is --ink').toBe(tokens['--ink']);
         expect(normal(palette.soft), 'soft is --ink-soft').toBe(tokens['--ink-soft']);
@@ -71,6 +86,26 @@ describe('the colours of the Rewind card', () => {
       });
     }
   }
+});
+
+it('changes its words, card and tag with the season in the Saison theme', () => {
+  const saison = THEMES.find((t) => t.id === 'saison')!;
+  expect(dressed(saison, new Date(2026, 5, 20))).toMatchObject(saison.seasons!.printemps);
+  expect(dressed(saison, new Date(2026, 5, 21))).toMatchObject(saison.seasons!.ete);
+});
+
+it('turns the season in a tab left open', () => {
+  localStorage.clear();
+  localStorage.setItem('batonator.style', 'saison');
+  vi.setSystemTime(new Date(2026, 11, 20, 18));
+  resetTheme();
+  const { result } = renderHook(() => useTheme());
+  expect(result.current.tag).toBe('Automne');
+
+  vi.setSystemTime(new Date(2026, 11, 21, 9));
+  act(() => void document.dispatchEvent(new Event('visibilitychange')));
+  expect(result.current.tag).toBe('Hiver');
+  expect(document.documentElement.dataset.season).toBe('hiver');
 });
 
 describe('index.html, before the first paint', () => {
@@ -100,11 +135,26 @@ describe('index.html, before the first paint', () => {
     }
   }
 
-  // The first and last day of each month: where a season may start or end.
+  // The first and last day of each month, and around the 20th: where a season may start or end.
   const days = Array.from({ length: 12 }, (_, month) => [
     new Date(2027, month, 1, 0, 30),
+    new Date(2027, month, 19, 12),
+    new Date(2027, month, 20, 12),
+    new Date(2027, month, 21, 12),
+    new Date(2027, month, 22, 12),
     new Date(2027, month + 1, 0, 23, 30),
   ]).flat();
+
+  it('knows the season like the app, all year round', () => {
+    for (const day of days) {
+      vi.setSystemTime(day);
+      store({});
+      firstPaint();
+      const painted = document.documentElement.dataset.season;
+      inApp();
+      expect(painted, day.toDateString()).toBe(document.documentElement.dataset.season);
+    }
+  });
 
   for (const style of [null, ...THEMES.map((t) => t.id)]) {
     it(`picks the app's own theme all year round, ${style ?? 'nothing'} chosen`, () => {
@@ -132,6 +182,19 @@ describe('index.html, before the first paint', () => {
       store({ 'batonator.style': 'arcade' });
       expect(firstPaint()).toBe('nouvelan');
       expect(inApp()).toBe('nouvelan');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it.each(SEASON_NAMES)('previews the Saison theme in %s like the app', (season) => {
+    window.history.replaceState(null, '', `/?apercu=${season}`);
+    try {
+      store({ 'batonator.style': 'arcade' });
+      expect(firstPaint()).toBe('saison');
+      expect(document.documentElement.dataset.season).toBe(season);
+      expect(inApp()).toBe('saison');
+      expect(document.documentElement.dataset.season).toBe(season);
     } finally {
       window.history.replaceState(null, '', '/');
     }

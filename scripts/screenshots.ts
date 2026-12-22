@@ -161,6 +161,17 @@ try {
   ] as const) {
     await shot(await themed(style, scheme, desk), `theme-${style}`, '#/');
   }
+  for (const [season, scheme] of [
+    ['printemps', 'light'],
+    ['ete', 'dark'],
+    ['automne', 'light'],
+    ['hiver', 'dark'],
+  ] as const) {
+    const page = await themed('saison', scheme, { width: 1440, height: 900 });
+    await page.goto(`${BASE}/?apercu=${season}#/`);
+    await page.locator('.scene[data-ready]').waitFor({ state: 'attached' });
+    await shot(page, `theme-saison-${season}`, `?apercu=${season}#/`);
+  }
   await shot(await themed('arcade', 'dark', phone, true), 'mobile-arcade', '#/');
   await shot(await themed('stickers', 'dark', phone, true), 'mobile-stickers', '#/');
 

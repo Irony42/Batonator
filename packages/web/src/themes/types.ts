@@ -1,5 +1,5 @@
 import type { Theme } from '../colorMode';
-import type { Season } from '../season';
+import type { Season, SeasonName } from '../season';
 import type { Words } from './words';
 
 export interface ThemeDef {
@@ -15,6 +15,13 @@ export interface ThemeDef {
    * whether to keep it.
    */
   welcome?: boolean;
+  /**
+   * On offer all year, but dressed for each season: what it changes then. Its CSS follows
+   * `data-season` on <html>.
+   */
+  seasons?: Record<SeasonName, Pick<ThemeDef, 'words' | 'card' | 'tag'>>;
+  /** A word next to the logo: the season's name. */
+  tag?: string;
   /** Logo in the top bar and on the card: a white one, on the theme's own badge colour. */
   logo?: { src: string; alt: string; badge: string };
   /** Only what differs from the default words. */

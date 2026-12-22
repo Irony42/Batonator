@@ -1,6 +1,7 @@
 import { useMemo, type CSSProperties } from 'react';
 import { useColorModeAttribute } from '../../colorMode';
-import { Firework, seeded, useFireworks, useReducedMotion } from './fireworks';
+import { Firework, useFireworks, useReducedMotion } from './fireworks';
+import { seeded } from './seeded';
 
 /**
  * Behind the tiles all January: by night (« Minuit doré ») a starry sky and fireworks, a salvo on

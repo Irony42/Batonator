@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { inSeason, today } from '../season';
+import { inSeason, seasonOf, today } from '../season';
 import {
   offeredThemes,
   chooseTheme,
@@ -35,6 +35,22 @@ describe('seasons', () => {
     expect(inSeason(fêtes, new Date(2026, 11, 24))).toBe(true);
     expect(inSeason(fêtes, new Date(2027, 0, 3))).toBe(true);
     expect(inSeason(fêtes, new Date(2027, 0, 6))).toBe(false);
+  });
+
+  it.each([
+    ['19/03', 'hiver'],
+    ['20/03', 'printemps'],
+    ['20/06', 'printemps'],
+    ['21/06', 'ete'],
+    ['21/09', 'ete'],
+    ['22/09', 'automne'],
+    ['20/12', 'automne'],
+    ['21/12', 'hiver'],
+    ['31/12', 'hiver'],
+    ['01/01', 'hiver'],
+  ])('on %s, the season is %s', (day, season) => {
+    const [date, month] = day.split('/').map(Number);
+    expect(seasonOf(new Date(2026, month! - 1, date))).toBe(season);
   });
 
   it('previews next 1 January with ?apercu=nouvel-an', () => {

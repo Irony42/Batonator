@@ -1,0 +1,1225 @@
+/* Saison: one theme that follows the seasons by itself (data-season on <html>), by day and by
+   night. Behind the page, a painted valley and its weather (components/season/SeasonScene.tsx);
+   here, the page: paper tiles on the landscape, the leader's tile as a window onto the sky, and
+   bâtons cut in what the season offers: stems in blossom, ice lollies, twigs, ski poles.
+   The tiles are nearly opaque and hold the text; nothing moves when less motion is asked. */
+
+:root[data-style='saison'] {
+  --hand: 'Caprasimo', Georgia, serif;
+  --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --title-font: var(--hand);
+  --display-font: var(--hand);
+  --title-weight: 400;
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+  --tile-bg: color-mix(in srgb, var(--surface) 94%, transparent);
+  --tile-ink: var(--ink);
+  --tile-border: 1px solid color-mix(in srgb, var(--surface) 70%, transparent);
+  --tile-radius: 22px;
+  --tile-shadow: 0 1px 2px rgb(var(--shade) / 0.12), 0 18px 40px rgb(var(--shade) / 0.2);
+  --board: var(--surface);
+  --board-frame: var(--line);
+  --hero-border: 0;
+  --rank-bg: var(--tile-bg);
+  --rank-border: var(--tile-border);
+  --streak-bg: var(--tile-bg);
+  --streak-ink: var(--ink);
+  --moment-bg: var(--hero-bg);
+  --moment-ink: var(--hero-ink);
+  --star: var(--marker-red);
+  --bar-fill: linear-gradient(180deg, var(--mat-1), var(--mat-2));
+}
+
+:root[data-style='saison'][data-theme='dark'] {
+  --tile-bg: color-mix(in srgb, var(--surface) 88%, transparent);
+  --tile-border: 1px solid rgb(255 255 255 / 0.1);
+  --tile-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 20px 50px rgb(var(--shade) / 0.5);
+}
+
+/* ---------------------------------------------------------------- spring: cherry trees in blossom */
+
+:root[data-style='saison'][data-season='printemps'] {
+  --bg: #f9e9f0;
+  --surface: #fffafc;
+  --ink: #3b1730;
+  --ink-soft: #6f4a62;
+  --line: #efc9d8;
+  --marker-blue: #38702f;
+  --marker-red: #b3245f;
+  --on-red: #ffffff;
+  --error: #a3141e;
+  --postit: #ffe3ec;
+  --postit-ink: #3b1730;
+  --podium-2: #e4f3d8;
+  --podium-3: #fff2c9;
+  --focus: #b3245f;
+  --hero-bg: #ffc9dc;
+  --hero-ink: #3b1730;
+  --rewind-bg: #38702f;
+  --rewind-ink: #ffffff;
+  --avatar-0: #b3245f;
+  --avatar-1: #38702f;
+  --avatar-2: #7a4a9c;
+  --avatar-3: #a3521a;
+  --avatar-4: #2c6a8a;
+  --avatar-5: #3b1730;
+  --avatar-ink: #ffffff;
+  --shade: 122 48 84;
+  --sky-top: #8fd0f2;
+  --sky-low: #ffe3d3;
+  --title-ink: #a81f58;
+  --title-glow: rgb(255 255 255 / 0.95);
+  --mat-1: #f08cb0;
+  --mat-2: #f6c343;
+  --mat-3: #6aa84f;
+  --mat-4: #ffd9e6;
+  --stick: #5c9a45;
+  --tie: #b3245f;
+}
+
+:root[data-style='saison'][data-season='printemps'][data-theme='dark'] {
+  --bg: #150f2e;
+  --surface: #241a42;
+  --ink: #ffeef5;
+  --ink-soft: #d3b6cf;
+  --line: #5a4180;
+  --marker-blue: #ffd9e6;
+  --marker-red: #ffa6c9;
+  --on-red: #2a0f24;
+  --error: #ffb3a8;
+  --postit: #ffd3e2;
+  --postit-ink: #2a0f24;
+  --podium-2: #d9ecc8;
+  --podium-3: #ffe9b8;
+  --focus: #ffd0e2;
+  --hero-bg: #ffa6c9;
+  --hero-ink: #2a0f24;
+  --rewind-bg: #40235c;
+  --rewind-ink: #ffeef5;
+  --avatar-0: #ffa6c9;
+  --avatar-1: #bfe3a6;
+  --avatar-2: #cdb4ff;
+  --avatar-3: #ffc59a;
+  --avatar-4: #a9d8f0;
+  --avatar-5: #ffe39a;
+  --avatar-ink: #2a0f24;
+  --shade: 8 4 24;
+  --sky-top: #0f0c2b;
+  --sky-low: #a35a7e;
+  --title-ink: #ffd9e7;
+  --title-glow: rgb(255 120 175 / 0.75);
+  --mat-1: #ffb7d2;
+  --mat-2: #ffe08a;
+  --mat-3: #8fc27a;
+  --mat-4: #ffe9f1;
+  --stick: #8fc27a;
+  --tie: #ffa6c9;
+}
+
+/* ---------------------------------------------------------------- summer: full sun */
+
+:root[data-style='saison'][data-season='ete'] {
+  --bg: #d8f1f7;
+  --surface: #fffdf6;
+  --ink: #0b3350;
+  --ink-soft: #3f6075;
+  --line: #bfe0e6;
+  --marker-blue: #0b6a86;
+  --marker-red: #c2391b;
+  --on-red: #ffffff;
+  --error: #a3141e;
+  --postit: #fff0b3;
+  --postit-ink: #0b3350;
+  --podium-2: #d3f0f5;
+  --podium-3: #ffdccb;
+  --focus: #0b6a86;
+  --hero-bg: #ffd24a;
+  --hero-ink: #0b3350;
+  --rewind-bg: #0b6a86;
+  --rewind-ink: #ffffff;
+  --avatar-0: #0b6a86;
+  --avatar-1: #c2391b;
+  --avatar-2: #2f7040;
+  --avatar-3: #8a5a00;
+  --avatar-4: #7a3f8a;
+  --avatar-5: #0b3350;
+  --avatar-ink: #ffffff;
+  --shade: 12 60 90;
+  --sky-top: #1f97e3;
+  --sky-low: #fff0c9;
+  --title-ink: #ffffff;
+  --title-glow: rgb(5 80 140 / 0.55);
+  --mat-1: #ff6f61;
+  --mat-2: #ffb52e;
+  --mat-3: #33b6c9;
+  --mat-4: #ff8fb8;
+  --stick: #d3a263;
+  --tie: #0b6a86;
+}
+
+:root[data-style='saison'][data-season='ete'][data-theme='dark'] {
+  --bg: #071527;
+  --surface: #10262f;
+  --ink: #f3f8e6;
+  --ink-soft: #b3c9b8;
+  --line: #2f5557;
+  --marker-blue: #d8f0e0;
+  --marker-red: #d8f26a;
+  --on-red: #12210a;
+  --error: #ffb3a8;
+  --postit: #f2efb0;
+  --postit-ink: #12210a;
+  --podium-2: #c9ecea;
+  --podium-3: #ffdcb8;
+  --focus: #eaff9a;
+  --hero-bg: #d8f26a;
+  --hero-ink: #12210a;
+  --rewind-bg: #144048;
+  --rewind-ink: #f3f8e6;
+  --avatar-0: #d8f26a;
+  --avatar-1: #ffb59a;
+  --avatar-2: #9fe0d0;
+  --avatar-3: #ffd98a;
+  --avatar-4: #b9c6ff;
+  --avatar-5: #f3f8e6;
+  --avatar-ink: #12210a;
+  --shade: 1 8 18;
+  --sky-top: #050d22;
+  --sky-low: #2f6a6a;
+  --title-ink: #f0ffb0;
+  --title-glow: rgb(190 240 70 / 0.65);
+  --mat-1: #ff8a7a;
+  --mat-2: #ffd36b;
+  --mat-3: #6fdbe0;
+  --mat-4: #ffb0cf;
+  --stick: #cba877;
+  --tie: #d8f26a;
+}
+
+/* ---------------------------------------------------------------- autumn: gold in the woods */
+
+:root[data-style='saison'][data-season='automne'] {
+  --bg: #f9e6c6;
+  --surface: #fffaf0;
+  --ink: #3b1a0a;
+  --ink-soft: #74492e;
+  --line: #e8c795;
+  --marker-blue: #5e2413;
+  --marker-red: #a83a12;
+  --on-red: #ffffff;
+  --error: #a3141e;
+  --postit: #ffe5b0;
+  --postit-ink: #3b1a0a;
+  --podium-2: #eee6c4;
+  --podium-3: #fbd3b4;
+  --focus: #a83a12;
+  --hero-bg: #f3a83c;
+  --hero-ink: #3b1a0a;
+  --rewind-bg: #5e2413;
+  --rewind-ink: #ffeeda;
+  --avatar-0: #a83a12;
+  --avatar-1: #6a5a14;
+  --avatar-2: #7c2338;
+  --avatar-3: #8a4f0c;
+  --avatar-4: #45603a;
+  --avatar-5: #3b1a0a;
+  --avatar-ink: #ffffff;
+  --shade: 98 48 12;
+  --sky-top: #f0b466;
+  --sky-low: #ffe9bd;
+  --title-ink: #8a2a0a;
+  --title-glow: rgb(255 240 205 / 0.95);
+  --mat-1: #e0641c;
+  --mat-2: #e9a21f;
+  --mat-3: #8a3a12;
+  --mat-4: #b8301a;
+  --stick: #7a4a26;
+  --tie: #b8301a;
+}
+
+:root[data-style='saison'][data-season='automne'][data-theme='dark'] {
+  --bg: #150a12;
+  --surface: #2a1517;
+  --ink: #ffeeda;
+  --ink-soft: #dbb596;
+  --line: #6b3a28;
+  --marker-blue: #ffdcb4;
+  --marker-red: #ffa548;
+  --on-red: #2a1005;
+  --error: #ffb3a8;
+  --postit: #ffd9a0;
+  --postit-ink: #2a1005;
+  --podium-2: #e6dcb4;
+  --podium-3: #ffc9a6;
+  --focus: #ffd08a;
+  --hero-bg: #ffa548;
+  --hero-ink: #2a1005;
+  --rewind-bg: #4f2412;
+  --rewind-ink: #ffeeda;
+  --avatar-0: #ffa548;
+  --avatar-1: #e8d27a;
+  --avatar-2: #ffb0a0;
+  --avatar-3: #ffcf9a;
+  --avatar-4: #c4d89a;
+  --avatar-5: #ffeeda;
+  --avatar-ink: #2a1005;
+  --shade: 12 3 6;
+  --sky-top: #180b1c;
+  --sky-low: #a8481f;
+  --title-ink: #ffd7a0;
+  --title-glow: rgb(255 120 30 / 0.75);
+  --mat-1: #ff8a35;
+  --mat-2: #ffc04d;
+  --mat-3: #a84a1c;
+  --mat-4: #ff6a45;
+  --stick: #c98f5c;
+  --tie: #ff7a45;
+}
+
+/* ---------------------------------------------------------------- winter: frost and northern lights */
+
+:root[data-style='saison'][data-season='hiver'] {
+  --bg: #e3eef7;
+  --surface: #fbfdff;
+  --ink: #12304a;
+  --ink-soft: #48667f;
+  --line: #c3d8e8;
+  --marker-blue: #1d4e74;
+  --marker-red: #b3202a;
+  --on-red: #ffffff;
+  --error: #a3141e;
+  --postit: #e2f0fb;
+  --postit-ink: #12304a;
+  --podium-2: #e6e6f8;
+  --podium-3: #ffe2dc;
+  --focus: #1d4e74;
+  --hero-bg: #c4e0f4;
+  --hero-ink: #12304a;
+  --rewind-bg: #1d4e74;
+  --rewind-ink: #ffffff;
+  --avatar-0: #1d4e74;
+  --avatar-1: #b3202a;
+  --avatar-2: #2c6a5c;
+  --avatar-3: #6a4a9c;
+  --avatar-4: #7a5020;
+  --avatar-5: #12304a;
+  --avatar-ink: #ffffff;
+  --shade: 30 70 110;
+  --sky-top: #a8c8e6;
+  --sky-low: #fdeee6;
+  --title-ink: #17466c;
+  --title-glow: rgb(255 255 255 / 0.95);
+  --mat-1: #1d2f40;
+  --mat-2: #7fb4d8;
+  --mat-3: #b3202a;
+  --mat-4: #ffffff;
+  --stick: #6f8ca4;
+  --tie: #d02833;
+}
+
+:root[data-style='saison'][data-season='hiver'][data-theme='dark'] {
+  --bg: #050d1e;
+  --surface: #0e2238;
+  --ink: #eaf6ff;
+  --ink-soft: #a9c5d9;
+  --line: #2c5270;
+  --marker-blue: #d5ecfb;
+  --marker-red: #7df0c4;
+  --on-red: #04231c;
+  --error: #ffb3a8;
+  --postit: #d5ecfb;
+  --postit-ink: #04231c;
+  --podium-2: #dcdcf8;
+  --podium-3: #ffdccf;
+  --focus: #b8ffe4;
+  --hero-bg: #7df0c4;
+  --hero-ink: #04231c;
+  --rewind-bg: #123f57;
+  --rewind-ink: #eaf6ff;
+  --avatar-0: #7df0c4;
+  --avatar-1: #ffb4b4;
+  --avatar-2: #a9d6ff;
+  --avatar-3: #cdb9ff;
+  --avatar-4: #ffd9a0;
+  --avatar-5: #eaf6ff;
+  --avatar-ink: #04231c;
+  --shade: 0 4 14;
+  --sky-top: #040a1a;
+  --sky-low: #1f5470;
+  --title-ink: #d8fff0;
+  --title-glow: rgb(70 240 180 / 0.7);
+  --mat-1: #eaf6ff;
+  --mat-2: #7fc4ee;
+  --mat-3: #ff8a8a;
+  --mat-4: #ffffff;
+  --stick: #9fc0d8;
+  --tie: #ff7a7a;
+}
+
+/* ================================================================ the valley */
+
+:root[data-style='saison'] body {
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-low) 62%, var(--bg)) fixed var(--bg);
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.scene[data-ready] {
+  opacity: 1;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-far,
+.scene-near {
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+/* The gust blows in front of the page. */
+.scene-front {
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.materials {
+  position: absolute;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-ready] {
+    transition: opacity 0.35s ease-out;
+  }
+}
+
+/* ---------------------------------------------------------------- the season's name */
+
+.season-title {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 20px 16vh;
+  text-align: center;
+  pointer-events: none;
+  color: var(--title-ink);
+}
+
+.season-title p {
+  margin: 0;
+}
+
+.season-name {
+  font: 400 clamp(2.4rem, 13vw, 11rem) / 1 var(--hand);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-shadow:
+    0 0 14px var(--title-glow),
+    0 0 60px var(--title-glow),
+    0 4px 0 rgb(var(--shade) / 0.18);
+}
+
+.season-name span {
+  display: inline-block;
+  animation: sa-letter 0.75s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.08s + var(--i) * 0.045s) both;
+}
+
+.season-saying {
+  max-width: 34rem;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 clamp(1rem, 2.2vw, 1.3rem) / 1.35 var(--sans);
+  box-shadow: 0 8px 26px rgb(var(--shade) / 0.25);
+  animation: sa-saying 0.6s ease-out 0.45s both;
+}
+
+.season-title.is-leaving {
+  animation: sa-leave 0.55s ease-in both;
+}
+
+@keyframes sa-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.55em) rotate(14deg) scale(0.6);
+  }
+  55% {
+    opacity: 1;
+  }
+}
+
+@keyframes sa-saying {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes sa-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-9vh) scale(1.06);
+    filter: blur(8px);
+  }
+}
+
+/* The page steps aside while the season turns, then the tiles rise one after the other. */
+:root[data-style='saison'][data-opening] .app {
+  pointer-events: none;
+}
+
+:root[data-style='saison'][data-opening] :is(.topbar, .content, .footer, .badge-toast-zone) {
+  opacity: 0;
+}
+
+:root[data-style='saison'][data-opening] :is(.tile, .panel, .topbar, .footer, .edge *) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Opacity only for the bar: a transform would move the fixed give button inside it. */
+  :root[data-style='saison'] :is(.topbar, .footer) {
+    animation: sa-fade 0.6s ease-out backwards;
+  }
+
+  :root[data-style='saison'] :is(.bento > .tile, .content > .panel) {
+    animation: sa-rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.05) backwards;
+  }
+
+  :root[data-style='saison'] .bento > .tile:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  :root[data-style='saison'] .bento > .tile:nth-child(4) {
+    animation-delay: 0.16s;
+  }
+
+  :root[data-style='saison'] .bento > .tile:nth-child(5) {
+    animation-delay: 0.24s;
+  }
+
+  :root[data-style='saison'] .bento > .tile:nth-child(6) {
+    animation-delay: 0.32s;
+  }
+
+  :root[data-style='saison'] .bento > .tile:nth-child(7) {
+    animation-delay: 0.4s;
+  }
+}
+
+@keyframes sa-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(46px) scale(0.97);
+  }
+}
+
+/* ---------------------------------------------------------------- what settles on the tiles */
+
+/* In the page's coordinates, over the tiles (saison/perches.ts). */
+.edges {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+:root[data-opening] .edges {
+  visibility: hidden;
+}
+
+.edge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 46px;
+}
+
+.edge > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.edge-grow {
+  transform-origin: 0 0;
+}
+
+.edge-snow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.edge-ice {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.perched {
+  position: absolute;
+  background: center / contain no-repeat;
+}
+
+.critter {
+  position: absolute;
+  bottom: 19px;
+  left: 0;
+}
+
+.critter-body {
+  display: block;
+}
+
+.critter svg {
+  display: block;
+}
+
+.critter-printemps {
+  left: 62%;
+}
+
+.critter-ete {
+  left: 46%;
+}
+
+.critter-automne {
+  left: 55%;
+}
+
+.critter-hiver {
+  left: 70%;
+  bottom: 26px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edge-grow {
+    animation: sa-grow 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.9s + var(--order)) backwards;
+  }
+
+  .edge-snow {
+    animation: sa-snow 1.1s cubic-bezier(0.2, 1.2, 0.4, 1) 1s backwards;
+  }
+
+  .edge-ice {
+    animation: sa-ice 1.8s ease-out calc(1.2s + var(--order)) backwards;
+  }
+
+  .perched {
+    animation: sa-fade 0.5s ease-out backwards;
+    transition: rotate 0.7s ease-out;
+  }
+
+  .critter {
+    animation: sa-fade 0.6s ease-out 2.2s backwards;
+  }
+
+  /* The snail and the hedgehog take a walk; the ladybird hurries; the robin hops. */
+  .critter-printemps {
+    animation:
+      sa-fade 0.6s ease-out 2.2s backwards,
+      sa-walk 160s linear 2.2s infinite;
+  }
+
+  .critter-ete {
+    animation:
+      sa-fade 0.6s ease-out 2.2s backwards,
+      sa-walk 40s ease-in-out 2.2s infinite;
+  }
+
+  .critter-automne {
+    animation:
+      sa-fade 0.6s ease-out 2.2s backwards,
+      sa-walk 56s ease-in-out 2.2s infinite;
+  }
+
+  .critter-printemps .critter-body {
+    animation: sa-stretch 2.4s ease-in-out infinite;
+    transform-origin: 0 100%;
+  }
+
+  .critter-automne .critter-body {
+    animation: sa-waddle 0.5s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
+  }
+
+  .critter-hiver .critter-body {
+    animation: sa-hop 7s ease-in-out 3s infinite;
+    transform-origin: 50% 100%;
+  }
+}
+
+@keyframes sa-grow {
+  from {
+    transform: scale(0) rotate(-30deg);
+  }
+}
+
+@keyframes sa-snow {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+
+@keyframes sa-ice {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* There, then back: it turns round first. */
+@keyframes sa-walk {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  48% {
+    transform: translateX(var(--walk));
+  }
+  50% {
+    transform: translateX(var(--walk)) scaleX(-1);
+  }
+  98% {
+    transform: translateX(0) scaleX(-1);
+  }
+}
+
+@keyframes sa-stretch {
+  50% {
+    transform: scaleX(1.07);
+  }
+}
+
+@keyframes sa-waddle {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg) translateY(-0.6px);
+  }
+}
+
+@keyframes sa-hop {
+  0%,
+  40%,
+  52%,
+  64%,
+  100% {
+    transform: translate(0, 0);
+  }
+  46% {
+    transform: translate(6px, -9px) rotate(-6deg);
+  }
+  58% {
+    transform: translate(3px, -7px) rotate(4deg);
+  }
+  80% {
+    transform: rotate(14deg);
+  }
+  84% {
+    transform: rotate(0);
+  }
+  88% {
+    transform: rotate(14deg);
+  }
+}
+
+/* ================================================================ the page */
+
+:root[data-style='saison'] .app {
+  /* No tilted tile here: clipping would only cut the shadows, with a line down the valley. */
+  overflow-x: visible;
+  /* The valley shows under the page once it is read. */
+  padding-bottom: 30vh;
+}
+
+:root[data-style='saison'] .topbar {
+  margin-top: 28px;
+  margin-bottom: 30px;
+  padding: 10px 12px 10px 22px;
+  border: var(--tile-border);
+  border-radius: 20px;
+  /* No backdrop-filter: it would become the containing block of the fixed give button. */
+  background: var(--tile-bg);
+  box-shadow: var(--tile-shadow);
+}
+
+:root[data-style='saison'] .bento {
+  gap: 30px 22px;
+}
+
+:root[data-style='saison'] .logo {
+  font: 400 2rem/1 var(--hand);
+  color: var(--ink);
+}
+
+.logo-tag {
+  display: none;
+}
+
+:root[data-style='saison'] .logo-tag {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--rewind-bg);
+  color: var(--rewind-ink);
+  font: 700 0.78rem/1 var(--sans);
+}
+
+:root[data-style='saison'] .nav a[aria-current='page'] {
+  border-bottom-color: var(--marker-red);
+}
+
+:root[data-style='saison'] .footer {
+  margin-top: 30px;
+  padding: 10px 18px;
+  border: var(--tile-border);
+  border-radius: 18px;
+  background: var(--tile-bg);
+}
+
+:root[data-style='saison'] .panel {
+  border: var(--tile-border);
+  border-radius: var(--radius-l);
+  background: var(--tile-bg);
+  box-shadow: var(--tile-shadow);
+}
+
+:root[data-style='saison'] :is(.panel, .rewind-share) .panel {
+  box-shadow: none;
+  border-color: var(--line);
+}
+
+:root[data-style='saison'] :is(.content > .muted, .stack > .back, .rewind-owner) {
+  width: fit-content;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+:root[data-style='saison'] .tile {
+  padding: 24px 22px 20px;
+}
+
+:root[data-style='saison'] .tile-title {
+  font-size: 1.55rem;
+}
+
+:root[data-style='saison'] .tile-kicker {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 1;
+}
+
+:root[data-style='saison'] .rewind-share {
+  padding: 14px 18px;
+  border: var(--tile-border);
+  border-radius: var(--radius-l);
+  background: var(--tile-bg);
+}
+
+/* ---------------------------------------------------------------- buttons and chips */
+
+/* Where the usual focus ring would melt into the tile. */
+:root[data-style='saison'] .tile-rewind :focus-visible {
+  outline-color: var(--rewind-ink);
+}
+
+:root[data-style='saison'] .moment :focus-visible {
+  outline-color: var(--moment-ink);
+}
+
+:root[data-style='saison'] .btn {
+  font-weight: 700;
+}
+
+:root[data-style='saison'] .btn-red {
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--marker-red) 32%, transparent);
+}
+
+/* On its own colour, the usual button would vanish. */
+:root[data-style='saison'] .moment .btn-red {
+  background: var(--moment-ink);
+  color: var(--moment-bg);
+  box-shadow: none;
+}
+
+:root[data-style='saison'] :is(.chip[aria-pressed='true'], .tab-on) {
+  border-color: var(--marker-red);
+  background: var(--marker-red);
+  color: var(--on-red);
+}
+
+:root[data-style='saison'] .who-option:has(input:checked) {
+  border-color: var(--marker-red);
+  background: var(--marker-red);
+  color: var(--on-red);
+}
+
+/* ---------------------------------------------------------------- the leader: a window on the sky */
+
+:root[data-style='saison'] .tile-hero {
+  position: relative;
+  border-radius: 26px;
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--hero-bg) 74%, transparent),
+      color-mix(in srgb, var(--hero-bg) 90%, transparent)
+    )
+    padding-box;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    inset 0 1px 30px rgb(255 255 255 / 0.4),
+    0 22px 46px rgb(var(--shade) / 0.26);
+}
+
+/* By night the window is dark, lit from the edge. */
+:root[data-style='saison'][data-theme='dark'] .tile-hero {
+  color: var(--ink);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 66%, transparent),
+    color-mix(in srgb, var(--surface) 88%, transparent)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--hero-bg) 55%, transparent),
+    inset 0 0 44px color-mix(in srgb, var(--hero-bg) 13%, transparent),
+    0 0 50px color-mix(in srgb, var(--hero-bg) 16%, transparent),
+    0 24px 60px rgb(var(--shade) / 0.5);
+}
+
+:root[data-style='saison'] .hero-name {
+  font-size: clamp(3rem, 7.4vw, 5.2rem);
+  font-weight: 400;
+}
+
+:root[data-style='saison'][data-theme='dark'] :is(.hero-name, .streak-value strong) {
+  color: var(--hero-bg);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--hero-bg) 45%, transparent);
+}
+
+:root[data-style='saison'] :is(.hero-count strong, .board-count, .streak-value strong) {
+  font-weight: 400;
+}
+
+:root[data-style='saison'] .hero-tally {
+  justify-content: center;
+  padding: 22px 12px 10px;
+}
+
+/* ---------------------------------------------------------------- the bâtons */
+
+:root[data-style='saison'] .tally-stroke {
+  stroke: var(--stick);
+  stroke-width: 2.4;
+}
+
+:root[data-style='saison'] .tally-cross {
+  stroke: var(--tie);
+  stroke-width: 3;
+}
+
+/* Stems in blossom, tied with a ribbon. */
+:root[data-style='saison'][data-season='printemps'] .tally-stroke:not(.tally-cross) {
+  stroke-width: 1.9;
+  marker-start: url('#saison-fleur');
+}
+
+/* Ice lollies, four flavours, and a straw. */
+:root[data-style='saison'][data-season='ete'] .tally-stroke:not(.tally-cross) {
+  stroke-width: 2.2;
+  marker-start: url('#saison-glace-1');
+}
+
+:root[data-style='saison'][data-season='ete'] .tally-stroke:not(.tally-cross):nth-of-type(2) {
+  marker-start: url('#saison-glace-2');
+}
+
+:root[data-style='saison'][data-season='ete'] .tally-stroke:not(.tally-cross):nth-of-type(3) {
+  marker-start: url('#saison-glace-3');
+}
+
+:root[data-style='saison'][data-season='ete'] .tally-stroke:not(.tally-cross):nth-of-type(4) {
+  marker-start: url('#saison-glace-4');
+}
+
+/* Twigs with their last leaf. */
+:root[data-style='saison'][data-season='automne'] .tally-stroke:not(.tally-cross) {
+  stroke-width: 2;
+  marker-start: url('#saison-feuille-1');
+}
+
+:root[data-style='saison'][data-season='automne']
+  .tally-stroke:not(.tally-cross):nth-of-type(even) {
+  marker-start: url('#saison-feuille-2');
+}
+
+/* Ski poles, and a ski across. */
+:root[data-style='saison'][data-season='hiver'] .tally-stroke:not(.tally-cross) {
+  stroke-width: 1.6;
+  marker-start: url('#saison-poignee');
+  marker-end: url('#saison-rondelle');
+}
+
+:root[data-style='saison'][data-season='hiver'] .tally-cross {
+  stroke-width: 3.6;
+}
+
+:root[data-style='saison'] .pack-dots span {
+  width: 24px;
+  height: 8px;
+  border: 0;
+  background: color-mix(in srgb, currentColor 24%, transparent);
+  opacity: 1;
+}
+
+:root[data-style='saison'] .pack-dots .on {
+  background: currentColor;
+}
+
+:root[data-style='saison'][data-theme='dark'] .pack-dots .on {
+  background: var(--hero-bg);
+}
+
+/* ---------------------------------------------------------------- the ranking */
+
+:root[data-style='saison'] .board-row {
+  border-top: 1px solid var(--line);
+}
+
+:root[data-style='saison'] .board li:first-child .board-row,
+:root[data-style='saison'] .board > .board-row:first-child {
+  border-top: 0;
+}
+
+:root[data-style='saison'] .board-name {
+  font-size: 1.4rem;
+}
+
+:root[data-style='saison'] .board-count {
+  color: var(--ink);
+}
+
+:root[data-style='saison'] .board-row.is-me {
+  border-left: 0;
+  padding-left: 10px;
+  border-radius: 14px;
+}
+
+:root[data-style='saison'] .me-tag {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+:root[data-style='saison'] .board-give {
+  border: 1.5px solid color-mix(in srgb, var(--marker-red) 60%, transparent);
+}
+
+:root[data-style='saison'] .feed-item:hover {
+  background: color-mix(in srgb, var(--marker-red) 9%, transparent);
+}
+
+:root[data-style='saison'] .feed-quote {
+  font-style: normal;
+  font-weight: 500;
+}
+
+:root[data-style='saison'] :is(.feed-item, .member-joke) {
+  border-radius: var(--radius-m);
+}
+
+/* ---------------------------------------------------------------- the streak, one shape a season */
+
+:root[data-style='saison'] .streak-dots {
+  gap: 7px;
+}
+
+:root[data-style='saison'] .streak-dots span {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  opacity: 1;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+:root[data-style='saison'] .streak-dots .on {
+  background: var(--marker-red);
+}
+
+:root[data-style='saison'][data-season='printemps'] {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cg id='p'%3E%3Cpath id='a' d='M0-2C-5-5-4-11-1-11L0-9.500 1-11C4-11 5-5 0-2z'/%3E%3Cuse href='%23a' transform='rotate(72)'/%3E%3Cuse href='%23a' transform='rotate(144)'/%3E%3Cuse href='%23a' transform='rotate(216)'/%3E%3Cuse href='%23a' transform='rotate(288)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-style='saison'][data-season='ete'] {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Ccircle r='5.200'/%3E%3Cpath d='M0-8V-11M0 8V11M8 0H11M-8 0H-11M5.700 5.700L7.800 7.800M-5.700-5.700L-7.800-7.800M5.700-5.700L7.800-7.800M-5.700 5.700L-7.800 7.800' stroke='%23000' stroke-width='2.200' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+:root[data-style='saison'][data-season='automne'] {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11L2-7 4.500-8 4-3 9-6 8-3 11-1 6 1.500 7 4 .8 3.600 1.400 11H-.4L-.8 3.600-7 4-6 1.500-11-1-8-3-9-6-4-3-4.500-8-2-7z'/%3E%3C/svg%3E");
+}
+
+:root[data-style='saison'][data-season='hiver'] {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-10.500V10.500M-9.100-5.200L9.100 5.200M-9.100 5.200L9.100-5.200M-3-9.500L0-6.500 3-9.500M-3 9.500L0 6.500 3 9.500M-9.700-2.200L-5.600-3.200-6.700-7.300M9.700 2.200L5.600 3.200 6.700 7.300M-9.700 2.200L-5.600 3.200-6.700 7.300M9.700-2.200L5.600-3.200 6.700-7.300' fill='none' stroke='%23000' stroke-width='1.900' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='saison'] .streak-dots .on {
+    animation: sa-mark 5s ease-in-out infinite;
+  }
+
+  :root[data-style='saison'] .streak-dots .on:nth-child(even) {
+    animation-delay: -2.5s;
+  }
+}
+
+@keyframes sa-mark {
+  50% {
+    transform: translateY(-2px) rotate(24deg);
+  }
+}
+
+/* ---------------------------------------------------------------- rewind, post-its, dialogs */
+
+:root[data-style='saison'] .tile-rewind {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--rewind-bg);
+}
+
+:root[data-style='saison'] .tile-cta {
+  gap: 6px;
+}
+
+/* The season's mark, large, in the corner. */
+:root[data-style='saison'] .tile-rewind::after {
+  content: '';
+  position: absolute;
+  right: -34px;
+  bottom: -38px;
+  z-index: -1;
+  width: 168px;
+  height: 168px;
+  background: rgb(255 255 255 / 0.13);
+  mask: var(--mark) center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style='saison'] .tile-rewind::after {
+    animation: sa-turn 60s linear infinite;
+  }
+}
+
+@keyframes sa-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+:root[data-style='saison'] .postit {
+  border-radius: var(--radius-m);
+}
+
+:root[data-style='saison'] .dialog {
+  border: var(--tile-border);
+  border-radius: var(--radius-l);
+  box-shadow: 0 30px 80px rgb(var(--shade) / 0.5);
+}
+
+:root[data-style='saison'] .dialog::backdrop {
+  background: rgb(var(--shade) / 0.5);
+}
+
+:root[data-style='saison'] .moment-confetti span {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: var(--mat-1);
+  mask: var(--mark) center / contain no-repeat;
+}
+
+:root[data-style='saison'] .moment-confetti span:nth-child(3n) {
+  background: var(--mat-2);
+}
+
+:root[data-style='saison'] .moment-confetti span:nth-child(3n + 1) {
+  background: var(--mat-4);
+}
+
+/* Rewind slides: the season's own colours, taken from its avatars. */
+:root[data-style='saison'] .deck,
+:root[data-style='saison'] .deck.tone-0 {
+  --tone: var(--avatar-0);
+}
+
+:root[data-style='saison'] .deck.tone-1 {
+  --tone: var(--avatar-1);
+}
+
+:root[data-style='saison'] .deck.tone-2 {
+  --tone: var(--avatar-2);
+}
+
+:root[data-style='saison'] .deck.tone-3 {
+  --tone: var(--avatar-3);
+}
+
+:root[data-style='saison'] .deck.tone-4 {
+  --tone: var(--avatar-4);
+}
+
+@media (max-width: 900px) {
+  :root[data-style='saison'] .bento {
+    gap: 28px 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root[data-style='saison'] .topbar {
+    margin-top: 24px;
+    padding: 8px 10px 4px 14px;
+  }
+
+  :root[data-style='saison'] .logo {
+    font-size: 1.5rem;
+  }
+
+  :root[data-style='saison'] .logo-tag {
+    display: none;
+  }
+
+  :root[data-style='saison'] .tile {
+    padding: 20px 16px 16px;
+  }
+}

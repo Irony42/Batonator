@@ -50,6 +50,7 @@ export const THEMES = [
   'Arcade néon',
   'Néo-brutal',
   'Album de stickers',
+  'Saison',
   'Pull moche',
 ];
 

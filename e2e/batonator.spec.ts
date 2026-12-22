@@ -488,11 +488,12 @@ test('puts the member title under the back link in every theme (#80)', async ({ 
   await expect(picker.getByRole('button')).toHaveText(THEMES);
   for (const theme of THEMES) {
     await picker.getByRole('button', { name: theme }).click();
-    const link = (await back.boundingBox())!;
-    const heading = (await title.boundingBox())!;
-    expect(heading.y, `${theme}: the title starts below the back link`).toBeGreaterThanOrEqual(
-      link.y + link.height - 1,
+    // Read together: a theme may still be moving its page in.
+    const gap = await title.evaluate(
+      (heading, link) => heading.getBoundingClientRect().top - link!.getBoundingClientRect().bottom,
+      await back.elementHandle(),
     );
+    expect(gap, `${theme}: the title starts below the back link`).toBeGreaterThanOrEqual(-1);
   }
 });
 
@@ -505,6 +506,8 @@ for (const theme of THEMES) {
     await seasonFor(page, theme);
     await openAs(page, alex.id);
     await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    // Saison's page steps aside while the season turns: its settled page is what is read.
+    if (theme === 'Saison') await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       for (const path of [

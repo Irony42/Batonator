@@ -3,6 +3,25 @@
 Les changements visibles de Batonator, version par version. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numéros en [SemVer](https://semver.org/lang/fr/).
 
+## [1.16.0] — 2026-12-22
+
+La version « Quatre saisons ».
+
+### Ajouté
+
+- **Thème Saison** : un seul thème qui suit les saisons tout seul. Derrière le tableau, la même
+  vallée peinte change au printemps, en été, en automne et en hiver, le jour (mode clair) et la
+  nuit (mode sombre) : cerisiers en fleurs et lanternes, papillons et lucioles, feuilles mortes et
+  citrouilles, neige et aurore boréale.
+- **La saison arrive** : à l’ouverture, la vallée de la saison passée laisse place à celle du jour,
+  dans un coup de vent, sous le nom de la saison et le dicton du mois. Un clic, une touche ou la
+  molette et le tableau est là. L’ouverture est plus courte à partir de la deuxième de la journée.
+- Les tuiles vivent avec elle : pâquerettes, coquelicots, champignons ou neige et glaçons poussent
+  dessus, les feuilles s’y posent et s’envolent sous la souris, et quelqu’un habite le classement.
+- À chaque saison ses mots, sa carte de Rewind et ses bâtons : tiges en fleurs, glaces à l’eau,
+  brindilles, bâtons de ski. Rien ne bouge si le système demande moins d’animations.
+- `?apercu=printemps`, `ete`, `automne` ou `hiver` dans l’adresse montre une autre saison.
+
 ## [1.15.0] — 2026-12-17
 
 La version « Bonne année ».

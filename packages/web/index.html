@@ -19,11 +19,28 @@
         document.documentElement.dataset.theme = theme;
         try {
           var style = localStorage.getItem('batonator.style');
-          // Today, or next 1 January with ?apercu=nouvel-an (src/season.ts).
+          // Today, or the day to preview: next 1 January with ?apercu=nouvel-an, the first day of a
+          // season with ?apercu=printemps, ete, automne or hiver (src/season.ts).
           var day = new Date();
           if (location.search.indexOf('apercu=nouvel-an') !== -1 && day.getMonth() !== 0) {
             day = new Date(day.getFullYear() + 1, 0, 1, 9);
           }
+          var starts = { printemps: 320, ete: 621, automne: 922, hiver: 1221 };
+          var asked = (/[?&]apercu=([^&]*)/.exec(location.search) || [])[1];
+          var previewed = Object.prototype.hasOwnProperty.call(starts, asked);
+          if (previewed) {
+            day = new Date(
+              day.getFullYear(),
+              Math.floor(starts[asked] / 100) - 1,
+              starts[asked] % 100,
+              9,
+            );
+          }
+          // The season of the year, for the Saison theme.
+          var date = (day.getMonth() + 1) * 100 + day.getDate();
+          var season = 'hiver';
+          for (var name in starts) if (date >= starts[name]) season = name;
+          document.documentElement.dataset.season = season;
           // Seasonal themes (src/themes/index.ts) by month: out of season, the theme from before.
           var seasons = { pullmoche: 11, nouvelan: 0 };
           if (style in seasons && seasons[style] !== day.getMonth())
@@ -36,6 +53,7 @@
           ) {
             style = 'nouvelan';
           }
+          if (previewed) style = 'saison';
           if (style) document.documentElement.dataset.style = style;
         } catch (e) {}
       })();

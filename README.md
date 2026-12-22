@@ -28,7 +28,7 @@ cinquième barrant les quatre autres. Batonator garde le rituel et l’emmène p
 
 Une seule règle : **on rit des blagues, pas des personnes.**
 
-## Six thèmes, un seul tableau
+## Sept thèmes, un seul tableau
 
 Chacun choisit son thème en bas de page, en clair ou en sombre. Les écrans restent les mêmes ; ce
 qui change, ce sont les couleurs, les polices, le décor… et le vocabulaire.
@@ -41,6 +41,17 @@ qui change, ce sont les couleurs, les polices, le décor… et le vocabulaire.
   <tr>
     <td><img src="docs/screenshots/theme-stickers.png" alt="Thème Album de stickers"><br><sub><b>Album de stickers.</b> La porte du frigo de l’équipe : autocollants, ruban adhésif et tampon « POURRI ».</sub></td>
     <td><img src="docs/screenshots/theme-tableau.png" alt="Thème Tableau"><br><sub><b>Tableau.</b> Le tableau blanc d’origine, feutres et écriture à la main. Ardoise anthracite la nuit.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-saison-printemps.png" alt="Thème Saison au printemps"></td>
+    <td><img src="docs/screenshots/theme-saison-ete.png" alt="Thème Saison en été, la nuit"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-saison-automne.png" alt="Thème Saison en automne"></td>
+    <td><img src="docs/screenshots/theme-saison-hiver.png" alt="Thème Saison en hiver, la nuit"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><sub><b>Saison.</b> Une même vallée peinte, quatre saisons, le jour et la nuit : elle change toute seule. Cerisiers, lucioles, feuilles mortes ou aurore boréale, et des bâtons en fleurs, en glaces à l’eau, en brindilles ou en bâtons de ski. Pour voir les autres saisons : <code>?apercu=printemps</code>, <code>ete</code>, <code>automne</code> ou <code>hiver</code>.</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="docs/screenshots/theme-pullmoche.png" alt="Thème Pull moche"><br><sub><b>Pull moche, en décembre seulement.</b> Le pull de Noël du bureau : tuiles tricotées, bandeau de sapins, neige, bâtons en sucres d’orge, « Hotte pleine ! » au cinquième bâton.</sub></td>
@@ -95,7 +106,7 @@ dossier : du CSS, un petit dictionnaire de mots et sa carte de Rewind (voir `pac
 | 🏆 **Top 10**              | Les plus pourries et les meilleures : podium, moyenne bayésienne, au moins 4 votes, par période.                                    |
 | 🔁 **Rewind**              | Récap du mois (court) et de l’année (complet).                                                                                      |
 | 📊 **Stats et calendrier** | Un carré par jour, par jour de la semaine et par heure, pour l’équipe ou une personne.                                              |
-| 🎨 **Thèmes**              | Tableau, Arcade néon, Néo-brutal, Album de stickers, Pull moche (en décembre), Shortways. Chacun en clair et en sombre.             |
+| 🎨 **Thèmes**              | Tableau, Arcade néon, Néo-brutal, Album de stickers, Saison, Pull moche (en décembre), Shortways. Chacun en clair et en sombre.     |
 | 📤 **Export CSV**          | Tous les bâtons, prêts pour Excel (UTF-8, `;`, virgule décimale).                                                                   |
 | 🛡️ **Garde-fous**          | 5 bâtons donnés par jour, 2 sur une même personne, 3 reçus au maximum. On rit, on n’accable pas.                                    |
 | ♿ **Accessible**          | Navigable au clavier, lisible au lecteur d’écran, contraste vérifié dans chaque thème, animations coupées si le système le demande. |

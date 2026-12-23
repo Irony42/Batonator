@@ -118,7 +118,10 @@ for (const theme of THEMES) {
     await page.goto(`${BASE}/`);
     await page.getByLabel('Nouveau dans l’équipe ? Ton prénom').fill(me.name);
     await page.getByRole('button', { name: 'Rejoindre l’équipe' }).click();
-    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    await page
+      .getByRole('group', { name: 'Thème', exact: true })
+      .getByRole('button', { name: theme })
+      .click();
     await expect(page.getByRole('link', { name: 'Se déconnecter' })).toBeVisible();
 
     const header = page.locator('header.topbar');

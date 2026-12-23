@@ -458,7 +458,7 @@ test('shows the Shortways logo with its theme', async ({ page, team }) => {
   const alex = await team.join('Alex');
   await openAs(page, alex.id);
   await page
-    .getByRole('group', { name: 'Thème' })
+    .getByRole('group', { name: 'Thème', exact: true })
     .getByRole('button', { name: 'Shortways' })
     .click();
   await expect(page.getByRole('img', { name: 'Shortways' })).toBeVisible();
@@ -486,7 +486,7 @@ test('puts the member title under the back link in every theme (#80)', async ({ 
   await openAs(page, alex.id, `/#/membre/${alex.id}`);
   const back = page.getByRole('link', { name: '← Tableau' });
   const title = page.getByRole('heading', { level: 1, name: /Tes blagues/ });
-  const picker = page.getByRole('group', { name: 'Thème' });
+  const picker = page.getByRole('group', { name: 'Thème', exact: true });
   await expect(picker.getByRole('button')).toHaveText(THEMES);
   for (const theme of THEMES) {
     await picker.getByRole('button', { name: theme }).click();
@@ -507,7 +507,10 @@ for (const theme of THEMES) {
     const baton = await team.give(alex.id, sam.id, `blague du thème ${theme}`);
     await seasonFor(page, theme);
     await openAs(page, alex.id);
-    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    await page
+      .getByRole('group', { name: 'Thème', exact: true })
+      .getByRole('button', { name: theme })
+      .click();
     // Openings and entrances move and fade: the settled page is what is read.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const scheme of ['light', 'dark'] as const) {
@@ -541,7 +544,10 @@ for (const theme of THEMES) {
     await seasonFor(page, theme);
     await page.setViewportSize({ width: page.viewportSize()!.width, height: 520 });
     await openAs(page, alex.id);
-    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    await page
+      .getByRole('group', { name: 'Thème', exact: true })
+      .getByRole('button', { name: theme })
+      .click();
     // Long names in a long ranking must not push the page wider than the screen.
     const width = page.viewportSize()!.width;
     expect(await page.evaluate(() => window.innerWidth)).toBe(width);
@@ -563,7 +569,7 @@ test('keeps the buttons in place while the tiles come in, in every theme', async
   for (let i = 0; i < 40; i += 1) await team.join(`Collègue ${i}`);
   await seasonFor(page, 'Pull moche');
   await openAs(page, alex.id);
-  const picker = page.getByRole('group', { name: 'Thème' });
+  const picker = page.getByRole('group', { name: 'Thème', exact: true });
   await expect(picker.getByRole('button')).toHaveText(THEMES);
   for (const theme of THEMES) {
     await picker.getByRole('button', { name: theme }).click();
@@ -602,7 +608,10 @@ for (const theme of THEMES) {
     const alex = await team.join('Alex');
     const sam = await team.join('Sam');
     await openAs(page, alex.id);
-    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    await page
+      .getByRole('group', { name: 'Thème', exact: true })
+      .getByRole('button', { name: theme })
+      .click();
     await page.getByRole('button', { name: `Mettre un bâton à ${sam.displayName}` }).click();
     const dialog = page.getByRole('dialog', { name: 'Mettre un bâton' });
     await dialog.getByLabel('La blague, mot pour mot').fill('par-dessus tout');
@@ -864,7 +873,10 @@ for (const theme of THEMES) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 375, height: 812 });
     await openAs(page, alex.id);
-    await page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: theme }).click();
+    await page
+      .getByRole('group', { name: 'Thème', exact: true })
+      .getByRole('button', { name: theme })
+      .click();
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       // Through the home page: the Rewind (and its closed card) is mounted afresh.

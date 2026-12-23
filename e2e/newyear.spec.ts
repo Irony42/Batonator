@@ -39,7 +39,9 @@ test('welcomes the New Year once, then keeps the look chosen there', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('data-style', 'nouvelan');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(
-    page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: 'Nouvel an' }),
+    page
+      .getByRole('group', { name: 'Thème', exact: true })
+      .getByRole('button', { name: 'Nouvel an' }),
   ).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -58,7 +60,7 @@ test('gives the usual theme back when asked, and after January', async ({ page, 
 
   // Kept, then February: back to the theme from before.
   await page
-    .getByRole('group', { name: 'Thème' })
+    .getByRole('group', { name: 'Thème', exact: true })
     .getByRole('button', { name: 'Nouvel an' })
     .click();
   await expect(page.locator('html')).toHaveAttribute('data-style', 'nouvelan');
@@ -66,7 +68,9 @@ test('gives the usual theme back when asked, and after January', async ({ page, 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-style', 'arcade');
   await expect(
-    page.getByRole('group', { name: 'Thème' }).getByRole('button', { name: 'Nouvel an' }),
+    page
+      .getByRole('group', { name: 'Thème', exact: true })
+      .getByRole('button', { name: 'Nouvel an' }),
   ).toHaveCount(0);
 });
 

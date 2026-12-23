@@ -1367,6 +1367,11 @@
       calc(var(--step, 0) * 0.08s + 0.15s) backwards;
   }
 
+  /* The bigger the tile, the further its buttons would be from where they land. */
+  :root[data-style='stickers'] :is(.tile-ranking, .tile-recent, .tile-stars, .content > .panel) {
+    --lift: 1;
+  }
+
   :root[data-style='stickers'] .bento > .tile:nth-of-type(2) {
     --step: 2;
   }
@@ -1432,7 +1437,7 @@
 @keyframes stickers-stick {
   from {
     opacity: 0;
-    scale: 1.09;
+    scale: var(--lift, 1.09);
     translate: 0 -12px;
   }
 }

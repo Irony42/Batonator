@@ -686,8 +686,8 @@
       calc(var(--step, 0) * 0.08s + 0.1s) backwards;
   }
 
-  /* As wide as the page, a tilted panel would lift its title over the link above. */
-  :root[data-style='pullmoche'] .content > .panel {
+  /* The bigger the patch, the further a tilt throws its title and its buttons. */
+  :root[data-style='pullmoche'] :is(.tile-ranking, .tile-recent, .tile-stars, .content > .panel) {
     --tilt: 0deg;
   }
 

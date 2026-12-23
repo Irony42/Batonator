@@ -1412,6 +1412,11 @@
       backwards;
   }
 
+  /* The bigger the tile, the further its buttons would be from where they land. */
+  :root[data-style='brutal'] :is(.tile-ranking, .tile-recent, .tile-stars, .content > .panel) {
+    --slam: 1;
+  }
+
   :root[data-style='brutal'] .bento > .tile:nth-of-type(2) {
     --step: 2;
   }
@@ -1465,7 +1470,7 @@
 @keyframes brutal-slam {
   from {
     opacity: 0;
-    scale: 1.12;
+    scale: var(--slam, 1.12);
     translate: 0 -14px;
   }
 }

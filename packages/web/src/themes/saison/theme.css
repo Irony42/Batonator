@@ -534,7 +534,7 @@
 @keyframes sa-rise {
   from {
     opacity: 0;
-    transform: translateY(46px) scale(0.97);
+    transform: translateY(20px);
   }
 }
 

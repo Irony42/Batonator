@@ -552,6 +552,45 @@ for (const theme of THEMES) {
   });
 }
 
+// A tile scaled or tilted as it comes in throws the buttons of a long ranking far from their place:
+// the click that was aimed at one is lost.
+test('keeps the buttons in place while the tiles come in, in every theme', async ({
+  page,
+  team,
+}) => {
+  test.setTimeout(60_000);
+  const alex = await team.join('Alex');
+  for (let i = 0; i < 40; i += 1) await team.join(`Collègue ${i}`);
+  await seasonFor(page, 'Pull moche');
+  await openAs(page, alex.id);
+  const picker = page.getByRole('group', { name: 'Thème' });
+  await expect(picker.getByRole('button')).toHaveText(THEMES);
+  for (const theme of THEMES) {
+    await picker.getByRole('button', { name: theme }).click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-opening');
+    const moved = await page.locator('.content button').evaluateAll((buttons) => {
+      // Shown again, the page comes in again: whatever the time it took to get here.
+      document.body.style.display = 'none';
+      document.body.getBoundingClientRect();
+      document.body.style.display = '';
+      const entrances = document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations === 1);
+      const places = () => buttons.map((button) => button.getBoundingClientRect());
+      for (const animation of entrances) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+      const from = places();
+      for (const animation of entrances) animation.finish();
+      const to = places();
+      return Math.max(...from.map((at, i) => Math.hypot(at.x - to[i]!.x, at.y - to[i]!.y)));
+    });
+    // Half a button: the click still lands on it.
+    expect.soft(moved, theme).toBeLessThan(22);
+  }
+});
+
 // The undo toast floats over everything, whatever the theme stacks in its tiles.
 for (const theme of THEMES) {
   test(`keeps the undo toast on top in the ${theme} theme`, async ({ page, team }) => {
@@ -618,6 +657,8 @@ test('gives every control a comfortable touch target', async ({ page, team }) =>
   const alex = await team.join('Alex');
   const sam = await team.join('Sam');
   await team.give(alex.id, sam.id, 'blague du doigt');
+  // The badge toast grows as it comes in: its settled size is what a finger meets.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openAs(page, alex.id);
   for (const path of ['/#/', '/#/top']) {
     await page.goto(path);
